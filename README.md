@@ -7,7 +7,7 @@
 
 **CVLens**, bir özgeçmişi (CV) bir iş ilanı metniyle karşılaştırarak **uyum yüzdesini** hesaplayan ve ilanda geçip CV'de bulunmayan **eksik anahtar kelimeleri** listeleyen bir web uygulamasıdır. Yapılan analizlerin geçmişi H2 veritabanında saklanır.
 
-> ✅ **Durum:** Puanlama motoru, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Sıradaki adımlar: AI ajanı ile inceleme ve deploy.
+> ✅ **Durum:** Puanlama motoru, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
 
 ---
 
@@ -62,9 +62,9 @@ flowchart LR
 | Aşama              | Durum        | Açıklama                                              |
 |--------------------|--------------|-------------------------------------------------------|
 | Unit Tests         | ✅ Aktif     | `./mvnw test` — `.github/workflows/ci.yml`            |
-| Integration Tests  | ✅ Aktif     | Spring Boot Test + H2 ile katmanlar arası testler     |
-| Selenium E2E       | ✅ Aktif     | Headless Chrome ile uçtan uca kullanıcı senaryoları   |
-| AI Agent           | ⏳ Planlandı | Değişikliklerin AI ajanı ile otomatik incelenmesi     |
+| Integration Tests  | ✅ Aktif     | Spring Boot Test + H2 ile katmanlar arası testler (unit testlerle aynı iş) |
+| Selenium E2E       | ✅ Aktif     | Ayrı CI işi, unit/integration geçtikten sonra çalışır  |
+| AI Agent           | ✅ Aktif     | Gemini, her PR'ı AGENTS.md'ye göre inceleyip yorum bırakır (`ai-review.yml`) |
 | Deploy             | ⏳ Planlandı | Tüm aşamalar yeşilse `main` dalından otomatik dağıtım |
 
 ## 🛠️ Yerel Geliştirme
@@ -80,6 +80,15 @@ flowchart LR
 ```
 
 > E2E testleri için yerelde Chrome kurulu olmalıdır; Chrome yoksa bu testler yerelde atlanır (CI'da ise hata verir).
+
+Test gruplarını ayrı çalıştırmak için:
+
+```bash
+./mvnw test -DexcludedGroups=e2e   # sadece unit + integration
+./mvnw test -Dgroups=e2e           # sadece Selenium E2E
+```
+
+**AI inceleme kurulumu:** Repoya `GEMINI_API_KEY` adıyla bir Actions secret'ı ekleyin (ücretsiz anahtar: https://aistudio.google.com/apikey). İsteğe bağlı olarak `GEMINI_MODEL` repository variable'ı ile model seçilebilir. Anahtar yoksa inceleme adımı atlanır, testler etkilenmez.
 
 Uygulama ayağa kalktıktan sonra:
 
@@ -98,7 +107,9 @@ curl http://localhost:8080/health
 
 ```
 cvlens/
-├── .github/workflows/ci.yml      # GitHub Actions pipeline
+├── .github/workflows/
+│   ├── ci.yml                    # Testler: unit+integration → E2E
+│   └── ai-review.yml             # Gemini ile otomatik PR incelemesi
 ├── src/main/java/com/cvlens/
 │   ├── CvlensApplication.java    # Spring Boot giriş noktası
 │   ├── controller/               # HTTP katmanı (Health, Analysis)
