@@ -25,8 +25,28 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run unit and integration tests
+      # JaCoCo 'test' fazinda rapor uretir ve satir kapsami %80'in altindaysa build'i kirar.
+      - name: Run unit and integration tests (with coverage gate)
         run: ./mvnw -B test -DexcludedGroups=e2e
+
+      - name: Coverage summary
+        if: always() && hashFiles('target/site/jacoco/jacoco.csv') != ''
+        run: |
+          awk -F, 'NR>1 { lm+=$8; lc+=$9; bm+=$6; bc+=$7 }
+            END {
+              printf "## Test kapsami (JaCoCo)\n\n| Metrik | Oran |\n|---|---|\n"
+              printf "| Satir (line) | %.1f%% |\n", 100*lc/(lm+lc)
+              if (bm+bc > 0) printf "| Dal (branch) | %.1f%% |\n", 100*bc/(bm+bc)
+              printf "\nAlt sinir: satir kapsami %%80.\n"
+            }' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: target/site/jacoco/
+          if-no-files-found: ignore
 
       - name: Upload test reports
         if: always()
@@ -56,7 +76,8 @@ jobs:
         uses: browser-actions/setup-chrome@v1
 
       - name: Run Selenium E2E tests
-        run: ./mvnw -B test -Dgroups=e2e
+        # Kapsam kapisi unit & integration asamasinda olculur; burada sadece E2E calistigi icin JaCoCo atlanir.
+        run: ./mvnw -B test -Dgroups=e2e -Djacoco.skip=true
 
       - name: Upload test reports
         if: always()

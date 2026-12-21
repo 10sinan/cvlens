@@ -48,7 +48,8 @@ Katmanlar tek yönlü bağımlıdır: `Controller -> Service -> Repository`. Ayr
 flowchart LR
     A([Push / Pull Request]) --> B[🧪 Unit Tests<br/>JUnit 5]
     B --> C[🔗 Integration Tests<br/>Spring Boot Test + H2]
-    C --> D[🌐 E2E Tests<br/>Selenium Headless Chrome]
+    C --> K[📊 Kapsam Kapısı<br/>JaCoCo, satır ≥ %80]
+    K --> D[🌐 E2E Tests<br/>Selenium Headless Chrome]
     D --> E[🤖 AI Agent<br/>Kod inceleme / analiz]
     E --> F{main dalı mı?}
     F -- Evet --> G[🚢 Deploy]
@@ -56,6 +57,7 @@ flowchart LR
 
     B -. başarısız .-> X([❌ Pipeline durur])
     C -. başarısız .-> X
+    K -. %80 altı .-> X
     D -. başarısız .-> X
 ```
 
@@ -63,6 +65,7 @@ flowchart LR
 |--------------------|--------------|-------------------------------------------------------|
 | Unit Tests         | ✅ Aktif     | `./mvnw test` — `.github/workflows/ci.yml`            |
 | Integration Tests  | ✅ Aktif     | Spring Boot Test + H2 ile katmanlar arası testler (unit testlerle aynı iş) |
+| Test Kapsamı       | ✅ Aktif     | JaCoCo; satır kapsamı %80'in altındaysa CI kırmızı. Rapor CI artifact'ı (`jacoco-coverage-report`) ve iş özeti olarak yayımlanır |
 | Selenium E2E       | ✅ Aktif     | Ayrı CI işi, unit/integration geçtikten sonra çalışır  |
 | AI Agent           | ✅ Aktif     | Gemini, her PR'ı AGENTS.md'ye göre inceleyip yorum bırakır (`ai-review.yml`) |
 | Deploy             | ⏳ Planlandı | Tüm aşamalar yeşilse `main` dalından otomatik dağıtım |
@@ -85,8 +88,10 @@ Test gruplarını ayrı çalıştırmak için:
 
 ```bash
 ./mvnw test -DexcludedGroups=e2e   # sadece unit + integration
-./mvnw test -Dgroups=e2e           # sadece Selenium E2E
+./mvnw test -Dgroups=e2e -Djacoco.skip=true   # sadece Selenium E2E (kapsam kapısı olmadan)
 ```
+
+**Test kapsamı (JaCoCo):** `./mvnw test` sonunda HTML rapor `target/site/jacoco/index.html` altında oluşur. Satır kapsamı %80'in altına düşerse build `BUILD FAILURE` ile kırılır. Eşik `pom.xml` içindeki `jacoco.minimum.line` özelliğindedir.
 
 **AI inceleme kurulumu:** Repoya `GEMINI_API_KEY` adıyla bir Actions secret'ı ekleyin (ücretsiz anahtar: https://aistudio.google.com/apikey). Varsayılan model `gemini-flash-latest`; isterseniz `GEMINI_MODEL` repository variable'ı ile değiştirilebilir. Anahtar yoksa inceleme adımı atlanır, testler etkilenmez.
 
