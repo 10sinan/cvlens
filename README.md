@@ -7,11 +7,11 @@
 
 **CVLens**, bir özgeçmişi (CV) bir iş ilanı metniyle karşılaştırarak **uyum yüzdesini** hesaplayan ve ilanda geçip CV'de bulunmayan **eksik anahtar kelimeleri** listeleyen bir web uygulamasıdır. Yapılan analizlerin geçmişi H2 veritabanında saklanır.
 
-> 🚧 **Durum:** İlk aşama — proje iskeleti, `/health` endpoint'i ve CI kurulumu tamamlandı. İş mantığı ve veritabanı katmanı sonraki aşamalarda eklenecek.
+> ✅ **Durum:** Puanlama motoru, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Sıradaki adımlar: AI ajanı ile inceleme ve deploy.
 
 ---
 
-## ✨ Planlanan Özellikler
+## ✨ Özellikler
 
 - 📄 CV ve iş ilanı metnini web formu üzerinden yapıştırma
 - 📊 Anahtar kelime eşleşmesine dayalı uyum yüzdesi
@@ -62,8 +62,8 @@ flowchart LR
 | Aşama              | Durum        | Açıklama                                              |
 |--------------------|--------------|-------------------------------------------------------|
 | Unit Tests         | ✅ Aktif     | `./mvnw test` — `.github/workflows/ci.yml`            |
-| Integration Tests  | ⏳ Planlandı | Spring Boot Test + H2 ile katmanlar arası testler     |
-| Selenium E2E       | ⏳ Planlandı | Headless Chrome ile uçtan uca kullanıcı senaryoları   |
+| Integration Tests  | ✅ Aktif     | Spring Boot Test + H2 ile katmanlar arası testler     |
+| Selenium E2E       | ✅ Aktif     | Headless Chrome ile uçtan uca kullanıcı senaryoları   |
 | AI Agent           | ⏳ Planlandı | Değişikliklerin AI ajanı ile otomatik incelenmesi     |
 | Deploy             | ⏳ Planlandı | Tüm aşamalar yeşilse `main` dalından otomatik dağıtım |
 
@@ -79,10 +79,13 @@ flowchart LR
 ./mvnw spring-boot:run
 ```
 
+> E2E testleri için yerelde Chrome kurulu olmalıdır; Chrome yoksa bu testler yerelde atlanır (CI'da ise hata verir).
+
 Uygulama ayağa kalktıktan sonra:
 
 | Adres                                   | Açıklama               |
 |-----------------------------------------|------------------------|
+| http://localhost:8080/                  | Analiz formu ve geçmiş |
 | http://localhost:8080/health            | Sağlık kontrolü (JSON) |
 | http://localhost:8080/h2-console        | H2 veritabanı konsolu  |
 
@@ -98,11 +101,17 @@ cvlens/
 ├── .github/workflows/ci.yml      # GitHub Actions pipeline
 ├── src/main/java/com/cvlens/
 │   ├── CvlensApplication.java    # Spring Boot giriş noktası
-│   └── controller/               # HTTP katmanı (HealthController)
+│   ├── controller/               # HTTP katmanı (Health, Analysis)
+│   ├── service/                  # Puanlama iş mantığı
+│   ├── repository/               # Spring Data JPA
+│   └── model/                    # AnalysisRecord entity
 ├── src/main/resources/
 │   ├── application.properties
-│   └── templates/                # Thymeleaf şablonları
-├── src/test/java/com/cvlens/     # JUnit 5 testleri
+│   └── templates/index.html      # Thymeleaf arayüzü
+├── src/test/java/com/cvlens/
+│   ├── service/                  # Unit testler
+│   ├── integration/              # MockMvc + H2 entegrasyon testleri
+│   └── e2e/                      # Selenium headless Chrome testleri
 ├── AGENTS.md                     # Proje & AI ajanı kuralları
 └── pom.xml
 ```
