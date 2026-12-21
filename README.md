@@ -88,7 +88,7 @@ Test gruplarını ayrı çalıştırmak için:
 ./mvnw test -Dgroups=e2e           # sadece Selenium E2E
 ```
 
-**AI inceleme kurulumu:** Repoya `GEMINI_API_KEY` adıyla bir Actions secret'ı ekleyin (ücretsiz anahtar: https://aistudio.google.com/apikey). İsteğe bağlı olarak `GEMINI_MODEL` repository variable'ı ile model seçilebilir. Anahtar yoksa inceleme adımı atlanır, testler etkilenmez.
+**AI inceleme kurulumu:** Repoya `GEMINI_API_KEY` adıyla bir Actions secret'ı ekleyin (ücretsiz anahtar: https://aistudio.google.com/apikey). Varsayılan model `gemini-flash-latest`; isterseniz `GEMINI_MODEL` repository variable'ı ile değiştirilebilir. Anahtar yoksa inceleme adımı atlanır, testler etkilenmez.
 
 Uygulama ayağa kalktıktan sonra:
 
