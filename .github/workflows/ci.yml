@@ -79,6 +79,16 @@ jobs:
         # Kapsam kapisi unit & integration asamasinda olculur; burada sadece E2E calistigi icin JaCoCo atlanir.
         run: ./mvnw -B test -Dgroups=e2e -Djacoco.skip=true
 
+      # Basarisiz E2E testlerinde ScreenshotOnFailureExtension tarayicinin ekran goruntusunu (.png)
+      # ve sayfa kaynagini (.html) target/e2e-screenshots/ altina yazar; burada artifact olarak yuklenir.
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: target/e2e-screenshots/
+          if-no-files-found: ignore
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
