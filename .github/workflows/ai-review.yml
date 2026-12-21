@@ -61,7 +61,22 @@ jobs:
           head -c 150000 pr.diff > pr.trimmed.diff && mv pr.trimmed.diff pr.diff
           wc -c pr.diff
 
+      - name: Diagnose Gemini API (temporary)
+        if: steps.key.outputs.present == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "Key length: ${#GEMINI_API_KEY}"
+          curl -s -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" \
+            | jq -r '.error.message // empty, (.models[]? | select(.supportedGenerationMethods | index("generateContent")) | .name)' | grep -i -E "flash|pro|error|invalid|key" | head -40
+          for m in gemini-2.5-flash gemini-flash-latest; do
+            code=$(curl -s -o resp.json -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' \
+              -d '{"contents":[{"parts":[{"text":"Say OK"}]}]}' "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent")
+            echo "$m -> HTTP $code: $(jq -c '.error.message // .candidates[0].content.parts[0].text' resp.json | cut -c1-200)"
+          done
+
       - name: Run Gemini review
+        timeout-minutes: 6
         id: gemini
         if: steps.key.outputs.present == 'true'
         uses: google-github-actions/run-gemini-cli@v0
