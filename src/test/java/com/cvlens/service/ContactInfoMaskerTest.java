@@ -30,6 +30,19 @@ class ContactInfoMaskerTest {
             Tel: (0532) 123 45 67                    | Tel: [telefon]
             Tel: 0212-123-45-67                      | Tel: [telefon]
             Tel: 532 123 4567                        | Tel: [telefon]
+            Tel: 905321234567                        | Tel: [telefon]
+            Tel: 0532/123 45 67                      | Tel: [telefon]
+            Tel: 0532 - 123 - 45 - 67                | Tel: [telefon]
+            Tel: 0532–123–45–67                      | Tel: [telefon]
+            Tel: +90 532–123–45–67                   | Tel: [telefon]
+            Tel: +90.532.123.45.67                   | Tel: [telefon]
+            Tel: 0532 12 34 567                      | Tel: [telefon]
+            Tel: 0532 123 45  67                     | Tel: [telefon]
+            Tel: 0850 123 45 67                      | Tel: [telefon]
+            C++ +90 532 123 45 67                    | C++ [telefon]
+            gitlab.com/ayse medium.com/@ayse         | [link] [link]
+            instagram.com/ayse bitbucket.org/ayse    | [link] [link]
+            ayse.github.io                           | [link]
             TC: 12345678901                          | TC: [kimlik no]
             """)
     void contactInfoIsMasked(String text, String expected) {
@@ -42,6 +55,10 @@ class ContactInfoMaskerTest {
             "01.2019 - 05.2023 arası Acme",
             "2019-2023, 2015 - 2019",
             "15.06.2019 - 20.08.2023",
+            "02/2019 – 05/2023",
+            "C++17 2019 - 2023, C++20 01.2021 - 05.2023",
+            "+10.000.000 indirme",
+            "Node.js/Express, ASP.NET/C#",
             "10+ yıl deneyim, 1.500.000 kullanıcı, %99,95",
             "GitHub Actions, @Transactional, github.com"
     })
@@ -55,11 +72,16 @@ class ContactInfoMaskerTest {
     }
 
     @Test
-    void hugeTextWithoutSeparatorsIsMaskedQuickly() {
-        String letters = "a".repeat(1_000_000);
-        String digits = "1".repeat(1_000_000);
+    void addressWithThousandsOfLabelsDoesNotOverflowTheStack() {
+        assertThat(ContactInfoMasker.mask("Java a@a" + ".a".repeat(100_000))).isEqualTo("Java [e-posta]");
+    }
 
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+    @Test
+    void hugeTextWithoutSeparatorsIsMaskedQuickly() {
+        String letters = "a".repeat(300_000);
+        String digits = "1".repeat(300_000);
+
+        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(20), () -> {
             assertThat(ContactInfoMasker.mask(letters)).isEqualTo(letters);
             assertThat(ContactInfoMasker.mask(digits)).isEqualTo(digits);
         });

@@ -92,6 +92,11 @@ class GeminiReviewerTest {
         assertThat(body.at("/generationConfig/responseMimeType").asString()).isEqualTo("application/json");
         assertThat(body.at("/generationConfig/responseJsonSchema/required").toString())
                 .isEqualTo("[\"score\",\"suggestions\"]");
+        JsonNode fields = body.at("/generationConfig/responseJsonSchema/properties");
+        assertThat(fields.path("score"))
+                .isEqualTo(JSON.readTree("{\"type\":\"integer\",\"minimum\":0,\"maximum\":100}"));
+        assertThat(fields.at("/suggestions/type").asString()).isEqualTo("array");
+        assertThat(fields.at("/suggestions/items/type").asString()).isEqualTo("string");
         assertThat(sentInput().path("cv").asString()).isEqualTo("Java \"uzmanı\"");
         assertThat(sentInput().path("jobPosting").asString()).isEqualTo("Şoför");
     }
@@ -137,12 +142,15 @@ class GeminiReviewerTest {
 
     @ParameterizedTest
     @CsvSource({"429, kotası doldu", "503, yanıt veremiyor (HTTP 503)", "404, yanıt veremiyor (HTTP 404)"})
-    void bothModelsFailing(int status, String reason) {
+    void bothModelsFailing(int status, String reason, CapturedOutput output) {
         gemini.respond(PRIMARY, status, "{}");
         gemini.respond(FALLBACK, status, "{}");
 
-        assertUnavailable(reviewer.review("Java", "Java"), reason);
+        assertUnavailable(reviewer.review("GizliCvMetni", "GizliIlanMetni"), reason);
+
         assertThat(requestedModels()).containsExactly(PRIMARY, FALLBACK);
+        assertThat(output).contains("HTTP " + status)
+                .doesNotContain("GizliCvMetni").doesNotContain("GizliIlanMetni").doesNotContain(KEY);
     }
 
     @ParameterizedTest
@@ -157,7 +165,7 @@ class GeminiReviewerTest {
 
     @Test
     void stalledResponseIsCutAtTimeout() {
-        gemini.stall(PRIMARY, 20_000);
+        gemini.stall(PRIMARY, 200, 20_000);
         long start = System.nanoTime();
 
         assertUnavailable(reviewer(KEY, Duration.ofMillis(500)).review("Java", "Java"), "zamanında yanıt vermedi");
@@ -167,10 +175,14 @@ class GeminiReviewerTest {
 
     @Test
     void timeoutIsSharedByBothModels() {
-        gemini.respond(PRIMARY, 503, "{}");
-        gemini.stall(FALLBACK, 20_000);
+        gemini.stall(PRIMARY, 503, 2_000);
+        gemini.stall(FALLBACK, 200, 20_000);
+        long start = System.nanoTime();
 
-        assertUnavailable(reviewer(KEY, Duration.ofSeconds(1)).review("Java", "Java"), "zamanında yanıt vermedi");
+        assertUnavailable(reviewer(KEY, Duration.ofSeconds(3)).review("Java", "Java"), "zamanında yanıt vermedi");
+
+        // Yedek model kendi süresini baştan alsaydı toplam en az 5 saniye olurdu.
+        assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofMillis(4_700));
         assertThat(requestedModels()).containsExactly(PRIMARY, FALLBACK);
     }
 

@@ -65,8 +65,8 @@ public class FakeGemini implements AutoCloseable {
     }
 
     /** Başlıkları hemen gönderir ama gövdeyi verilen süre boyunca tamamlamaz. */
-    public void stall(String model, long millis) {
-        replies.put(model, new Reply(200, "{", millis));
+    public void stall(String model, int status, long millis) {
+        replies.put(model, new Reply(status, "{", millis));
     }
 
     /** Modelin ürettiği JSON metni. */

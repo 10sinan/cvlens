@@ -62,7 +62,8 @@ class GeminiIntegrationTest {
 
     @Test
     void reviewIsPersistedAndShownWithKeywordScore() throws Exception {
-        GEMINI.review(PRIMARY, 72, "Docker, varsa, ekleyin.", "<script>alert(1)</script>");
+        String longSuggestion = "Uzun öneri ".repeat(100).strip();
+        GEMINI.review(PRIMARY, 72, "Docker, varsa, ekleyin.", "<script>alert(1)</script>", longSuggestion);
 
         mockMvc.perform(multipart("/analyze").param("cvText", CV)
                         .param("jobDescriptionText", JOB).param("useAi", "true"))
@@ -80,7 +81,7 @@ class GeminiIntegrationTest {
         assertThat(saved.getMatchScore()).isEqualTo(50);
         assertThat(saved.getAiScore()).isEqualTo(72);
         assertThat(saved.getAiSuggestionList())
-                .containsExactly("Docker, varsa, ekleyin.", "<script>alert(1)</script>");
+                .containsExactly("Docker, varsa, ekleyin.", "<script>alert(1)</script>", longSuggestion);
     }
 
     @Test
@@ -98,6 +99,16 @@ class GeminiIntegrationTest {
 
         assertThat(repository.findAll()).singleElement()
                 .satisfies(saved -> assertThat(saved.getAiScore()).isNull());
+    }
+
+    @Test
+    void choiceIsKeptAfterValidationErrorWithoutCallingGemini() throws Exception {
+        mockMvc.perform(multipart("/analyze").param("cvText", " ")
+                        .param("jobDescriptionText", JOB).param("useAi", "true"))
+                .andExpect(status().isBadRequest())
+                .andExpect(model().attribute("useAi", true));
+
+        assertThat(GEMINI.requests()).isEmpty();
     }
 
     @Test

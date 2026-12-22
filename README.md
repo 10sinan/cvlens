@@ -111,7 +111,7 @@ GEMINI_API_KEY=anahtariniz ./mvnw spring-boot:run
 ```
 
 - Anahtar yoksa, kota dolduysa veya Gemini 30 sn içinde yanıt vermezse analiz yine tamamlanır; kelime puanı ve nedeni gösterilir. Ana modelin (`gemini-flash-latest`) kotası dolduğunda veya model yoğun olduğunda önce `gemini-flash-lite-latest` denenir. Ayarlar `application.properties` içinde `cvlens.gemini.*` altındadır.
-- **Gizlilik:** Gemini'nin ücretsiz katman şartları kişisel bilgi gönderilmemesini ister ve gönderilen metinler Google tarafından incelenebilir. Bu yüzden metinler yalnızca kutu işaretlenirse gönderilir; e-posta, telefon, link ve kimlik numaraları önce gizlenir. İsim ve adres otomatik gizlenmez.
+- **Gizlilik:** Gemini'nin ücretsiz katman şartları kişisel bilgi gönderilmemesini ister ve gönderilen metinler Google tarafından incelenebilir. Bu yüzden metinler yalnızca kutu işaretlenirse gönderilir; e-posta, telefon, kimlik numarası, http/www linkleri ve bilinen profil linkleri (LinkedIn, GitHub vb.) önce gizlenir. İsim, adres ve `ayse.dev` gibi yalın site adresleri otomatik gizlenmez.
 - Testler gerçek Gemini'ye bağlanmaz, yerel bir sahte sunucu (`support/FakeGemini`) kullanır.
 
 Uygulama ayağa kalktıktan sonra:
