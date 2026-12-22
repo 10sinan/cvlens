@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.cvlens.model.AnalysisRecord;
+import com.cvlens.service.JobPostingFetcher;
 import com.cvlens.service.PdfTextExtractor;
 import com.cvlens.service.ScoringService;
 
@@ -23,10 +24,13 @@ public class AnalysisController {
 
     private final ScoringService scoringService;
     private final PdfTextExtractor pdfTextExtractor;
+    private final JobPostingFetcher jobPostingFetcher;
 
-    public AnalysisController(ScoringService scoringService, PdfTextExtractor pdfTextExtractor) {
+    public AnalysisController(ScoringService scoringService, PdfTextExtractor pdfTextExtractor,
+                              JobPostingFetcher jobPostingFetcher) {
         this.scoringService = scoringService;
         this.pdfTextExtractor = pdfTextExtractor;
+        this.jobPostingFetcher = jobPostingFetcher;
     }
 
     @GetMapping("/")
@@ -37,16 +41,22 @@ public class AnalysisController {
 
     /**
      * CV, yüklenen PDF'ten ya da yapıştırılan metinden alınır; PDF seçildiyse PDF kullanılır.
-     * PDF okunamazsa yapıştırılan metne sessizce geçilmez, hata gösterilir.
+     * İlan da aynı şekilde linkten ya da yapıştırılan metinden alınır; link girildiyse link kullanılır.
+     * PDF okunamazsa veya link çekilemezse yapıştırılan metne sessizce geçilmez, hata gösterilir.
+     *
+     * <p>Link denendikten sonra (başarılı ya da değil) link alanı boşaltılır: aksi halde kullanıcının
+     * kutuda düzelttiği veya yapıştırdığı metin bir sonraki gönderimde yine link tarafından ezilirdi.
      */
     @PostMapping("/analyze")
     public String analyze(@RequestParam(required = false) String cvText,
                           @RequestParam(required = false) String jobDescriptionText,
                           @RequestParam(required = false) MultipartFile cvFile,
+                          @RequestParam(required = false) String jobUrl,
                           Model model,
                           HttpServletResponse response) {
         model.addAttribute("cvText", cvText);
         model.addAttribute("jobDescriptionText", jobDescriptionText);
+        model.addAttribute("jobUrl", jobUrl);
         try {
             String effectiveCvText = cvText;
             if (cvFile != null && !cvFile.isEmpty()) {
@@ -54,7 +64,14 @@ public class AnalysisController {
                 model.addAttribute("cvText", effectiveCvText);
                 model.addAttribute("cvFileName", cvFile.getOriginalFilename());
             }
-            AnalysisRecord result = scoringService.analyzeAndSave(effectiveCvText, jobDescriptionText);
+            String effectiveJobText = jobDescriptionText;
+            if (jobUrl != null && !jobUrl.isBlank()) {
+                model.addAttribute("jobUrl", "");
+                effectiveJobText = jobPostingFetcher.fetchText(jobUrl);
+                model.addAttribute("jobDescriptionText", effectiveJobText);
+                model.addAttribute("jobSourceUrl", jobUrl.strip());
+            }
+            AnalysisRecord result = scoringService.analyzeAndSave(effectiveCvText, effectiveJobText);
             model.addAttribute("result", result);
         } catch (IllegalArgumentException e) {
             response.setStatus(HttpStatus.BAD_REQUEST.value());

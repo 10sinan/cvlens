@@ -24,6 +24,8 @@ public class HomePage {
     private static final By JOB_TEXT = By.id("job-text");
     private static final By CV_FILE = By.id("cv-file");
     private static final By CV_FILE_INFO = By.id("cv-file-info");
+    private static final By JOB_URL = By.id("job-url");
+    private static final By JOB_URL_INFO = By.id("job-url-info");
     private static final By ANALYZE_BUTTON = By.id("analyze-button");
     private static final By ERROR_MESSAGE = By.id("error-message");
     private static final By RESULT_CARD = By.id("result-card");
@@ -63,6 +65,36 @@ public class HomePage {
         driver.findElement(CV_FILE).sendKeys(pdfFile.toAbsolutePath().toString());
         driver.findElement(JOB_TEXT).sendKeys(jobText);
         return submit();
+    }
+
+    /** CV metnini ve ilan linkini girip formu gönderir. */
+    public HomePage analyzeWithJobLink(String cvText, String jobUrl) {
+        driver.findElement(CV_TEXT).sendKeys(cvText);
+        driver.findElement(JOB_URL).sendKeys(jobUrl);
+        return submit();
+    }
+
+    /** Formdaki diğer alanlara dokunmadan sadece ilan metnini yazıp yeniden gönderir. */
+    public HomePage retryWithJobText(String jobText) {
+        WebElement field = driver.findElement(JOB_TEXT);
+        field.clear();
+        field.sendKeys(jobText);
+        return submit();
+    }
+
+    /** İlan metin alanında duran metin (link girildiyse linkten okunan metin). */
+    public String jobText() {
+        return driver.findElement(JOB_TEXT).getAttribute("value");
+    }
+
+    /** Link alanında duran değer. */
+    public String jobUrl() {
+        return driver.findElement(JOB_URL).getAttribute("value");
+    }
+
+    /** "https://... adresinden okunan metin" bilgi satırı. */
+    public String jobUrlInfo() {
+        return visible(JOB_URL_INFO).getText();
     }
 
     /** Analizden sonra CV metin alanında duran metin (PDF yüklendiyse PDF'ten okunan metin). */
