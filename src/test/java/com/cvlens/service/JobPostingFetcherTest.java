@@ -172,7 +172,8 @@ class JobPostingFetcherTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"www.ornek.com/ilan", "ftp://ornek.com/ilan", "file:///etc/passwd",
-            "javascript:alert(1)", "http://", "http:///ilan", "https://ornek.com/bo şluk"})
+            "javascript:alert(1)", "http://", "http:///ilan", "https://ornek.com/bo şluk",
+            "http://127.0.0.1:99999/"})
     void rejectsInvalidLink(String url) {
         assertThatThrownBy(() -> fetcher.fetchText(url))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -186,6 +187,15 @@ class JobPostingFetcherTest {
         site.page("/yeni", "<p>Java</p>");
 
         assertThat(fetcher.fetchText(site.redirect("/eski", "/yeni"))).isEqualTo("Java");
+    }
+
+    /** Yolsuz adreste "yeni" hedefi "http://site/yeni" olmalı, "http://siteyeni" (başka bir site) değil. */
+    @Test
+    void followsRelativeRedirectFromLinkWithoutPath() {
+        site.redirect("/", "yeni");
+        site.page("/yeni", "<p>Java</p>");
+
+        assertThat(fetcher.fetchText(site.url(""))).isEqualTo("Java");
     }
 
     @Test

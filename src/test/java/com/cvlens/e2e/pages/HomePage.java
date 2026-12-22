@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -110,7 +111,10 @@ public class HomePage {
     private HomePage submit() {
         WebElement oldButton = driver.findElement(ANALYZE_BUTTON);
         oldButton.click();
-        wait.until(ExpectedConditions.stalenessOf(oldButton));
+        // Sayfa tam yenilenirken Chrome "stale element" yerine genel bir WebDriverException dönebiliyor;
+        // yok sayılınca bir sonraki yoklamada eleman stale görünür.
+        new WebDriverWait(driver, TIMEOUT).ignoring(WebDriverException.class)
+                .until(ExpectedConditions.stalenessOf(oldButton));
         wait.until(ExpectedConditions.visibilityOfElementLocated(ANALYZE_BUTTON));
         return this;
     }

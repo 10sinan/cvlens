@@ -44,6 +44,7 @@ public class JobPostingFetcher {
 
     static final int MAX_BODY_BYTES = 2 * 1024 * 1024;
     static final int MAX_REDIRECTS = 3;
+    private static final int MAX_PORT = 65_535;
 
     private static final String USER_AGENT = "Mozilla/5.0 (compatible; JobPostingFetcher/1.0)";
     private static final String PASTE_HINT = " İlan metnini kopyalayıp yapıştırmayı deneyin.";
@@ -135,13 +136,22 @@ public class JobPostingFetcher {
         URI current = start;
         for (int redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
             requireAllowedAddress(current);
-            Connection.Response response = session.newRequest(current.toURL()).execute();
+            Connection.Response response = execute(session.newRequest(current.toURL()));
             if (!isRedirect(response.statusCode())) {
                 return readHtml(response);
             }
             current = redirectTarget(current, response.header("Location"));
         }
         throw failure("Link çok fazla yönlendirme yapıyor.");
+    }
+
+    private static Connection.Response execute(Connection request) throws IOException {
+        try {
+            return request.execute();
+        } catch (IllegalArgumentException e) {
+            // Kütüphanenin İngilizce mesajı kullanıcıya gösterilmesin.
+            throw new IOException(e);
+        }
     }
 
     private static Document readHtml(Connection.Response response) throws IOException {
@@ -204,7 +214,7 @@ public class JobPostingFetcher {
 
     private static URI requireWebAddress(URI uri) {
         boolean web = "http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme());
-        if (!web || uri.getHost() == null) {
+        if (!web || uri.getHost() == null || uri.getPort() > MAX_PORT) {
             throw new IllegalArgumentException(INVALID_LINK);
         }
         return uri;
