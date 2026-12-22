@@ -27,6 +27,11 @@ public class HomePage {
     private static final By CV_FILE_INFO = By.id("cv-file-info");
     private static final By JOB_URL = By.id("job-url");
     private static final By JOB_URL_INFO = By.id("job-url-info");
+    private static final By USE_AI = By.id("use-ai");
+    private static final By AI_NOTICE = By.id("ai-notice");
+    private static final By AI_SCORE = By.id("ai-score");
+    private static final By AI_SUGGESTIONS = By.cssSelector("#ai-suggestions li");
+    private static final By HISTORY_AI_SCORE = By.className("history-ai-score");
     private static final By ANALYZE_BUTTON = By.id("analyze-button");
     private static final By ERROR_MESSAGE = By.id("error-message");
     private static final By RESULT_CARD = By.id("result-card");
@@ -73,6 +78,16 @@ public class HomePage {
         driver.findElement(CV_TEXT).sendKeys(cvText);
         driver.findElement(JOB_URL).sendKeys(jobUrl);
         return submit();
+    }
+
+    /** Metinleri girip yapay zekâ kutusunu işaretleyerek formu gönderir. */
+    public HomePage analyzeWithAi(String cvText, String jobText) {
+        driver.findElement(USE_AI).click();
+        return analyze(cvText, jobText);
+    }
+
+    public boolean isAiSelected() {
+        return driver.findElement(USE_AI).isSelected();
     }
 
     /** Formdaki diğer alanlara dokunmadan sadece ilan metnini yazıp yeniden gönderir. */
@@ -128,6 +143,21 @@ public class HomePage {
         return visible(RESULT_CARD).findElement(MATCH_SCORE).getText();
     }
 
+    /** Gemini uygunluk puanı (ör. "72"). */
+    public String aiScore() {
+        return visible(AI_SCORE).getText();
+    }
+
+    public List<String> aiSuggestions() {
+        visible(RESULT_CARD);
+        return texts(AI_SUGGESTIONS);
+    }
+
+    /** Yapay zekâ değerlendirmesi alınamadığında gösterilen açıklama. */
+    public String aiNotice() {
+        return visible(AI_NOTICE).getText();
+    }
+
     public List<String> matchedKeywords() {
         visible(RESULT_CARD);
         return texts(MATCHED_KEYWORDS);
@@ -153,6 +183,12 @@ public class HomePage {
         return driver.findElements(HISTORY_ROWS).stream()
                 .map(row -> row.findElement(HISTORY_SCORE).getText())
                 .toList();
+    }
+
+    /** Geçmiş tablosundaki her satırın yapay zekâ puanı (ör. "72%", yoksa "—"), yeniden eskiye. */
+    public List<String> historyAiScores() {
+        visible(HISTORY_TABLE);
+        return texts(HISTORY_AI_SCORE);
     }
 
     private WebElement visible(By locator) {

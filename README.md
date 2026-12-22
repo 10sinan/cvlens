@@ -7,7 +7,7 @@
 
 **CVLens**, bir özgeçmişi (CV) bir iş ilanı metniyle karşılaştırarak **uyum yüzdesini** hesaplayan ve ilanda geçip CV'de bulunmayan **eksik anahtar kelimeleri** listeleyen bir web uygulamasıdır. Yapılan analizlerin geçmişi H2 veritabanında saklanır.
 
-> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, ilan linkinden metin çekme, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
+> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, ilan linkinden metin çekme, Gemini ile uygunluk puanı ve öneriler, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
 
 ---
 
@@ -18,6 +18,7 @@
 - 🔗 İlanı link olarak verme (sayfa metni Jsoup ile çekilir; çekilemezse anlaşılır hata gösterilir ve metin yapıştırılabilir)
 - 📊 Anahtar kelime eşleşmesine dayalı uyum yüzdesi
 - 🧩 Eksik anahtar kelimelerin listelenmesi
+- 🤖 İsteğe bağlı Gemini değerlendirmesi: uygunluk puanı ve CV iyileştirme önerileri (anahtar yoksa veya kota dolarsa kelime puanıyla devam eder)
 - 🗂️ Geçmiş analizlerin H2 veritabanında saklanması ve listelenmesi
 
 ## 🧱 Teknoloji Yığını
@@ -30,6 +31,7 @@
 | Veri          | Spring Data JPA + H2                        |
 | PDF           | Apache PDFBox 3                             |
 | İlan linki    | Jsoup                                       |
+| Yapay zekâ    | Google Gemini API (JDK `HttpClient` ile)    |
 | Test          | JUnit 5, MockMvc, Selenium (Headless Chrome)|
 | Build         | Maven (wrapper dahil)                       |
 | CI/CD         | GitHub Actions                              |
@@ -40,6 +42,7 @@
 flowchart LR
     U([Kullanıcı / Tarayıcı]) --> C[Controller<br/>Thymeleaf view & REST]
     C --> S[Service<br/>İş mantığı]
+    S -. isteğe bağlı .-> G[(Gemini API)]
     S --> R[Repository<br/>Spring Data JPA]
     R --> DB[(H2 Veritabanı)]
 ```
@@ -101,6 +104,16 @@ Test gruplarını ayrı çalıştırmak için:
 
 **İlan linki sınırları:** Yalnızca `http`/`https` HTML sayfaları; toplam 10 sn, en fazla 2MB ve 3 yönlendirme. Güvenlik için (SSRF) localhost ve iç ağ adresleri reddedilir. Giriş isteyen veya içeriği JavaScript ile yüklenen sitelerde (ör. LinkedIn) metin çekilemeyebilir; bu durumda ilan metnini yapıştırın. Testler gerçek internete çıkmaz, yerel bir sahte sunucu (`support/FakeJobSite`) kullanır.
 
+**Gemini değerlendirmesi:** Uygulamayı ücretsiz bir anahtarla (https://aistudio.google.com/apikey) başlatın ve formda "Yapay zekâ ile değerlendir" kutusunu işaretleyin:
+
+```bash
+GEMINI_API_KEY=anahtariniz ./mvnw spring-boot:run
+```
+
+- Anahtar yoksa, kota dolduysa veya Gemini 30 sn içinde yanıt vermezse analiz yine tamamlanır; kelime puanı ve nedeni gösterilir. Ana modelin (`gemini-flash-latest`) kotası dolduğunda veya model yoğun olduğunda önce `gemini-flash-lite-latest` denenir. Ayarlar `application.properties` içinde `cvlens.gemini.*` altındadır.
+- **Gizlilik:** Gemini'nin ücretsiz katman şartları kişisel bilgi gönderilmemesini ister ve gönderilen metinler Google tarafından incelenebilir. Bu yüzden metinler yalnızca kutu işaretlenirse gönderilir; e-posta, telefon, link ve kimlik numaraları önce gizlenir. İsim ve adres otomatik gizlenmez.
+- Testler gerçek Gemini'ye bağlanmaz, yerel bir sahte sunucu (`support/FakeGemini`) kullanır.
+
 Uygulama ayağa kalktıktan sonra:
 
 | Adres                                   | Açıklama               |
@@ -124,7 +137,7 @@ cvlens/
 ├── src/main/java/com/cvlens/
 │   ├── CvlensApplication.java    # Spring Boot giriş noktası
 │   ├── controller/               # HTTP katmanı (Health, Analysis)
-│   ├── service/                  # Puanlama iş mantığı
+│   ├── service/                  # İş mantığı (puanlama, PDF, ilan linki, Gemini)
 │   ├── repository/               # Spring Data JPA
 │   └── model/                    # AnalysisRecord entity
 ├── src/main/resources/

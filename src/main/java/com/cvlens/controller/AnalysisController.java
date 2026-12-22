@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.cvlens.model.AnalysisRecord;
+import com.cvlens.service.AnalysisOutcome;
+import com.cvlens.service.AnalysisService;
 import com.cvlens.service.JobPostingFetcher;
 import com.cvlens.service.PdfTextExtractor;
 import com.cvlens.service.ScoringService;
@@ -22,12 +23,14 @@ public class AnalysisController {
 
     static final String VIEW = "index";
 
+    private final AnalysisService analysisService;
     private final ScoringService scoringService;
     private final PdfTextExtractor pdfTextExtractor;
     private final JobPostingFetcher jobPostingFetcher;
 
-    public AnalysisController(ScoringService scoringService, PdfTextExtractor pdfTextExtractor,
-                              JobPostingFetcher jobPostingFetcher) {
+    public AnalysisController(AnalysisService analysisService, ScoringService scoringService,
+                              PdfTextExtractor pdfTextExtractor, JobPostingFetcher jobPostingFetcher) {
+        this.analysisService = analysisService;
         this.scoringService = scoringService;
         this.pdfTextExtractor = pdfTextExtractor;
         this.jobPostingFetcher = jobPostingFetcher;
@@ -46,17 +49,21 @@ public class AnalysisController {
      *
      * <p>Link denendikten sonra (başarılı ya da değil) link alanı boşaltılır: aksi halde kullanıcının
      * kutuda düzelttiği veya yapıştırdığı metin bir sonraki gönderimde yine link tarafından ezilirdi.
+     *
+     * <p>{@code useAi} yalnızca kullanıcı kutuyu işaretlediyse gelir; metinler onaysız Gemini'ye gönderilmez.
      */
     @PostMapping("/analyze")
     public String analyze(@RequestParam(required = false) String cvText,
                           @RequestParam(required = false) String jobDescriptionText,
                           @RequestParam(required = false) MultipartFile cvFile,
                           @RequestParam(required = false) String jobUrl,
+                          @RequestParam(defaultValue = "false") boolean useAi,
                           Model model,
                           HttpServletResponse response) {
         model.addAttribute("cvText", cvText);
         model.addAttribute("jobDescriptionText", jobDescriptionText);
         model.addAttribute("jobUrl", jobUrl);
+        model.addAttribute("useAi", useAi);
         try {
             String effectiveCvText = cvText;
             if (cvFile != null && !cvFile.isEmpty()) {
@@ -71,8 +78,9 @@ public class AnalysisController {
                 model.addAttribute("jobDescriptionText", effectiveJobText);
                 model.addAttribute("jobSourceUrl", jobUrl.strip());
             }
-            AnalysisRecord result = scoringService.analyzeAndSave(effectiveCvText, effectiveJobText);
-            model.addAttribute("result", result);
+            AnalysisOutcome outcome = analysisService.analyze(effectiveCvText, effectiveJobText, useAi);
+            model.addAttribute("result", outcome.record());
+            model.addAttribute("aiNotice", outcome.aiNotice());
         } catch (IllegalArgumentException e) {
             response.setStatus(HttpStatus.BAD_REQUEST.value());
             model.addAttribute("error", e.getMessage());
