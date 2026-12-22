@@ -166,6 +166,7 @@ class GeminiReviewerTest {
     @Test
     void stalledResponseIsCutAtTimeout() {
         gemini.stall(PRIMARY, 200, 20_000);
+        gemini.stall(FALLBACK, 200, 20_000);
         long start = System.nanoTime();
 
         assertUnavailable(reviewer(KEY, Duration.ofMillis(500)).review("Java", "Java"), "zamanında yanıt vermedi");
@@ -174,15 +175,24 @@ class GeminiReviewerTest {
     }
 
     @Test
+    void hangingModelLeavesTimeForSecondModel() {
+        gemini.stall(PRIMARY, 200, 20_000);
+        gemini.review(FALLBACK, 64, "Öneri");
+
+        assertThat(reviewer(KEY, Duration.ofSeconds(3)).review("Java", "Java").score()).isEqualTo(64);
+        assertThat(requestedModels()).containsExactly(PRIMARY, FALLBACK);
+    }
+
+    @Test
     void timeoutIsSharedByBothModels() {
-        gemini.stall(PRIMARY, 503, 2_000);
+        gemini.stall(PRIMARY, 503, 1_500);
         gemini.stall(FALLBACK, 200, 20_000);
         long start = System.nanoTime();
 
         assertUnavailable(reviewer(KEY, Duration.ofSeconds(3)).review("Java", "Java"), "zamanında yanıt vermedi");
 
-        // Yedek model kendi süresini baştan alsaydı toplam en az 5 saniye olurdu.
-        assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofMillis(4_700));
+        // Yedek model kendi süresini baştan alsaydı toplam en az 4,5 saniye olurdu.
+        assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofMillis(4_300));
         assertThat(requestedModels()).containsExactly(PRIMARY, FALLBACK);
     }
 

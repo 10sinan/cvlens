@@ -85,13 +85,7 @@ public class GeminiReviewer {
         }
         try {
             String body = requestBody(cvText, jobDescriptionText);
-            // Süre iki model için ortaktır; kullanıcı en fazla bu kadar bekler.
-            long deadline = System.nanoTime() + timeout.toNanos();
-            HttpResponse<byte[]> response = send(primaryModel, body, deadline);
-            if (isWorthTryingAnotherModel(response.statusCode())) {
-                log.warn("Gemini HTTP {} döndü, yedek model deneniyor", response.statusCode());
-                response = send(fallbackModel, body, deadline);
-            }
+            HttpResponse<byte[]> response = sendWithFallback(body);
             if (response.statusCode() != 200) {
                 log.warn("Gemini değerlendirmesi alınamadı: HTTP {}", response.statusCode());
                 return AiReview.unavailable(describe(response.statusCode()));
@@ -107,6 +101,25 @@ public class GeminiReviewer {
             Thread.currentThread().interrupt();
             return AiReview.unavailable("Gemini isteği kesildi.");
         }
+    }
+
+    /**
+     * Süre iki model için ortaktır; kullanıcı en fazla bu kadar bekler. Ana model hiç yanıt vermeden
+     * takılabildiği için sürenin en fazla üçte ikisini kullanır, kalanı yedek modele ayrılır.
+     */
+    private HttpResponse<byte[]> sendWithFallback(String body)
+            throws IOException, InterruptedException, TimeoutException {
+        long start = System.nanoTime();
+        try {
+            HttpResponse<byte[]> response = send(primaryModel, body, start + timeout.toNanos() * 2 / 3);
+            if (!isWorthTryingAnotherModel(response.statusCode())) {
+                return response;
+            }
+            log.warn("Gemini HTTP {} döndü, yedek model deneniyor", response.statusCode());
+        } catch (TimeoutException e) {
+            log.warn("Gemini ana modeli yanıt vermedi, yedek model deneniyor");
+        }
+        return send(fallbackModel, body, start + timeout.toNanos());
     }
 
     private String requestBody(String cvText, String jobDescriptionText) {
