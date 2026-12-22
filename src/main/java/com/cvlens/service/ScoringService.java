@@ -59,9 +59,17 @@ public class ScoringService {
      */
     @Transactional
     public AnalysisRecord analyzeAndSave(String cvText, String jobDescriptionText) {
-        ScoreResult result = score(cvText, jobDescriptionText);
+        return save(cvText, jobDescriptionText, score(cvText, jobDescriptionText), null);
+    }
+
+    /** Hesaplanmış puanı, varsa yapay zekâ değerlendirmesiyle (yoksa null) birlikte kaydeder. */
+    @Transactional
+    public AnalysisRecord save(String cvText, String jobDescriptionText, ScoreResult result, AiReview aiReview) {
         AnalysisRecord record = new AnalysisRecord(cvText.strip(), jobDescriptionText.strip(),
                 result.matchScore(), result.matchedKeywords(), result.missingKeywords());
+        if (aiReview != null && aiReview.score() != null) {
+            record.addAiReview(aiReview.score(), aiReview.suggestions());
+        }
         return analysisRepository.save(record);
     }
 

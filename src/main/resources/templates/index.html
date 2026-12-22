@@ -24,6 +24,12 @@
         input[type=url] { width:100%; padding:8px 12px; font:inherit; border:1px solid var(--border); border-radius:8px; }
         input[type=url]:focus { outline:2px solid var(--accent); border-color:transparent; }
         .hint strong { overflow-wrap:anywhere; }
+        .ai-row { margin-top:16px; }
+        .ai-row label { display:inline; font-weight:600; }
+        .notice { padding:10px 14px; border-radius:8px; background:var(--bg); color:var(--muted); margin:0 0 16px; }
+        #ai-review { margin-bottom:24px; }
+        #ai-suggestions { margin:0; padding-left:20px; }
+        #ai-suggestions li { margin-bottom:6px; overflow-wrap:anywhere; }
         .file-row { margin-top:10px; }
         .file-label { font-weight:500; margin-bottom:4px; }
         .hint { margin:4px 0 0; font-size:.85rem; color:var(--muted); }
@@ -33,6 +39,7 @@
         .error { padding:12px 16px; border-radius:8px; background:var(--miss-bg); color:var(--miss);
                  margin-bottom:24px; }
         .score { font-size:3rem; font-weight:700; margin:0; }
+        .score.secondary { font-size:1.75rem; }
         .bar { height:10px; background:var(--border); border-radius:999px; overflow:hidden; margin:8px 0 20px; }
         .bar > span { display:block; height:100%; background:var(--accent); }
         .kw-grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
@@ -54,7 +61,7 @@
 <main>
     <header>
         <h1>🔍 CVLens</h1>
-        <p>CV'nizi iş ilanıyla karşılaştırın: uyum yüzdesini ve eksik anahtar kelimeleri görün.</p>
+        <p>CV'nizi iş ilanıyla karşılaştırın: uyum yüzdesini, eksik anahtar kelimeleri ve iyileştirme önerilerini görün.</p>
     </header>
 
     <form id="analyze-form" class="card" method="post" enctype="multipart/form-data" th:action="@{/analyze}">
@@ -86,6 +93,16 @@
                 </div>
             </div>
         </div>
+        <div class="ai-row">
+            <input id="use-ai" type="checkbox" name="useAi" value="true" th:checked="${useAi}">
+            <label for="use-ai">🤖 Yapay zekâ ile değerlendir (Gemini)</label>
+            <p class="hint">
+                İşaretlerseniz CV ve ilan metni Google Gemini'ye gönderilir; Google ücretsiz katmanda bu metinleri
+                inceleyebilir ve ürünlerini geliştirmek için kullanabilir. E-posta, telefon, LinkedIn/GitHub
+                ve http/www linkleri otomatik gizlenir; adınız, adresiniz ve diğer site adresleriniz gibi kişisel bilgileri
+                göndermeden önce silin. Yanıt 30 saniye sürebilir.
+            </p>
+        </div>
         <button id="analyze-button" type="submit">Analiz Et</button>
     </form>
 
@@ -93,7 +110,21 @@
 
     <section id="result-card" class="card" th:if="${result}">
         <h2>Analiz Sonucu</h2>
-        <p class="score"><span id="match-score" th:text="${result.matchScore}">0</span>%</p>
+        <p id="ai-notice" class="notice" th:if="${aiNotice}">
+            🤖 Yapay zekâ değerlendirmesi alınamadı: <span th:text="${aiNotice}">neden</span>
+            Anahtar kelime puanı gösteriliyor.
+        </p>
+        <div id="ai-review" th:if="${result.aiScore != null}">
+            <h3>🤖 Yapay Zekâ Uygunluk Puanı</h3>
+            <p class="score"><span id="ai-score" th:text="${result.aiScore}">0</span>%</p>
+            <div class="bar"><span th:style="'width:' + ${result.aiScore} + '%'"></span></div>
+            <h3>💡 CV İyileştirme Önerileri</h3>
+            <ol id="ai-suggestions">
+                <li th:each="s : ${result.aiSuggestionList}" th:text="${s}">Docker deneyiminizi ekleyin.</li>
+            </ol>
+        </div>
+        <h3>🔑 Anahtar Kelime Uyumu</h3>
+        <p class="score" th:classappend="${result.aiScore != null} ? 'secondary'"><span id="match-score" th:text="${result.matchScore}">0</span>%</p>
         <div class="bar"><span th:style="'width:' + ${result.matchScore} + '%'"></span></div>
         <div class="kw-grid">
             <div>
@@ -118,13 +149,14 @@
         <p id="history-empty" class="empty" th:if="${#lists.isEmpty(history)}">Henüz analiz yapılmadı.</p>
         <table id="history-table" th:unless="${#lists.isEmpty(history)}">
             <thead>
-            <tr><th>#</th><th>Tarih</th><th>Uyum</th><th>Eşleşen</th><th>Eksik</th></tr>
+            <tr><th>#</th><th>Tarih</th><th>Uyum</th><th>AI</th><th>Eşleşen</th><th>Eksik</th></tr>
             </thead>
             <tbody>
             <tr th:each="h : ${history}" th:id="'history-row-' + ${h.id}" class="history-row">
                 <td th:text="${h.id}">1</td>
                 <td th:text="${#temporals.format(h.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 10:00</td>
                 <td class="num history-score" th:text="${h.matchScore} + '%'">50%</td>
+                <td class="num history-ai-score" th:text="${h.aiScore != null} ? ${h.aiScore} + '%' : '—'">72%</td>
                 <td th:text="${#strings.listJoin(h.matchedKeywordList, ', ')}">java</td>
                 <td th:text="${#strings.listJoin(h.missingKeywordList, ', ')}">docker</td>
             </tr>
