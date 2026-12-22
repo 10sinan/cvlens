@@ -17,6 +17,7 @@
 		<java.version>21</java.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<jacoco.minimum.line>0.80</jacoco.minimum.line>
+		<pdfbox.version>3.0.8</pdfbox.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -34,6 +35,13 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<!-- PDF olarak yuklenen CV'den metin cikarmak icin (Apache PDFBox). -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>${pdfbox.version}</version>
 		</dependency>
 
 		<dependency>

@@ -21,6 +21,9 @@
         textarea { width:100%; min-height:220px; padding:12px; font:inherit; resize:vertical;
                    border:1px solid var(--border); border-radius:8px; }
         textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+        .file-row { margin-top:10px; }
+        .file-label { font-weight:500; margin-bottom:4px; }
+        .hint { margin:4px 0 0; font-size:.85rem; color:var(--muted); }
         button { margin-top:16px; padding:10px 24px; font:inherit; font-weight:600; color:#fff;
                  background:var(--accent); border:0; border-radius:8px; cursor:pointer; }
         button:hover { filter:brightness(1.1); }
@@ -51,12 +54,20 @@
         <p>CV'nizi iş ilanıyla karşılaştırın: uyum yüzdesini ve eksik anahtar kelimeleri görün.</p>
     </header>
 
-    <form id="analyze-form" class="card" method="post" th:action="@{/analyze}">
+    <form id="analyze-form" class="card" method="post" enctype="multipart/form-data" th:action="@{/analyze}">
         <div class="inputs">
             <div>
                 <label for="cv-text">CV Metni</label>
                 <textarea id="cv-text" name="cvText" placeholder="Özgeçmişinizi buraya yapıştırın..."
                           th:text="${cvText}"></textarea>
+                <div class="file-row">
+                    <label for="cv-file" class="file-label">veya PDF olarak yükleyin</label>
+                    <input id="cv-file" type="file" name="cvFile" accept=".pdf,application/pdf">
+                    <p class="hint">PDF seçerseniz metin alanı yerine PDF kullanılır (en fazla 5MB).</p>
+                    <p id="cv-file-info" class="hint" th:if="${cvFileName}">
+                        📄 <strong th:text="${cvFileName}">cv.pdf</strong> dosyasından okunan metin yukarıda.
+                    </p>
+                </div>
             </div>
             <div>
                 <label for="job-text">İş İlanı Metni</label>

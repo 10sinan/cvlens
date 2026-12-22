@@ -7,13 +7,14 @@
 
 **CVLens**, bir özgeçmişi (CV) bir iş ilanı metniyle karşılaştırarak **uyum yüzdesini** hesaplayan ve ilanda geçip CV'de bulunmayan **eksik anahtar kelimeleri** listeleyen bir web uygulamasıdır. Yapılan analizlerin geçmişi H2 veritabanında saklanır.
 
-> ✅ **Durum:** Puanlama motoru, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
+> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
 
 ---
 
 ## ✨ Özellikler
 
 - 📄 CV ve iş ilanı metnini web formu üzerinden yapıştırma
+- 📎 CV'yi PDF olarak yükleme (Apache PDFBox ile metne çevrilir; en fazla 5MB, şifreli/taranmış PDF'lerde anlaşılır hata)
 - 📊 Anahtar kelime eşleşmesine dayalı uyum yüzdesi
 - 🧩 Eksik anahtar kelimelerin listelenmesi
 - 🗂️ Geçmiş analizlerin H2 veritabanında saklanması ve listelenmesi
@@ -26,6 +27,7 @@
 | Framework     | Spring Boot (Web MVC)                       |
 | Arayüz        | Thymeleaf                                   |
 | Veri          | Spring Data JPA + H2                        |
+| PDF           | Apache PDFBox 3                             |
 | Test          | JUnit 5, MockMvc, Selenium (Headless Chrome)|
 | Build         | Maven (wrapper dahil)                       |
 | CI/CD         | GitHub Actions                              |
