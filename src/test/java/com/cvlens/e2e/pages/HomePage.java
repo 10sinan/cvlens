@@ -1,5 +1,6 @@
 package com.cvlens.e2e.pages;
 
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 
@@ -21,6 +22,8 @@ public class HomePage {
 
     private static final By CV_TEXT = By.id("cv-text");
     private static final By JOB_TEXT = By.id("job-text");
+    private static final By CV_FILE = By.id("cv-file");
+    private static final By CV_FILE_INFO = By.id("cv-file-info");
     private static final By ANALYZE_BUTTON = By.id("analyze-button");
     private static final By ERROR_MESSAGE = By.id("error-message");
     private static final By RESULT_CARD = By.id("result-card");
@@ -50,9 +53,30 @@ public class HomePage {
 
     /** CV ve ilan metnini girip formu gönderir; sayfa yeniden yüklenince formun gelmesini bekler. */
     public HomePage analyze(String cvText, String jobText) {
-        WebElement oldButton = driver.findElement(ANALYZE_BUTTON);
         driver.findElement(CV_TEXT).sendKeys(cvText);
         driver.findElement(JOB_TEXT).sendKeys(jobText);
+        return submit();
+    }
+
+    /** CV olarak bir PDF dosyası seçip ilan metniyle formu gönderir. */
+    public HomePage analyzeWithPdf(Path pdfFile, String jobText) {
+        driver.findElement(CV_FILE).sendKeys(pdfFile.toAbsolutePath().toString());
+        driver.findElement(JOB_TEXT).sendKeys(jobText);
+        return submit();
+    }
+
+    /** Analizden sonra CV metin alanında duran metin (PDF yüklendiyse PDF'ten okunan metin). */
+    public String cvText() {
+        return driver.findElement(CV_TEXT).getAttribute("value");
+    }
+
+    /** "x.pdf dosyasından okunan metin" bilgi satırı. */
+    public String cvFileInfo() {
+        return visible(CV_FILE_INFO).getText();
+    }
+
+    private HomePage submit() {
+        WebElement oldButton = driver.findElement(ANALYZE_BUTTON);
         oldButton.click();
         wait.until(ExpectedConditions.stalenessOf(oldButton));
         wait.until(ExpectedConditions.visibilityOfElementLocated(ANALYZE_BUTTON));
