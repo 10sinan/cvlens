@@ -7,7 +7,7 @@
 
 **CVLens**, bir özgeçmişi (CV) bir iş ilanı metniyle karşılaştırarak **uyum yüzdesini** hesaplayan ve ilanda geçip CV'de bulunmayan **eksik anahtar kelimeleri** listeleyen bir web uygulamasıdır. Yapılan analizlerin geçmişi H2 veritabanında saklanır.
 
-> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
+> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, ilan linkinden metin çekme, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
 
 ---
 
@@ -15,6 +15,7 @@
 
 - 📄 CV ve iş ilanı metnini web formu üzerinden yapıştırma
 - 📎 CV'yi PDF olarak yükleme (Apache PDFBox ile metne çevrilir; en fazla 5MB, şifreli/taranmış PDF'lerde anlaşılır hata)
+- 🔗 İlanı link olarak verme (sayfa metni Jsoup ile çekilir; çekilemezse anlaşılır hata gösterilir ve metin yapıştırılabilir)
 - 📊 Anahtar kelime eşleşmesine dayalı uyum yüzdesi
 - 🧩 Eksik anahtar kelimelerin listelenmesi
 - 🗂️ Geçmiş analizlerin H2 veritabanında saklanması ve listelenmesi
@@ -28,6 +29,7 @@
 | Arayüz        | Thymeleaf                                   |
 | Veri          | Spring Data JPA + H2                        |
 | PDF           | Apache PDFBox 3                             |
+| İlan linki    | Jsoup                                       |
 | Test          | JUnit 5, MockMvc, Selenium (Headless Chrome)|
 | Build         | Maven (wrapper dahil)                       |
 | CI/CD         | GitHub Actions                              |
@@ -96,6 +98,8 @@ Test gruplarını ayrı çalıştırmak için:
 **Test kapsamı (JaCoCo):** `./mvnw test` sonunda HTML rapor `target/site/jacoco/index.html` altında oluşur. Satır kapsamı %80'in altına düşerse build `BUILD FAILURE` ile kırılır. Eşik `pom.xml` içindeki `jacoco.minimum.line` özelliğindedir.
 
 **AI inceleme kurulumu:** Repoya `GEMINI_API_KEY` adıyla bir Actions secret'ı ekleyin (ücretsiz anahtar: https://aistudio.google.com/apikey). Varsayılan model `gemini-flash-latest`; isterseniz `GEMINI_MODEL` repository variable'ı ile değiştirilebilir. Anahtar yoksa inceleme adımı atlanır, testler etkilenmez.
+
+**İlan linki sınırları:** Yalnızca `http`/`https` HTML sayfaları; toplam 10 sn, en fazla 2MB ve 3 yönlendirme. Güvenlik için (SSRF) localhost ve iç ağ adresleri reddedilir. Giriş isteyen veya içeriği JavaScript ile yüklenen sitelerde (ör. LinkedIn) metin çekilemeyebilir; bu durumda ilan metnini yapıştırın. Testler gerçek internete çıkmaz, yerel bir sahte sunucu (`support/FakeJobSite`) kullanır.
 
 Uygulama ayağa kalktıktan sonra:
 

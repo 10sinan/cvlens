@@ -21,6 +21,9 @@
         textarea { width:100%; min-height:220px; padding:12px; font:inherit; resize:vertical;
                    border:1px solid var(--border); border-radius:8px; }
         textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+        input[type=url] { width:100%; padding:8px 12px; font:inherit; border:1px solid var(--border); border-radius:8px; }
+        input[type=url]:focus { outline:2px solid var(--accent); border-color:transparent; }
+        .hint strong { overflow-wrap:anywhere; }
         .file-row { margin-top:10px; }
         .file-label { font-weight:500; margin-bottom:4px; }
         .hint { margin:4px 0 0; font-size:.85rem; color:var(--muted); }
@@ -73,6 +76,14 @@
                 <label for="job-text">İş İlanı Metni</label>
                 <textarea id="job-text" name="jobDescriptionText" placeholder="İş ilanını buraya yapıştırın..."
                           th:text="${jobDescriptionText}"></textarea>
+                <div class="file-row">
+                    <label for="job-url" class="file-label">veya ilan linkini girin</label>
+                    <input id="job-url" type="url" name="jobUrl" placeholder="https://..." th:value="${jobUrl}">
+                    <p class="hint">Link girerseniz metin alanı yerine linkteki ilan kullanılır.</p>
+                    <p id="job-url-info" class="hint" th:if="${jobSourceUrl}">
+                        🔗 <strong th:text="${jobSourceUrl}">https://ornek.com/ilan</strong> adresinden okunan metin yukarıda.
+                    </p>
+                </div>
             </div>
         </div>
         <button id="analyze-button" type="submit">Analiz Et</button>

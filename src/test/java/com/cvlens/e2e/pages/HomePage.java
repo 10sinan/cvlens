@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -24,6 +25,8 @@ public class HomePage {
     private static final By JOB_TEXT = By.id("job-text");
     private static final By CV_FILE = By.id("cv-file");
     private static final By CV_FILE_INFO = By.id("cv-file-info");
+    private static final By JOB_URL = By.id("job-url");
+    private static final By JOB_URL_INFO = By.id("job-url-info");
     private static final By ANALYZE_BUTTON = By.id("analyze-button");
     private static final By ERROR_MESSAGE = By.id("error-message");
     private static final By RESULT_CARD = By.id("result-card");
@@ -65,6 +68,36 @@ public class HomePage {
         return submit();
     }
 
+    /** CV metnini ve ilan linkini girip formu gönderir. */
+    public HomePage analyzeWithJobLink(String cvText, String jobUrl) {
+        driver.findElement(CV_TEXT).sendKeys(cvText);
+        driver.findElement(JOB_URL).sendKeys(jobUrl);
+        return submit();
+    }
+
+    /** Formdaki diğer alanlara dokunmadan sadece ilan metnini yazıp yeniden gönderir. */
+    public HomePage retryWithJobText(String jobText) {
+        WebElement field = driver.findElement(JOB_TEXT);
+        field.clear();
+        field.sendKeys(jobText);
+        return submit();
+    }
+
+    /** İlan metin alanında duran metin (link girildiyse linkten okunan metin). */
+    public String jobText() {
+        return driver.findElement(JOB_TEXT).getAttribute("value");
+    }
+
+    /** Link alanında duran değer. */
+    public String jobUrl() {
+        return driver.findElement(JOB_URL).getAttribute("value");
+    }
+
+    /** "https://... adresinden okunan metin" bilgi satırı. */
+    public String jobUrlInfo() {
+        return visible(JOB_URL_INFO).getText();
+    }
+
     /** Analizden sonra CV metin alanında duran metin (PDF yüklendiyse PDF'ten okunan metin). */
     public String cvText() {
         return driver.findElement(CV_TEXT).getAttribute("value");
@@ -78,7 +111,10 @@ public class HomePage {
     private HomePage submit() {
         WebElement oldButton = driver.findElement(ANALYZE_BUTTON);
         oldButton.click();
-        wait.until(ExpectedConditions.stalenessOf(oldButton));
+        // Sayfa tam yenilenirken Chrome "stale element" yerine genel bir WebDriverException dönebiliyor;
+        // yok sayılınca bir sonraki yoklamada eleman stale görünür.
+        new WebDriverWait(driver, TIMEOUT).ignoring(WebDriverException.class)
+                .until(ExpectedConditions.stalenessOf(oldButton));
         wait.until(ExpectedConditions.visibilityOfElementLocated(ANALYZE_BUTTON));
         return this;
     }

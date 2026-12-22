@@ -17,6 +17,7 @@ CVLens; bir özgeçmiş (CV) metnini bir iş ilanı metniyle karşılaştırıp 
 | Veri erişimi    | Spring Data JPA                            |
 | Veritabanı      | H2 (in-memory)                             |
 | PDF okuma       | Apache PDFBox 3 (`PdfTextExtractor`)       |
+| İlan linki okuma | Jsoup (`JobPostingFetcher`)               |
 | Birim/entegrasyon testi | JUnit 5, Spring Boot Test, MockMvc |
 | E2E testi       | Selenium WebDriver + Headless Chrome       |
 | CI/CD           | GitHub Actions                             |
@@ -46,6 +47,7 @@ Kurallar:
 - Her yeni iş mantığı için Service katmanında birim testi yazılır.
 - Controller'lar MockMvc ile, veri katmanı `@DataJpaTest` ile test edilir.
 - Selenium E2E testleri Headless Chrome ile çalışır ve CI'da ayrı bir aşamadır.
+- Testler gerçek internete çıkmaz; dış siteler yerel sahte sunucu (`support/FakeJobSite`) ile taklit edilir.
 - Test sınıfları, test ettikleri sınıfla aynı paket yapısında `src/test/java` altında yer alır.
 
 ## ✅ Tamamlanma Tanımı (Definition of Done)
