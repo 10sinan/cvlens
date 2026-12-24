@@ -96,3 +96,34 @@ jobs:
           name: surefire-reports-e2e
           path: target/surefire-reports/
           if-no-files-found: ignore
+
+  docker:
+    name: Docker Build & Smoke Test
+    needs: unit-integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Çok aşamalı Dockerfile imajı derler; docker-compose.yml konteyneri başlatır ve
+      # HEALTHCHECK (/health) "healthy" olana kadar bekler. Gemini anahtarı bu işe verilmez.
+      - name: Build image and start container
+        run: docker compose up -d --build --wait --wait-timeout 120
+
+      - name: Smoke test (/health, ana sayfa, analiz)
+        run: scripts/docker-smoke-test.sh http://localhost:8080
+
+      - name: Image summary
+        run: |
+          size=$(docker image inspect cvlens:local --format '{{.Size}}' | numfmt --to=iec)
+          printf '## Docker imajı\n\n| İmaj | Boyut |\n|---|---|\n| cvlens:local | %s |\n\nDuman testi geçti (/health, ana sayfa, analiz).\n' "$size" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop container
+        if: always()
+        run: docker compose down --volumes

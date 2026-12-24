@@ -7,7 +7,7 @@
 
 **CVLens**, bir özgeçmişi (CV) bir iş ilanı metniyle karşılaştırarak **uyum yüzdesini** hesaplayan ve ilanda geçip CV'de bulunmayan **eksik anahtar kelimeleri** listeleyen bir web uygulamasıdır. Yapılan analizlerin geçmişi H2 veritabanında saklanır.
 
-> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, ilan linkinden metin çekme, Gemini ile uygunluk puanı ve öneriler, H2 analiz geçmişi, Thymeleaf arayüzü ve unit / entegrasyon / Selenium E2E testleri hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
+> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, ilan linkinden metin çekme, Gemini ile uygunluk puanı ve öneriler, H2 analiz geçmişi, Thymeleaf arayüzü unit / entegrasyon / Selenium E2E testleri ve Docker imajı hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
 
 ---
 
@@ -34,6 +34,7 @@
 | Yapay zekâ    | Google Gemini API (JDK `HttpClient` ile)    |
 | Test          | JUnit 5, MockMvc, Selenium (Headless Chrome)|
 | Build         | Maven (wrapper dahil)                       |
+| Konteyner     | Docker (çok aşamalı imaj) + Docker Compose  |
 | CI/CD         | GitHub Actions                              |
 
 ## 🏛️ Mimari
@@ -57,7 +58,9 @@ flowchart LR
     B --> C[🔗 Integration Tests<br/>Spring Boot Test + H2]
     C --> K[📊 Kapsam Kapısı<br/>JaCoCo, satır ≥ %80]
     K --> D[🌐 E2E Tests<br/>Selenium Headless Chrome]
+    K --> DK[🐳 Docker<br/>İmaj build + /health duman testi]
     D --> E[🤖 AI Agent<br/>Kod inceleme / analiz]
+    DK --> E
     E --> F{main dalı mı?}
     F -- Evet --> G[🚢 Deploy]
     F -- Hayır --> H([PR durumu raporlanır])
@@ -66,6 +69,7 @@ flowchart LR
     C -. başarısız .-> X
     K -. %80 altı .-> X
     D -. başarısız .-> X
+    DK -. başarısız .-> X
 ```
 
 | Aşama              | Durum        | Açıklama                                              |
@@ -74,6 +78,7 @@ flowchart LR
 | Integration Tests  | ✅ Aktif     | Spring Boot Test + H2 ile katmanlar arası testler (unit testlerle aynı iş) |
 | Test Kapsamı       | ✅ Aktif     | JaCoCo; satır kapsamı %80'in altındaysa CI kırmızı. Rapor CI artifact'ı (`jacoco-coverage-report`) ve iş özeti olarak yayımlanır |
 | Selenium E2E       | ✅ Aktif     | Ayrı CI işi, unit/integration geçtikten sonra çalışır. Testler Page Object yapısıyla yazılır (`e2e/pages/HomePage`); başarısız testin ekran görüntüsü ve sayfa kaynağı CI artifact'ı (`e2e-screenshots`) olarak yüklenir |
+| Docker             | ✅ Aktif     | Ayrı CI işi (unit/integration'dan sonra, E2E ile paralel): imaj `docker compose` ile derlenip başlatılır, HEALTHCHECK beklenir, `scripts/docker-smoke-test.sh` `/health`, ana sayfa ve örnek bir analizi doğrular |
 | AI Agent           | ✅ Aktif     | Gemini, her PR'ı AGENTS.md'ye göre inceleyip yorum bırakır (`ai-review.yml`) |
 | Deploy             | ⏳ Planlandı | Tüm aşamalar yeşilse `main` dalından otomatik dağıtım |
 
@@ -114,6 +119,24 @@ GEMINI_API_KEY=anahtariniz ./mvnw spring-boot:run
 - **Gizlilik:** Gemini'nin ücretsiz katman şartları kişisel bilgi gönderilmemesini ister ve gönderilen metinler Google tarafından incelenebilir. Bu yüzden metinler yalnızca kutu işaretlenirse gönderilir; e-posta, telefon, kimlik numarası, http/www linkleri ve bilinen profil linkleri (LinkedIn, GitHub vb.) önce gizlenir. İsim, adres ve `ayse.dev` gibi yalın site adresleri otomatik gizlenmez.
 - Testler gerçek Gemini'ye bağlanmaz, yerel bir sahte sunucu (`support/FakeGemini`) kullanır.
 
+### 🐳 Docker ile çalıştırma
+
+JDK kurmadan, sadece Docker ile:
+
+```bash
+docker compose up --build -d                          # imajı derle ve başlat
+GEMINI_API_KEY=anahtariniz docker compose up --build -d   # Gemini değerlendirmesiyle
+CVLENS_PORT=18080 docker compose up --build -d        # 8080 doluysa başka port
+scripts/docker-smoke-test.sh http://localhost:8080    # duman testi
+docker compose down                                   # durdur
+```
+
+- `Dockerfile` iki aşamalıdır: `eclipse-temurin:21-jdk` içinde `./mvnw package` ile jar üretilir, `eclipse-temurin:21-jre` tabanlı küçük imajda root olmayan `cvlens` kullanıcısıyla çalışır. Jar Spring Boot katmanlarına ayrılır; kod değişince sadece küçük uygulama katmanı yeniden oluşur.
+- İmaj derlenirken testler çalıştırılmaz (`-DskipTests`): testler CI'da imajdan önceki işlerde koşar, E2E için gereken Chrome da imajda yoktur. CI'daki Docker işi de ancak unit/integration testleri geçtikten sonra çalışır.
+- `GEMINI_API_KEY` imaja gömülmez, sadece çalışma anında ortam değişkeni olarak verilir.
+- Sağlık durumu `HEALTHCHECK` ile `/health` üzerinden izlenir (`docker compose ps` → `healthy`).
+- H2 bellek içidir: konteyner yeniden oluşturulunca analiz geçmişi silinir. `/h2-console` güvenlik gereği konteyner dışından gelen bağlantıları reddeder (H2'nin `webAllowOthers` varsayılanı kapalı).
+
 Uygulama ayağa kalktıktan sonra:
 
 | Adres                                   | Açıklama               |
@@ -132,7 +155,7 @@ curl http://localhost:8080/health
 ```
 cvlens/
 ├── .github/workflows/
-│   ├── ci.yml                    # Testler: unit+integration → E2E
+│   ├── ci.yml                    # Testler: unit+integration → E2E ve Docker duman testi
 │   └── ai-review.yml             # Gemini ile otomatik PR incelemesi
 ├── src/main/java/com/cvlens/
 │   ├── CvlensApplication.java    # Spring Boot giriş noktası
@@ -147,6 +170,9 @@ cvlens/
 │   ├── service/                  # Unit testler
 │   ├── integration/              # MockMvc + H2 entegrasyon testleri
 │   └── e2e/                      # Selenium headless Chrome testleri
+├── scripts/docker-smoke-test.sh  # Çalışan konteynere duman testi
+├── Dockerfile                    # Çok aşamalı imaj (JDK ile derle, JRE ile çalıştır)
+├── docker-compose.yml            # Tek komutla çalıştırma (GEMINI_API_KEY, CVLENS_PORT)
 ├── AGENTS.md                     # Proje & AI ajanı kuralları
 └── pom.xml
 ```

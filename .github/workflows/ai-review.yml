@@ -11,6 +11,9 @@ on:
       - 'src/**'
       - 'pom.xml'
       - '.github/**'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - 'scripts/**'
 
 permissions:
   contents: read

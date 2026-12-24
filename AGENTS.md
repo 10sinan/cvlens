@@ -21,6 +21,7 @@ CVLens; bir özgeçmiş (CV) metnini bir iş ilanı metniyle karşılaştırıp 
 | Yapay zekâ      | Gemini API, JDK `HttpClient` (`GeminiReviewer`) |
 | Birim/entegrasyon testi | JUnit 5, Spring Boot Test, MockMvc |
 | E2E testi       | Selenium WebDriver + Headless Chrome       |
+| Konteyner       | Docker (çok aşamalı `Dockerfile`) + Docker Compose |
 | CI/CD           | GitHub Actions                             |
 
 Yeni bir bağımlılık eklemeden önce gerçekten gerekli olduğundan emin ol; yığının dışına çıkan seçimleri (ör. başka bir veritabanı, başka bir template motoru) gerekçesiyle belirtmeden yapma.
@@ -65,6 +66,8 @@ Kurallar:
 ./mvnw test              # tüm testler
 ./mvnw spring-boot:run   # uygulamayı http://localhost:8080 adresinde başlat
 ./mvnw package           # çalıştırılabilir jar üret (target/)
+docker compose up --build -d                 # Docker ile başlat (GEMINI_API_KEY isteğe bağlı)
+scripts/docker-smoke-test.sh http://localhost:8080   # konteynere duman testi
 ```
 
 Not: Derleme için **JDK 21** gerekir. Sistemde sadece JRE varsa `JAVA_HOME` bir JDK 21'i göstermelidir.
