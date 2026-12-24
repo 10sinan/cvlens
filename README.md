@@ -7,7 +7,7 @@
 
 **CVLens**, bir özgeçmişi (CV) bir iş ilanı metniyle karşılaştırarak **uyum yüzdesini** hesaplayan ve ilanda geçip CV'de bulunmayan **eksik anahtar kelimeleri** listeleyen bir web uygulamasıdır. Yapılan analizlerin geçmişi H2 veritabanında saklanır.
 
-> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, ilan linkinden metin çekme, Gemini ile uygunluk puanı ve öneriler, H2 analiz geçmişi, Thymeleaf arayüzü unit / entegrasyon / Selenium E2E testleri ve Docker imajı hazır. Her PR Gemini ile otomatik incelenir. Sıradaki adım: deploy.
+> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, ilan linkinden metin çekme, Gemini ile uygunluk puanı ve öneriler, H2 analiz geçmişi ve Thymeleaf arayüzü hazır. Unit / entegrasyon / Selenium E2E testleri, kapsam ve mutasyon kapıları ile Docker imajı CI'da çalışıyor. Her PR Gemini ile otomatik incelenir. Test stratejisi ve izlenebilirlik: [Doğrulama ve Geçerleme belgesi](docs/DOGRULAMA-GECERLEME.md). Sıradaki adım: deploy.
 
 ---
 
@@ -33,6 +33,7 @@
 | İlan linki    | Jsoup                                       |
 | Yapay zekâ    | Google Gemini API (JDK `HttpClient` ile)    |
 | Test          | JUnit 5, MockMvc, Selenium (Headless Chrome)|
+| Test kalitesi | JaCoCo (kapsam), PIT (mutasyon testi)       |
 | Build         | Maven (wrapper dahil)                       |
 | Konteyner     | Docker (çok aşamalı imaj) + Docker Compose  |
 | CI/CD         | GitHub Actions                              |
@@ -57,9 +58,11 @@ flowchart LR
     A([Push / Pull Request]) --> B[🧪 Unit Tests<br/>JUnit 5]
     B --> C[🔗 Integration Tests<br/>Spring Boot Test + H2]
     C --> K[📊 Kapsam Kapısı<br/>JaCoCo, satır ≥ %80]
+    K --> M[🧬 Mutasyon testi<br/>PIT, puan ≥ %95]
     K --> D[🌐 E2E Tests<br/>Selenium Headless Chrome]
     K --> DK[🐳 Docker<br/>İmaj build + /health duman testi]
-    D --> E[🤖 AI Agent<br/>Kod inceleme / analiz]
+    M --> E[🤖 AI Agent<br/>Kod inceleme / analiz]
+    D --> E
     DK --> E
     E --> F{main dalı mı?}
     F -- Evet --> G[🚢 Deploy]
@@ -68,6 +71,7 @@ flowchart LR
     B -. başarısız .-> X([❌ Pipeline durur])
     C -. başarısız .-> X
     K -. %80 altı .-> X
+    M -. %95 altı .-> X
     D -. başarısız .-> X
     DK -. başarısız .-> X
 ```
@@ -77,6 +81,7 @@ flowchart LR
 | Unit Tests         | ✅ Aktif     | `./mvnw test` — `.github/workflows/ci.yml`            |
 | Integration Tests  | ✅ Aktif     | Spring Boot Test + H2 ile katmanlar arası testler (unit testlerle aynı iş) |
 | Test Kapsamı       | ✅ Aktif     | JaCoCo; satır kapsamı %80'in altındaysa CI kırmızı. Rapor CI artifact'ı (`jacoco-coverage-report`) ve iş özeti olarak yayımlanır |
+| Mutasyon Testi     | ✅ Aktif     | PIT, `service` paketindeki koda mutant ekler; mutasyon puanı %95'in altındaysa CI kırmızı. Rapor CI artifact'ı (`pit-mutation-report`) ve iş özeti olarak yayımlanır |
 | Selenium E2E       | ✅ Aktif     | Ayrı CI işi, unit/integration geçtikten sonra çalışır. Testler Page Object yapısıyla yazılır (`e2e/pages/HomePage`); başarısız testin ekran görüntüsü ve sayfa kaynağı CI artifact'ı (`e2e-screenshots`) olarak yüklenir |
 | Docker             | ✅ Aktif     | Ayrı CI işi (unit/integration'dan sonra, E2E ile paralel): imaj `docker compose` ile derlenip başlatılır, HEALTHCHECK beklenir, `scripts/docker-smoke-test.sh` `/health`, ana sayfa ve örnek bir analizi doğrular |
 | AI Agent           | ✅ Aktif     | Gemini, her PR'ı AGENTS.md'ye göre inceleyip yorum bırakır (`ai-review.yml`) |
@@ -104,6 +109,8 @@ Test gruplarını ayrı çalıştırmak için:
 ```
 
 **Test kapsamı (JaCoCo):** `./mvnw test` sonunda HTML rapor `target/site/jacoco/index.html` altında oluşur. Satır kapsamı %80'in altına düşerse build `BUILD FAILURE` ile kırılır. Eşik `pom.xml` içindeki `jacoco.minimum.line` özelliğindedir.
+
+**Mutasyon testi (PIT):** `./mvnw test-compile pitest:mutationCoverage -Djacoco.skip=true` (yaklaşık 1 dk). Rapor `target/pit-reports/index.html` altında oluşur; eşik `pom.xml` içindeki `pit.mutationThreshold` özelliğindedir. Yavaş olduğu için `./mvnw test` içinde çalışmaz.
 
 **AI inceleme kurulumu:** Repoya `GEMINI_API_KEY` adıyla bir Actions secret'ı ekleyin (ücretsiz anahtar: https://aistudio.google.com/apikey). Varsayılan model `gemini-flash-latest`; isterseniz `GEMINI_MODEL` repository variable'ı ile değiştirilebilir. Anahtar yoksa inceleme adımı atlanır, testler etkilenmez.
 
@@ -150,6 +157,19 @@ curl http://localhost:8080/health
 # {"status":"UP","application":"cvlens"}
 ```
 
+## 🧪 Doğrulama ve Geçerleme
+
+| Ölçüt | Sonuç |
+|---|---|
+| Otomatik test | **245** (207 birim, 3 veri katmanı, 25 entegrasyon, 10 Selenium E2E) |
+| Satır / dal kapsamı (JaCoCo) | **%96,8** / **%95,4** (kapı: satır ≥ %80) |
+| Mutasyon puanı (PIT) | **%98** (153 mutantın 150'si; kapı: ≥ %95) |
+| Gereksinim izlenebilirliği | 10 fonksiyonel + 6 fonksiyonel olmayan gereksinimin her biri en az bir testle eşleşir |
+
+Test seviyeleri, kullanılan teknikler (eşdeğerlik sınıfları, sınır değer analizi, sahte sunucular, Page Object), gereksinim → test matrisi, mutasyon testi önce/sonra sonuçları, bulunan hatalar ve bilinen sınırlamalar: **[docs/DOGRULAMA-GECERLEME.md](docs/DOGRULAMA-GECERLEME.md)**.
+
+![Analiz sonucu](docs/images/02-analiz-sonucu.png)
+
 ## 📁 Proje Yapısı
 
 ```
@@ -168,8 +188,12 @@ cvlens/
 │   └── templates/index.html      # Thymeleaf arayüzü
 ├── src/test/java/com/cvlens/
 │   ├── service/                  # Unit testler
+│   ├── repository/               # @DataJpaTest veri katmanı testleri
 │   ├── integration/              # MockMvc + H2 entegrasyon testleri
 │   └── e2e/                      # Selenium headless Chrome testleri
+├── docs/
+│   ├── DOGRULAMA-GECERLEME.md    # Test stratejisi, izlenebilirlik, kapsam ve mutasyon sonuçları
+│   └── images/                   # Ekran görüntüleri (uygulama, JaCoCo, PIT)
 ├── scripts/docker-smoke-test.sh  # Çalışan konteynere duman testi
 ├── Dockerfile                    # Çok aşamalı imaj (JDK ile derle, JRE ile çalıştır)
 ├── docker-compose.yml            # Tek komutla çalıştırma (GEMINI_API_KEY, CVLENS_PORT)
