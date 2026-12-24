@@ -80,7 +80,7 @@ class ScoringServiceTest {
     void blankOrNullCvThrows(String cv) {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> service.score(cv, "Java Spring"));
-        assertThat(ex.getMessage()).contains("CV");
+        assertThat(ex.getMessage()).isEqualTo("CV metni boş olamaz.");
     }
 
     @ParameterizedTest
@@ -89,7 +89,8 @@ class ScoringServiceTest {
     void blankOrNullJobDescriptionThrows(String job) {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> service.score("Java Spring", job));
-        assertThat(ex.getMessage()).contains("İş ilanı");
+        // "İlanda anahtar kelime yok" hatası da "İş ilanı" içerir; boş metin kendi mesajıyla reddedilmeli.
+        assertThat(ex.getMessage()).isEqualTo("İş ilanı metni boş olamaz.");
     }
 
     @Test
@@ -103,6 +104,11 @@ class ScoringServiceTest {
     void stopWordsAreRemoved(String stopWord) {
         assertThat(service.extractKeywords("Java " + stopWord + " Spring"))
                 .containsExactly("java", "spring");
+    }
+
+    @Test
+    void singleCharacterWordsAreRemoved() {
+        assertThat(service.extractKeywords("x Java y 5 Go")).containsExactly("java", "go");
     }
 
     @Test
@@ -130,6 +136,15 @@ class ScoringServiceTest {
         assertEquals(50, saved.getMatchScore());
         assertEquals(List.of("java"), saved.getMatchedKeywordList());
         assertEquals(List.of("docker"), saved.getMissingKeywordList());
+    }
+
+    @Test
+    void historyComesFromRepositoryNewestFirst() {
+        AnalysisRecord newest = mock(AnalysisRecord.class);
+        AnalysisRecord oldest = mock(AnalysisRecord.class);
+        when(repository.findAllByOrderByCreatedAtDescIdDesc()).thenReturn(List.of(newest, oldest));
+
+        assertThat(service.findHistory()).containsExactly(newest, oldest);
     }
 
     @Test

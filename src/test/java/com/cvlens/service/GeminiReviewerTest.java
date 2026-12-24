@@ -183,6 +183,16 @@ class GeminiReviewerTest {
         assertThat(requestedModels()).containsExactly(PRIMARY, FALLBACK);
     }
 
+    /** Ana model sürenin üçte ikisi dolmadan yanıt verirse yedeğe geçilmez. */
+    @Test
+    void slowButTimelyPrimaryModelIsUsed() {
+        gemini.slowReview(PRIMARY, 1_200, 71, "Öneri");
+        gemini.review(FALLBACK, 64, "Öneri");
+
+        assertThat(reviewer(KEY, Duration.ofSeconds(3)).review("Java", "Java").score()).isEqualTo(71);
+        assertThat(requestedModels()).containsExactly(PRIMARY);
+    }
+
     @Test
     void timeoutIsSharedByBothModels() {
         gemini.stall(PRIMARY, 503, 1_500);
@@ -194,6 +204,24 @@ class GeminiReviewerTest {
         // Yedek model kendi süresini baştan alsaydı toplam en az 4,5 saniye olurdu.
         assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofMillis(4_300));
         assertThat(requestedModels()).containsExactly(PRIMARY, FALLBACK);
+    }
+
+    /** Kesilen istek istisna fırlatmaz; kesilme bayrağı çağırana geri bırakılır. */
+    @Test
+    void interruptedRequestKeepsInterruptFlag() {
+        // Yanıt gecikir; yanıt hazır olsaydı bekleme kesilme bayrağına bakmadan dönebilirdi.
+        gemini.stall(PRIMARY, 200, 20_000);
+        Thread.currentThread().interrupt();
+        AiReview review;
+        boolean stillInterrupted;
+        try {
+            review = reviewer.review("Java", "Java");
+        } finally {
+            stillInterrupted = Thread.interrupted();
+        }
+
+        assertUnavailable(review, "kesildi");
+        assertThat(stillInterrupted).isTrue();
     }
 
     @Test

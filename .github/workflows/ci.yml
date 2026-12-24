@@ -56,6 +56,49 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: ignore
 
+  mutation:
+    name: Mutation Tests (PIT)
+    needs: unit-integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # PIT service paketindeki koda mutant ekler; mutasyon puani %95'in altindaysa build'i kirar.
+      # JaCoCo ajani PIT'in test JVM'lerine karismasin diye atlanir (kapsam unit-integration isinde olculur).
+      - name: Run mutation tests
+        run: ./mvnw -B test-compile pitest:mutationCoverage -Djacoco.skip=true
+
+      - name: Mutation summary
+        if: always() && hashFiles('target/pit-reports/mutations.csv') != ''
+        run: |
+          awk -F, '{ total++; s[$6]++ }
+            END {
+              detected = s["KILLED"] + s["TIMED_OUT"] + s["MEMORY_ERROR"] + s["RUN_ERROR"]
+              printf "## Mutasyon testi (PIT)\n\n| Durum | Adet |\n|---|---|\n"
+              printf "| Toplam mutant | %d |\n| Öldürülen (KILLED) | %d |\n", total, s["KILLED"]
+              printf "| Zaman aşımı (TIMED_OUT) | %d |\n| Hayatta kalan (SURVIVED) | %d |\n", s["TIMED_OUT"], s["SURVIVED"]
+              printf "| Kapsanmayan (NO_COVERAGE) | %d |\n", s["NO_COVERAGE"]
+              printf "\n**Mutasyon puanı: %.1f%%** (alt sınır %%95)\n", 100*detected/total
+            }' target/pit-reports/mutations.csv >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pit-mutation-report
+          path: target/pit-reports/
+          if-no-files-found: ignore
+
   e2e:
     name: Selenium E2E Tests
     needs: unit-integration

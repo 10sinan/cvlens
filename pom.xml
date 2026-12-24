@@ -19,6 +19,14 @@
 		<jacoco.minimum.line>0.80</jacoco.minimum.line>
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<jsoup.version>1.24.1</jsoup.version>
+		<pitest.version>1.31.1</pitest.version>
+		<pitest.junit5.version>1.2.3</pitest.junit5.version>
+		<!-- Mutasyon testi kapsami: tum is mantigi service paketinde (AGENTS.md). -->
+		<pit.targetClasses>com.cvlens.service.*</pit.targetClasses>
+		<pit.targetTests>com.cvlens.service.*</pit.targetTests>
+		<!-- Mutasyon puani bunun altina duserse build kirilir (olculen: %98; zamanlama oynakligi icin pay birakildi). -->
+		<pit.mutationThreshold>95</pit.mutationThreshold>
+		<pit.threads>2</pit.threads>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -132,6 +140,52 @@
 						</configuration>
 					</execution>
 				</executions>
+			</plugin>
+			<!--
+				Mutasyon testi (PIT): koda kucuk hatalar (mutant) ekler ve testlerin bunlari yakalayip yakalamadigini olcer.
+				Yavas oldugu icin 'test' fazina baglanmaz; ayri calistirilir:
+				  ./mvnw test-compile pitest:mutationCoverage -Djacoco.skip=true
+				Rapor: target/pit-reports/index.html
+			-->
+			<plugin>
+				<groupId>org.pitest</groupId>
+				<artifactId>pitest-maven</artifactId>
+				<version>${pitest.version}</version>
+				<dependencies>
+					<dependency>
+						<groupId>org.pitest</groupId>
+						<artifactId>pitest-junit5-plugin</artifactId>
+						<version>${pitest.junit5.version}</version>
+					</dependency>
+				</dependencies>
+				<configuration>
+					<targetClasses>
+						<param>${pit.targetClasses}</param>
+					</targetClasses>
+					<targetTests>
+						<param>${pit.targetTests}</param>
+					</targetTests>
+					<excludedTestClasses>
+						<!-- Spring baglami acar; PIT'in degistirmedigi islem (transaction) davranisini dogrular. -->
+						<param>com.cvlens.service.AnalysisServiceTransactionTest</param>
+					</excludedTestClasses>
+					<excludedGroups>
+						<param>e2e</param>
+					</excludedGroups>
+					<jvmArgs>
+						<!-- Guvenlik denetimini kaldiran bir mutant testleri gercek internete cikaramasin: DNS yerine bu dosya. -->
+						<jvmArg>-Djdk.net.hosts.file=${project.basedir}/src/test/pit/hosts</jvmArg>
+					</jvmArgs>
+					<threads>${pit.threads}</threads>
+					<mutationThreshold>${pit.mutationThreshold}</mutationThreshold>
+					<outputFormats>
+						<param>HTML</param>
+						<param>XML</param>
+						<param>CSV</param>
+					</outputFormats>
+					<timestampedReports>false</timestampedReports>
+					<exportLineCoverage>false</exportLineCoverage>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>
