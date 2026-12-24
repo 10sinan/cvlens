@@ -157,8 +157,10 @@ class JobPostingFetcherTest {
 
     /** Kesilen indirme istisna fırlatmaz; kesilme bayrağı çağırana geri bırakılır. */
     @Test
+    @Timeout(10)
     void interruptedDownloadKeepsInterruptFlag() {
-        String url = site.page("/ilan", "<p>Java</p>");
+        // Yanıt gecikir; yanıt hazır olsaydı bekleme kesilme bayrağına bakmadan dönebilirdi.
+        String url = site.slow("/yavas", 20_000);
         Thread.currentThread().interrupt();
         boolean stillInterrupted;
         try {

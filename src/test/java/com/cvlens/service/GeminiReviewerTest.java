@@ -209,7 +209,8 @@ class GeminiReviewerTest {
     /** Kesilen istek istisna fırlatmaz; kesilme bayrağı çağırana geri bırakılır. */
     @Test
     void interruptedRequestKeepsInterruptFlag() {
-        gemini.review(PRIMARY, 80, "Öneri");
+        // Yanıt gecikir; yanıt hazır olsaydı bekleme kesilme bayrağına bakmadan dönebilirdi.
+        gemini.stall(PRIMARY, 200, 20_000);
         Thread.currentThread().interrupt();
         AiReview review;
         boolean stillInterrupted;
