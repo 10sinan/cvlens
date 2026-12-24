@@ -69,6 +69,11 @@ public class FakeGemini implements AutoCloseable {
         replies.put(model, new Reply(status, "{", millis));
     }
 
+    /** Geçerli bir değerlendirme döndürür, ancak yanıtı verilen süre geçince tamamlar. */
+    public void slowReview(String model, long millis, int score, String... suggestions) {
+        replies.put(model, new Reply(200, envelope("STOP", answer(score, suggestions)), millis));
+    }
+
     /** Modelin ürettiği JSON metni. */
     public static String answer(int score, String... suggestions) {
         return JSON.writeValueAsString(Map.of("score", score, "suggestions", List.of(suggestions)));

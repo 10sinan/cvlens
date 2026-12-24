@@ -21,6 +21,7 @@ CVLens; bir özgeçmiş (CV) metnini bir iş ilanı metniyle karşılaştırıp 
 | Yapay zekâ      | Gemini API, JDK `HttpClient` (`GeminiReviewer`) |
 | Birim/entegrasyon testi | JUnit 5, Spring Boot Test, MockMvc |
 | E2E testi       | Selenium WebDriver + Headless Chrome       |
+| Mutasyon testi  | PIT (`pitest-maven`), `service` paketi, eşik %95 |
 | Konteyner       | Docker (çok aşamalı `Dockerfile`) + Docker Compose |
 | CI/CD           | GitHub Actions                             |
 
@@ -51,6 +52,7 @@ Kurallar:
 - Selenium E2E testleri Headless Chrome ile çalışır ve CI'da ayrı bir aşamadır.
 - Testler gerçek internete çıkmaz; dış siteler yerel sahte sunucu (`support/FakeJobSite`), Gemini ise `support/FakeGemini` ile taklit edilir.
 - Test sınıfları, test ettikleri sınıfla aynı paket yapısında `src/test/java` altında yer alır.
+- Mutasyon testi (PIT) `service` paketini ölçer ve CI'da ayrı bir aşamadır; mutasyon puanı %95'in altına düşerse CI kırmızı olur. Hayatta kalan bir mutant için önce davranışı doğrulayan bir test yaz; eşdeğer (davranışı değiştirmeyen) mutantlar için kodu puana göre şekillendirme.
 
 ## ✅ Tamamlanma Tanımı (Definition of Done)
 
@@ -66,6 +68,7 @@ Kurallar:
 ./mvnw test              # tüm testler
 ./mvnw spring-boot:run   # uygulamayı http://localhost:8080 adresinde başlat
 ./mvnw package           # çalıştırılabilir jar üret (target/)
+./mvnw test-compile pitest:mutationCoverage -Djacoco.skip=true   # mutasyon testi, rapor: target/pit-reports/index.html
 docker compose up --build -d                 # Docker ile başlat (GEMINI_API_KEY isteğe bağlı)
 scripts/docker-smoke-test.sh http://localhost:8080   # konteynere duman testi
 ```

@@ -1,0 +1,3 @@
+# PIT mutasyon testi sirasinda JVM yalnizca bu adlari cozer; gercek DNS sorgusu yapilmaz.
+127.0.0.1 localhost
+::1 localhost

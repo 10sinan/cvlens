@@ -56,6 +56,13 @@ class JobPostingFetcherTest {
     }
 
     @Test
+    void startsNewLineWhenBlockFollowsText() {
+        String url = site.page("/ilan", "Java<div>Spring</div>");
+
+        assertThat(fetcher.fetchText(url)).isEqualTo("Java\nSpring");
+    }
+
+    @Test
     void dropsMenusScriptsAndFooters() {
         String url = site.page("/ilan", "<nav>Menü</nav><script>var x;</script><style>p{}</style><p>Java</p>"
                 + "<aside>Reklam</aside><button>Başvur</button><footer>Çerez politikası</footer>");
@@ -103,7 +110,7 @@ class JobPostingFetcherTest {
 
     @ParameterizedTest
     @CsvSource({"401,izin vermiyor", "403,izin vermiyor", "429,izin vermiyor", "999,izin vermiyor",
-            "404,bulunamadı", "410,bulunamadı", "500,hata döndürdü", "503,hata döndürdü"})
+            "404,bulunamadı", "410,bulunamadı", "300,hata döndürdü", "500,hata döndürdü", "503,hata döndürdü"})
     void explainsHttpErrors(int status, String message) {
         String url = site.respond("/ilan", status, "text/html", "<p>Java</p>".getBytes(StandardCharsets.UTF_8));
 
@@ -148,6 +155,21 @@ class JobPostingFetcherTest {
         assertFails(url, "bağlanılamadı");
     }
 
+    /** Kesilen indirme istisna fırlatmaz; kesilme bayrağı çağırana geri bırakılır. */
+    @Test
+    void interruptedDownloadKeepsInterruptFlag() {
+        String url = site.page("/ilan", "<p>Java</p>");
+        Thread.currentThread().interrupt();
+        boolean stillInterrupted;
+        try {
+            assertFails(url, "zamanında yanıt vermedi");
+        } finally {
+            stillInterrupted = Thread.interrupted();
+        }
+
+        assertThat(stillInterrupted).isTrue();
+    }
+
     @Test
     void explainsUnknownHost() {
         JobPostingFetcher offline = new JobPostingFetcher(TIMEOUT, false, host -> {
@@ -178,6 +200,14 @@ class JobPostingFetcherTest {
         assertThatThrownBy(() -> fetcher.fetchText(url))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("İlan linki geçersiz");
+    }
+
+    @Test
+    void acceptsHighestValidPort() {
+        // 65535 geçerli bir port: link reddedilmez, bağlantı denenir (orada dinleyen olmadığı için kurulamaz).
+        assertThatThrownBy(() -> fetcher.fetchText("http://127.0.0.1:65535/"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageNotContaining("geçersiz");
     }
 
     // --- Yönlendirme ---
@@ -236,11 +266,26 @@ class JobPostingFetcherTest {
         assertThat(site.requestCount()).isZero();
     }
 
+    /**
+     * Çözümleyici iç ağ IP'si bildirir ama istek yerel sahte sunucuya gider: denetim bozulursa (ör. mutasyon testinde)
+     * test, gerçek bir iç ağ adresine bağlanıp beklemek yerine sahte sunucuya ulaşılmasıyla hemen başarısız olur.
+     */
     @ParameterizedTest
     @ValueSource(strings = {"10.0.0.1", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "100.127.255.255",
-            "0.0.0.0", "0.1.2.3", "224.0.0.1", "255.255.255.255", "[fe80::1]", "[fd00::1]", "[fc00::1]", "[::]",
-            "[::ffff:10.0.0.1]"})
-    void alwaysRejectsInternalAddresses(String host) {
+            "0.0.0.0", "0.1.2.3", "224.0.0.1", "240.0.0.1", "255.255.255.255", "fe80::1", "fd00::1", "fc00::1", "::",
+            "::ffff:10.0.0.1"})
+    void alwaysRejectsInternalAddresses(String ip) {
+        JobPostingFetcher secure = new JobPostingFetcher(TIMEOUT, false,
+                host -> new InetAddress[] {InetAddress.getByName(ip)});
+        String url = site.page("/ilan", "<p>Java</p>");
+
+        assertThatThrownBy(() -> secure.fetchText(url)).hasMessageContaining("iç ağ");
+        assertThat(site.requestCount()).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"10.0.0.1", "[fd00::1]", "[::ffff:10.0.0.1]"})
+    void rejectsInternalAddressWrittenInLink(String host) {
         assertFails("http://" + host + "/", "iç ağ");
     }
 
