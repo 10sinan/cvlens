@@ -1,0 +1,15 @@
+# Docker build bağlamına sadece derleme için gerekenler girsin.
+target/
+.git/
+.github/
+.claude/
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+*.env.local
+screenshots/
+Dockerfile
+docker-compose.yml
+.dockerignore
