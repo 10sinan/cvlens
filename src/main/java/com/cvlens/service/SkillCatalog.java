@@ -5,7 +5,10 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -32,6 +35,7 @@ public class SkillCatalog {
     private static final String COMMENT = "#";
     private static final String IGNORED = "!";
     private static final String ANY_SUFFIX = "*";
+    private static final String IMPLIES = "=>";
 
     /** E-posta ve web adresleri: "ik@oracle.com" Oracle becerisi değildir. */
     private static final Pattern ADDRESS = Pattern.compile(
@@ -72,6 +76,8 @@ public class SkillCatalog {
     private final Set<String> knownWords = new HashSet<>();
     /** Türkçe ek alabilen kelimeler: "mikroservis*" yazımı "mikroservise", "mikroservislerin" için de geçerlidir. */
     private final Set<String> stems = new HashSet<>();
+    /** Beceri -> onu bilenin mutlaka bildiği beceriler; yalnızca doğrudan ilişkiler. */
+    private final Map<String, List<String>> implied = new HashMap<>();
     private int longestName;
 
     public SkillCatalog() {
@@ -79,16 +85,17 @@ public class SkillCatalog {
     }
 
     SkillCatalog(List<String> lines) {
-        for (String line : lines) {
-            if (line.isBlank() || line.startsWith(COMMENT)) {
-                continue;
-            }
+        List<String> rules = lines.stream().filter(line -> !line.isBlank() && !line.startsWith(COMMENT)).toList();
+        for (String line : rules) {
             if (line.startsWith(IGNORED)) {
                 addNames(null, line.substring(IGNORED.length()));
             } else {
-                addNames(withoutMark(line.split("\\|")[0].strip()), line);
+                addNames(skillOf(line), line.split(IMPLIES)[0]);
             }
         }
+        // Hedefler listede daha sonra gelebilir; bu yüzden ilişkiler tüm adlar okununca eklenir.
+        Set<String> skills = entries.values().stream().map(Entry::skill).collect(Collectors.toSet());
+        rules.stream().filter(line -> line.contains(IMPLIES)).forEach(line -> addImplications(line, skills));
     }
 
     /**
@@ -100,14 +107,19 @@ public class SkillCatalog {
     }
 
     /**
-     * Adayın sahip olduğu beceriler. Becerinin adındaki beceriler de sayılır: "Spring Boot" bilen "Spring" de bilir.
+     * Adayın sahip olduğu beceriler. Becerinin adındaki beceriler ("Spring Boot" bilen "Spring" de bilir) ve listede
+     * "=>" ile gösterilenler ("Spring" bilen "Java" da bilir) zincirleme sayılır.
      * Büyük harf aranmaz; "java, go" yazan adaya "go eksik" denmez.
      */
     public Set<String> foundIn(String cvText) {
         Set<String> skills = new LinkedHashSet<>();
-        for (String skill : skillsIn(words(cvText, this::toKnownWord), true)) {
-            skills.add(skill);
-            addSkillsInName(skill, skills);
+        Deque<String> pending = new ArrayDeque<>(skillsIn(words(cvText, this::toKnownWord), true));
+        while (!pending.isEmpty()) {
+            String skill = pending.remove();
+            if (skills.add(skill)) {
+                pending.addAll(skillsInName(skill));
+                pending.addAll(implied.getOrDefault(skill, List.of()));
+            }
         }
         return skills;
     }
@@ -144,7 +156,8 @@ public class SkillCatalog {
         return skills;
     }
 
-    private void addSkillsInName(String skill, Set<String> skills) {
+    private List<String> skillsInName(String skill) {
+        List<String> skills = new ArrayList<>();
         List<Word> words = words(skill, UnaryOperator.identity());
         for (int start = 0; start < words.size(); start++) {
             for (String name : namesAt(words, start)) {
@@ -154,6 +167,21 @@ public class SkillCatalog {
                 }
             }
         }
+        return skills;
+    }
+
+    /** Satırın ekranda görünen adı. */
+    private static String skillOf(String line) {
+        return withoutMark(line.split(IMPLIES)[0].split("\\|")[0].strip());
+    }
+
+    private void addImplications(String line, Set<String> skills) {
+        String targets = line.substring(line.indexOf(IMPLIES) + IMPLIES.length());
+        List<String> known = Arrays.stream(targets.split(",", -1)).map(String::strip).toList();
+        if (!skills.containsAll(known)) {
+            throw new IllegalStateException("Beceri listesinde olmayan bir beceriye işaret eden satır: " + line);
+        }
+        implied.put(skillOf(line), known);
     }
 
     private void addNames(String skill, String line) {

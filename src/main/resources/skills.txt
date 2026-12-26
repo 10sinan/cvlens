@@ -9,6 +9,9 @@
 # - "*" ile biten yazım Türkçe ek alabilir: "mikroservis*", "mikroservislerin" için de geçerlidir.
 # - "!" ile başlayan satır beceri olmayan kalıpları listeler (go beyond).
 # - Uzun adın içindeki beceri adayda var sayılır: "spring boot" bilen "spring" de bilir. Görünen adı buna göre seç.
+# - "=>" adayın mutlaka bildiği diğer becerileri gösterir: "postgresql => sql", "hibernate => jpa, java". Zincirleme
+#   işler, yalnızca CV'ye uygulanır; ilanın istediği becerileri değiştirmez. Hedef, listedeki görünen adıyla yazılır.
+#   Ölçüt: "Bunu kullanan biri diğerini bilmeden kullanabilir mi?" Yanıt "evet" veya tartışmalıysa ekleme.
 # - Yalnızca teknoloji, araç ve adı olan yöntemler eklenir. "Backend", "yazılım", "iletişim" gibi genel kelimeler
 #   eklenmez: puanı anlamsızlaştırırlar.
 # - Bir yazım yalnızca bir beceride geçebilir; aksi halde uygulama açılmaz.
@@ -25,7 +28,7 @@ kotlin
 scala
 groovy
 javascript | java script | js | ecmascript | es6
-typescript
+typescript => javascript
 python
 c#| csharp | c sharp
 c++ | cpp
@@ -60,17 +63,17 @@ html
 css
 
 # Java ekosistemi
-spring | spring framework
+spring | spring framework => java
 spring boot | springboot
 spring mvc | springmvc
 spring security | springsecurity
 spring cloud | springcloud
 spring data jpa | spring data | springdata
 java ee | jakarta ee | j2ee | jee
-hibernate
-jpa
+hibernate => jpa, java
+jpa => java
 jdbc
-quarkus
+quarkus => java
 micronaut
 maven
 gradle
@@ -91,7 +94,7 @@ swagger | openapi | open api
 asp.net | asp.net core
 web api
 wcf
-entity framework | entityframework | entity framework core | ef core
+entity framework | entityframework | entity framework core | ef core => .net
 linq
 wpf
 windows forms | winforms
@@ -101,23 +104,23 @@ dapper
 iis
 
 # Web
-react | react.js | reactjs
+react | react.js | reactjs => javascript
 react native
 redux | redux toolkit
-next.js | nextjs
-angular | angularjs | angular.js
+next.js | nextjs => react
+angular | angularjs | angular.js => javascript
 rxjs
 vue.js | vue | vuejs
-nuxt.js | nuxt | nuxtjs
+nuxt.js | nuxt | nuxtjs => vue.js
 svelte | sveltekit
 node.js | node | nodejs
-express.js | ?express | expressjs
+express.js | ?express | expressjs => node.js
 nestjs | nest.js
-jquery
+jquery => javascript
 ajax
-sass | scss
-tailwind css | tailwind | tailwindcss
-bootstrap
+sass | scss => css
+tailwind css | tailwind | tailwindcss => css
+bootstrap => css
 material ui | mui
 styled components
 webpack
@@ -132,8 +135,8 @@ wcag | web accessibility | a11y
 web vitals | core web vitals
 seo
 wordpress
-laravel
-symfony
+laravel => php
+symfony => php
 codeigniter
 ruby on rails | rubyonrails | rails
 
@@ -150,16 +153,16 @@ rabbitmq | rabbit mq
 activemq
 
 # Veritabanı
-postgresql | postgres | postgre | postgre sql
-mysql
-mariadb
+postgresql | postgres | postgre | postgre sql => sql
+mysql => sql
+mariadb => sql
 sql server | sqlserver | mssql | mssqlserver | mssql server | ms sql | ms sql server
-oracle
+oracle => sql
 mongodb | mongo
 redis
 elasticsearch | elastic search
 cassandra
-sqlite
+sqlite => sql
 h2
 dynamodb
 couchbase
@@ -171,12 +174,12 @@ clickhouse
 nosql | no sql
 
 # Python ve veri
-django
-flask
-fastapi
+django => python
+flask => python
+fastapi => python
 celery
 sqlalchemy
-pandas
+pandas => python
 numpy
 matplotlib
 jupyter
@@ -227,14 +230,14 @@ docker | docker compose | dockerfile | dockerize*
 kubernetes | k8s
 openshift
 ?helm
-eks
+eks => kubernetes, aws
 ecs
-aks
-gke
+aks => kubernetes, azure
+gke => kubernetes, google cloud
 aws | amazon web services | amazon web service
 aws lambda
-s3
-ec2
+s3 => aws
+ec2 => aws
 rds
 aws glue
 athena
@@ -243,8 +246,8 @@ azure devops
 google cloud | gcp | google cloud platform
 terraform
 ansible
-jenkins
-github actions
+jenkins => ci/cd
+github actions => ci/cd
 gitlab ci/cd | gitlab ci
 argocd | argo cd
 ci/cd | cicd | continuous integration | continuous delivery | continuous deployment | sürekli entegrasyon*
@@ -287,20 +290,20 @@ owasp
 penetration testing | penetration test | pentest | sızma test*
 
 # Test
-junit
-mockito
-testng
-selenium
+junit => unit testing
+mockito => unit testing
+testng => unit testing
+selenium => test automation
 appium
 soapui
 ??rest assured | restassured
-cypress
-playwright
-jest
+cypress => test automation
+playwright => test automation
+jest => unit testing
 mocha
 jasmine
 vitest
-pytest
+pytest => python, unit testing
 cucumber
 postman
 jmeter
@@ -322,14 +325,14 @@ event driven architecture | event driven | olay güdümlü mimari
 clean code | temiz kod
 clean architecture | temiz mimari
 agile | çevik
-scrum
+scrum => agile
 kanban
 
 # Araçlar
 git
-github
-gitlab
-bitbucket
+github => git
+gitlab => git
+bitbucket => git
 svn | subversion
 jira
 confluence
