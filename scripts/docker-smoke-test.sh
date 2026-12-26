@@ -21,7 +21,8 @@ result=$(curl -fsS --max-time 30 -X POST "$BASE_URL/analyze" \
   --data-urlencode 'jobDescriptionText=Java Spring Boot Docker Kubernetes') || fail "/analyze başarısız"
 score=$(grep -oE 'id="match-score">[0-9]+' <<<"$result" | grep -oE '[0-9]+$') || fail "Uyum puanı bulunamadı"
 echo "   uyum puanı: %$score"
-[ "$score" = "60" ] || fail "Beklenen uyum puanı %60, gelen %$score"
+# İlan 4 beceri ister (java, spring boot, docker, kubernetes); CV'de ilk ikisi var.
+[ "$score" = "50" ] || fail "Beklenen uyum puanı %50, gelen %$score"
 grep -q 'id="history-table"' <<<"$result" || fail "Analiz geçmişe kaydedilmedi"
 
 echo "✅ Duman testi geçti: $BASE_URL"

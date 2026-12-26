@@ -3,6 +3,7 @@ package com.cvlens.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -13,6 +14,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.cvlens.model.AnalysisRecord;
 import com.cvlens.repository.AnalysisRepository;
@@ -28,7 +31,7 @@ class AnalysisServiceTest {
         repository = mock(AnalysisRepository.class);
         when(repository.save(any(AnalysisRecord.class))).thenAnswer(inv -> inv.getArgument(0));
         geminiReviewer = mock(GeminiReviewer.class);
-        service = new AnalysisService(new ScoringService(repository), geminiReviewer);
+        service = new AnalysisService(new ScoringService(repository, new SkillCatalog()), geminiReviewer);
     }
 
     @Test
@@ -67,6 +70,15 @@ class AnalysisServiceTest {
         assertThat(outcome.record().getAiScore()).isNull();
         assertThat(outcome.record().getAiSuggestionList()).isEmpty();
         assertThat(outcome.aiNotice()).isEqualTo("Kota doldu.");
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void outcomeTellsWhichWordsWereScored(boolean useAi) {
+        when(geminiReviewer.review(anyString(), anyString())).thenReturn(AiReview.unavailable("Kota doldu."));
+
+        assertThat(service.analyze("Java", "Java Docker", useAi).generalWords()).isTrue();
+        assertThat(service.analyze("Java", "Java Docker Kafka", useAi).generalWords()).isFalse();
     }
 
     @Test

@@ -1,0 +1,28 @@
+Veri Mühendisi (Bulut Veri Platformu)
+
+Hakkımızda
+Mavikuyu Teknoloji, perakende ve lojistik sektörlerine veri odaklı çözümler geliştiren, hızla büyüyen bir yazılım şirketidir. Bulut tabanlı veri platformumuzu büyütecek, meraklı ve sorumluluk almayı seven bir ekip arkadaşı arıyoruz.
+
+Sorumluluklar
+- AWS üzerinde batch ve gerçek zamanlı veri hatları tasarlamak, geliştirmek ve işletmek
+- Airflow ile iş akışlarını orkestre etmek, dbt modellerini yönetmek
+- Veri ambarı (Snowflake) modellemesi ve performans iyileştirmesi yapmak
+- Veri kalitesi, izlenebilirlik ve maliyet optimizasyonu süreçlerini sahiplenmek
+- Analist ve veri bilimi ekipleriyle yakın iletişim içinde çalışmak
+
+Aranan Nitelikler
+- Üniversitelerin Bilgisayar, Endüstri Mühendisliği veya ilgili bölümlerinden mezun
+- En az 3 yıl veri mühendisliği deneyimi
+- İleri düzeyde SQL ve Python (3.x) bilgisi
+- Apache Spark/PySpark ile büyük veri işleme tecrübesi
+- Kafka'ya veya benzeri mesajlaşma sistemlerine hakimiyet
+- Git, Docker ve CI/CD süreçlerine aşinalık
+- Takım çalışmasına yatkın, analitik düşünebilen, iyi derecede İngilizce bilen
+
+Tercih Sebepleri
+- Terraform ile altyapı yönetimi
+- Kubernetes (EKS) deneyimi
+- Databricks veya Delta Lake kullanmış olmak
+
+Sunduklarımız
+Dinamik bir çalışma ortamı, hibrit çalışma modeli, özel sağlık sigortası, eğitim ve sertifika bütçesi, esnek çalışma saatleri ve kariyer gelişim fırsatları.

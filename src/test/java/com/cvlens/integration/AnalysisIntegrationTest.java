@@ -2,6 +2,7 @@ package com.cvlens.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -50,7 +51,8 @@ class AnalysisIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
                 .andExpect(content().string(containsString("id=\"result-card\"")))
-                .andExpect(content().string(containsString("id=\"match-score\">50<")));
+                .andExpect(content().string(containsString("id=\"match-score\">50<")))
+                .andExpect(content().string(not(containsString("id=\"general-match-note\""))));
 
         List<AnalysisRecord> records = repository.findAll();
         assertThat(records).hasSize(1);
@@ -86,6 +88,16 @@ class AnalysisIntegrationTest {
                 .andExpect(content().string(containsString("id=\"error-message\"")));
 
         assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    void postingWithoutEnoughSkillsShowsGeneralMatchNote() throws Exception {
+        mockMvc.perform(post("/analyze")
+                        .param("cvText", "Muhasebe ve bordro deneyimim var.")
+                        .param("jobDescriptionText", "Muhasebe, bordro, vergi, denetim"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"match-score\">50<")))
+                .andExpect(content().string(containsString("id=\"general-match-note\"")));
     }
 
     @Test

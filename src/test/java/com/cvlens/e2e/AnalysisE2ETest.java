@@ -27,6 +27,25 @@ class AnalysisE2ETest extends AbstractE2ETest {
         assertThat(home.matchScore()).isEqualTo("50");
         assertThat(home.matchedKeywords()).containsExactly("java", "spring");
         assertThat(home.missingKeywords()).containsExactly("docker", "kubernetes");
+        assertThat(home.hasGeneralMatchNote()).isFalse();
+    }
+
+    @Test
+    void ordinaryWordsAreNotListedAsMissing() {
+        home.analyze("Dinamik ekiplerde Java ve Spring Boot ile çalıştım.",
+                "Dinamik ekibimize Java, Spring Boot, Docker ve k8s bilen arkadaşlar arıyoruz.");
+
+        assertThat(home.matchScore()).isEqualTo("50");
+        assertThat(home.matchedKeywords()).containsExactly("java", "spring boot");
+        assertThat(home.missingKeywords()).containsExactly("docker", "kubernetes");
+    }
+
+    @Test
+    void postingWithoutEnoughSkillsShowsGeneralMatchNote() {
+        home.analyze("Muhasebe, bordro", "Muhasebe, bordro, vergi, denetim");
+
+        assertThat(home.matchScore()).isEqualTo("50");
+        assertThat(home.hasGeneralMatchNote()).isTrue();
     }
 
     @Test

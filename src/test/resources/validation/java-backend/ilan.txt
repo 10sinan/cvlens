@@ -1,0 +1,31 @@
+Java Backend Developer (Mid-Level)
+
+Mavikule Teknoloji olarak lojistik sektörüne yönelik bulut tabanlı çözümler geliştiriyoruz. Büyüyen ürün ekibimizde sorumluluk almaktan keyif alan bir takım arkadaşı arıyoruz.
+
+Sorumluluklar
+- Java 17+ ve Spring Boot 3.x ile ölçeklenebilir mikroservisler geliştirmek
+- RESTful API'ler tasarlamak ve dokümante etmek
+- PostgreSQL üzerinde veri modelleme ve sorgu optimizasyonu yapmak
+- Kod incelemelerine katılmak, birim ve entegrasyon testleri yazmak
+- Analiz, ürün ve QA ekipleriyle yakın iletişim içinde çalışmak
+
+Aranan Nitelikler
+- Üniversitelerin Bilgisayar Mühendisliği veya ilgili bölümlerinden mezun
+- En az 3 yıl Java ile backend geliştirme deneyimi
+- Spring Boot, Spring Data JPA/Hibernate konularına hâkim
+- Kafka veya RabbitMQ gibi mesajlaşma altyapılarında tecrübeli
+- Docker, Git ve CI/CD süreçlerine aşina
+- JUnit 5 ve Mockito ile test yazma alışkanlığı
+- Takım çalışmasına yatkın, analitik düşünebilen
+
+Tercih Sebebi
+- Kubernetes'te uygulama yönetimi
+- Redis, Elasticsearch
+- AWS (EC2, S3) deneyimi
+- Agile/Scrum ortamında çalışmış olmak
+
+Neler Sunuyoruz
+- Hibrit çalışma modeli ve esnek mesai
+- Özel sağlık sigortası ve yemek kartı
+- Eğitim ve sertifika desteği
+- Dinamik, öğrenmeye açık bir çalışma ortamı
