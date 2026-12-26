@@ -36,6 +36,7 @@ public class HomePage {
     private static final By ERROR_MESSAGE = By.id("error-message");
     private static final By RESULT_CARD = By.id("result-card");
     private static final By MATCH_SCORE = By.id("match-score");
+    private static final By GENERAL_MATCH_NOTE = By.id("general-match-note");
     private static final By MATCHED_KEYWORDS = By.cssSelector("#matched-keywords li");
     private static final By MISSING_KEYWORDS = By.cssSelector("#missing-keywords li");
     private static final By HISTORY_EMPTY = By.id("history-empty");
@@ -152,6 +153,11 @@ public class HomePage {
     /** Sonuç kartındaki uyum yüzdesi (ör. "50"). */
     public String matchScore() {
         return visible(RESULT_CARD).findElement(MATCH_SCORE).getText();
+    }
+
+    /** İlanda yeterince beceri bulunamadığı için genel kelimelerin puanlandığını söyleyen not. */
+    public boolean hasGeneralMatchNote() {
+        return !visible(RESULT_CARD).findElements(GENERAL_MATCH_NOTE).isEmpty();
     }
 
     /** Gemini uygunluk puanı (ör. "72"). */

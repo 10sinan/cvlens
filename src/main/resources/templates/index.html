@@ -127,6 +127,10 @@
         <h3>🔑 Anahtar Kelime Uyumu</h3>
         <p class="score" th:classappend="${result.aiScore != null} ? 'secondary'"><span id="match-score" th:text="${result.matchScore}">0</span>%</p>
         <div class="bar"><span th:style="'width:' + ${result.matchScore} + '%'"></span></div>
+        <p id="general-match-note" class="notice" th:if="${generalWords}">
+            Bu puan genel kelime eşleşmesidir: ilanda yeterince tanınan bilişim becerisi bulunamadı, bu yüzden sıradan
+            kelimeler de sayıldı.
+        </p>
         <div class="kw-grid">
             <div>
                 <h3>✅ Eşleşen Anahtar Kelimeler</h3>

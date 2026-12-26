@@ -1,0 +1,23 @@
+Deniz Aksungur
+Kıdemli Veri Mühendisi | İzmir
+
+Özet
+5 yıldır bulutta veri platformu kuruyorum. Güvenilir, ucuza çalışan ve kolay izlenen pipeline'lar en sevdiğim iş.
+
+Deneyim
+Veri Mühendisi, Turnaçay Dijital (2022 - halen)
+- S3, Glue, EMR ve Lambda ile günlük ~2 TB işleyen ETL/ELT akışları kurdum.
+- PySpark job'larında partition ve join stratejilerini değiştirerek çalışma süresini %40 kısalttım.
+- Zamanlanmış 120+ DAG'ı Apache Airflow 2.x üzerinde yönetiyorum.
+- Redshift'ten Snowflake'e geçişi yürüttüm; dönüşümleri dbt-core ile yeniden yazdım.
+- Sipariş olaylarını Apache Kafka (MSK) + Spark Structured Streaming ile neredeyse anlık aktardım.
+
+BI Geliştirici, Sarmaşık Yazılım (2020 - 2022)
+- PostgreSQL ve T-SQL ile raporlama katmanı, star schema tasarımı.
+
+Teknik
+Python, SQL, Spark, IaC (Terraform), Docker, GitHub Actions, Great Expectations
+
+Eğitim
+Bilgisayar Müh. Lisans, 2020
+İngilizce: C1

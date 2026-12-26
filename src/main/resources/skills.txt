@@ -1,0 +1,360 @@
+# Puanlamada kullanılan bilişim becerileri. Her satır bir beceridir:
+#
+#   ekranda görünen ad | başka yazım | başka yazım
+#
+# - Büyük/küçük harf, "ı"/"i" farkı ve sondaki sürüm numarası (Java17) önemsizdir.
+# - Çok kelimeli adlar boşluk, satır sonu, "-", "." ve "/" ile de eşleşir (spring-boot).
+# - "?" ile başlayan yazımın sıradan bir anlamı da vardır; ilanda ancak büyük harfle başlıyorsa sayılır (Go).
+#   "??" ile başlayan yazım tümüyle büyük harf olmalıdır (REST, SOLID).
+# - "*" ile biten yazım Türkçe ek alabilir: "mikroservis*", "mikroservislerin" için de geçerlidir.
+# - "!" ile başlayan satır beceri olmayan kalıpları listeler (go beyond).
+# - Uzun adın içindeki beceri adayda var sayılır: "spring boot" bilen "spring" de bilir. Görünen adı buna göre seç.
+# - Yalnızca teknoloji, araç ve adı olan yöntemler eklenir. "Backend", "yazılım", "iletişim" gibi genel kelimeler
+#   eklenmez: puanı anlamsızlaştırırlar.
+# - Bir yazım yalnızca bir beceride geçebilir; aksi halde uygulama açılmaz.
+
+! go to market | go to the | go to our | go beyond | go above | go live | go the extra | go further | go ahead
+! excel in a | excel in an | excel in this | excel in your | excel at | excel as | excel under
+! rest of | rest is | swift response | express your | react to change | react to changes | react quickly
+! solid knowledge | solid experience | solid understanding | solid background | solid foundation | solid grasp
+! worker node | master node | cluster node
+
+# Diller
+java
+kotlin
+scala
+groovy
+javascript | java script | js | ecmascript | es6
+typescript
+python
+c#| csharp | c sharp
+c++ | cpp
+?go | golang
+rust
+php
+ruby
+?swift
+objective-c
+dart
+perl
+lua
+matlab
+elixir
+erlang
+haskell
+clojure
+cobol
+abap
+delphi
+vba
+visual basic
+vb.net
+solidity
+assembly
+bash | shell | shell script | shell scripting | bash script | bash scripting
+powershell
+sql
+pl/sql | plsql
+t-sql | tsql | transact-sql
+html
+css
+
+# Java ekosistemi
+spring | spring framework
+spring boot | springboot
+spring mvc | springmvc
+spring security | springsecurity
+spring cloud | springcloud
+spring data jpa | spring data | springdata
+java ee | jakarta ee | j2ee | jee
+hibernate
+jpa
+jdbc
+quarkus
+micronaut
+maven
+gradle
+tomcat
+jsf
+jsp
+servlet
+thymeleaf
+vaadin
+liquibase
+flyway
+lombok
+mapstruct
+swagger | openapi | open api
+
+# .NET ekosistemi
+.net | dotnet | dot net | .net core | .net framework
+asp.net | asp.net core
+web api
+wcf
+entity framework | entityframework | entity framework core | ef core
+linq
+wpf
+windows forms | winforms
+blazor
+signalr
+dapper
+iis
+
+# Web
+react | react.js | reactjs
+react native
+redux | redux toolkit
+next.js | nextjs
+angular | angularjs | angular.js
+rxjs
+vue.js | vue | vuejs
+nuxt.js | nuxt | nuxtjs
+svelte | sveltekit
+node.js | node | nodejs
+express.js | ?express | expressjs
+nestjs | nest.js
+jquery
+ajax
+sass | scss
+tailwind css | tailwind | tailwindcss
+bootstrap
+material ui | mui
+styled components
+webpack
+vite
+babel
+npm
+yarn
+eslint
+storybook
+responsive design | responsive tasarım | duyarlı tasarım
+wcag | web accessibility | a11y
+web vitals | core web vitals
+seo
+wordpress
+laravel
+symfony
+codeigniter
+ruby on rails | rubyonrails | rails
+
+# API ve mesajlaşma
+??rest | restful | rest api | rest apis | rest service | rest services | rest servis*
+graphql
+grpc
+soap
+websocket | websockets | web socket
+json
+xml
+kafka | kafka streams | kafka connect
+rabbitmq | rabbit mq
+activemq
+
+# Veritabanı
+postgresql | postgres | postgre | postgre sql
+mysql
+mariadb
+sql server | sqlserver | mssql | mssqlserver | mssql server | ms sql | ms sql server
+oracle
+mongodb | mongo
+redis
+elasticsearch | elastic search
+cassandra
+sqlite
+h2
+dynamodb
+couchbase
+neo4j
+firebase
+firestore
+influxdb
+clickhouse
+nosql | no sql
+
+# Python ve veri
+django
+flask
+fastapi
+celery
+sqlalchemy
+pandas
+numpy
+matplotlib
+jupyter
+scikit-learn | sklearn
+tensorflow
+pytorch
+keras
+opencv
+?spark | pyspark
+hadoop
+hive
+flink
+airflow
+nifi
+dbt
+snowflake
+databricks
+bigquery
+redshift
+azure data factory | data factory
+etl | elt
+data warehouse | data warehousing | dwh | veri ambar*
+data lake | veri göl*
+data modeling | data modelling | veri modelle*
+big data | büyük veri | büyük veride | büyük veriyi
+data mining | veri madencili*
+machine learning | makine öğren*
+deep learning | derin öğren*
+nlp | natural language processing | doğal dil işleme
+computer vision | bilgisayarlı görü | görüntü işleme*
+artificial intelligence | yapay zeka* | yapay zekâ*
+generative ai | genai | üretken yapay zeka* | üretken yapay zekâ*
+langchain
+llm | llms | large language model | large language models
+mlops
+mlflow
+power bi | powerbi
+tableau
+looker
+qlik | qlik sense | qlikview
+ssis
+ssrs
+ssas
+?excel | ms excel | microsoft excel
+
+# Bulut, altyapı, DevOps
+docker | docker compose | dockerfile | dockerize*
+kubernetes | k8s
+openshift
+?helm
+eks
+ecs
+aks
+gke
+aws | amazon web services | amazon web service
+aws lambda
+s3
+ec2
+rds
+aws glue
+athena
+azure
+azure devops
+google cloud | gcp | google cloud platform
+terraform
+ansible
+jenkins
+github actions
+gitlab ci/cd | gitlab ci
+argocd | argo cd
+ci/cd | cicd | continuous integration | continuous delivery | continuous deployment | sürekli entegrasyon*
+devops
+prometheus
+grafana
+elk | elk stack | elastic stack
+kibana
+logstash
+splunk
+datadog
+nginx
+istio
+linux
+ubuntu
+unix
+red hat | redhat | rhel
+windows server
+vmware
+hyper-v
+active directory
+ldap
+tcp/ip
+dns
+dhcp
+vpn
+firewall
+cisco
+sonarqube
+nexus
+artifactory
+
+# Güvenlik
+oauth
+jwt | json web token
+openid connect | openid | oidc
+saml
+keycloak
+owasp
+penetration testing | penetration test | pentest | sızma test*
+
+# Test
+junit
+mockito
+testng
+selenium
+appium
+soapui
+??rest assured | restassured
+cypress
+playwright
+jest
+mocha
+jasmine
+vitest
+pytest
+cucumber
+postman
+jmeter
+gatling
+unit testing | unit test | unit tests | birim test*
+integration testing | integration test | integration tests | entegrasyon test*
+test automation | automated testing | automated tests | test otomasyon*
+tdd | test driven development
+
+# Yöntem ve tasarım
+microservices | microservice | micro service | micro services | mikroservis* | mikro servis*
+oop | object oriented programming | nesne yönelimli programlama* | nesne tabanlı programlama*
+design patterns | design pattern | tasarım kalıp* | tasarım desen*
+solid principles | ??solid | solid prensip*
+mvc
+mvvm
+ddd | domain driven design
+event driven architecture | event driven | olay güdümlü mimari
+clean code | temiz kod
+clean architecture | temiz mimari
+agile | çevik
+scrum
+kanban
+
+# Araçlar
+git
+github
+gitlab
+bitbucket
+svn | subversion
+jira
+confluence
+figma
+adobe xd
+photoshop
+illustrator
+sap
+salesforce
+sharepoint
+
+# Mobil, oyun, gömülü
+android
+ios
+flutter
+xamarin
+swiftui
+jetpack compose
+?unity
+unreal engine
+arduino
+raspberry pi
+rtos | freertos
+plc
+fpga
+verilog
+vhdl
+blockchain

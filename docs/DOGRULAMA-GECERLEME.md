@@ -5,7 +5,7 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 - **Doğrulama (verification): "Ürünü doğru mu yapıyoruz?"** Kodun tasarıma ve kurallara uyduğu otomatik testler, kapsam ve mutasyon ölçümleri, CI kapıları ve kod incelemesiyle kontrol edilir.
 - **Geçerleme (validation): "Doğru ürünü mü yapıyoruz?"** Uygulamanın kullanıcının asıl ihtiyacını (CV'nin bir ilana ne kadar uyduğunu görmek) karşıladığı, kullanıcı gözünden yazılmış E2E senaryoları, gerçek Docker imajı üzerinde duman testi ve örnek verilerle elle deneme ile kontrol edilir.
 
-> Sayılar 26 Aralık 2026, ekran görüntüleri 24 Aralık 2026 tarihlidir. CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
+> Sayılar 26 Aralık 2026, ekran görüntüleri 24 ve 26 Aralık 2026 tarihlidir. CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
 
 ---
 
@@ -13,11 +13,11 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 
 | Ölçüt | Sonuç | CI kapısı |
 |---|---|---|
-| Otomatik test sayısı | **246** (207 birim, 3 veri katmanı, 25 entegrasyon, 11 E2E) | Tek bir test bile kırmızıysa CI durur |
-| Satır kapsamı (JaCoCo) | **%96,8** (368/380 satır) | %80 altı → kırmızı |
-| Dal kapsamı (JaCoCo) | **%95,4** (166/174 dal) | Raporlanır |
-| Mutasyon puanı (PIT, `service` paketi) | **%98** (153 mutantın 150'si) | %95 altı → kırmızı |
-| Docker imajı duman testi | `/health`, ana sayfa ve örnek analiz (%60) | Başarısızsa kırmızı |
+| Otomatik test sayısı | **698** (656 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
+| Satır kapsamı (JaCoCo) | **%97,2** (487/501 satır) | %80 altı → kırmızı |
+| Dal kapsamı (JaCoCo) | **%96,9** (246/254 dal) | Raporlanır |
+| Mutasyon puanı (PIT, `service` paketi) | **%98** (224 mutantın 220'si) | %95 altı → kırmızı |
+| Docker imajı duman testi | `/health`, ana sayfa ve örnek analiz (%50) | Başarısızsa kırmızı |
 | AI kod incelemesi (Gemini) | Her PR'a yorum | Bilgilendirme amaçlı, PR'ı engellemez |
 
 Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e` ile aynı). Mutasyon puanı yalnızca iş mantığının bulunduğu `com.cvlens.service` paketinde ölçülür.
@@ -30,8 +30,8 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e
 
 | No | Gereksinim |
 |---|---|
-| **G1** | Kullanıcı CV ve ilan metnini yapıştırınca, ilandaki anahtar kelimelerin CV'de geçme oranı **uyum yüzdesi** olarak gösterilir. |
-| **G2** | Eşleşen ve **eksik anahtar kelimeler** ayrı ayrı listelenir. Kelimeler küçük harfe çevrilir (Türkçe `İ` dahil), noktalama, stop-word ve tek harfli kelimeler atılır. |
+| **G1** | Kullanıcı CV ve ilan metnini yapıştırınca, ilandaki **bilişim becerilerinin** CV'de bulunma oranı **uyum yüzdesi** olarak gösterilir. "Arıyoruz", "dinamik" gibi sıradan kelimeler puanı etkilemez. İlanda 3'ten az beceri tanınırsa genel kelimeler karşılaştırılır ve bu, sonuçta bir notla belirtilir. |
+| **G2** | Eşleşen ve **eksik anahtar kelimeler** (beceriler) ayrı ayrı listelenir. Farklı yazımlar tek beceri sayılır (Postgres = PostgreSQL, k8s = Kubernetes, Java17 = Java, mikroservise = mikroservis). Genel kelime karşılaştırmasında kelimeler küçük harfe çevrilir (Türkçe `İ` dahil), noktalama, stop-word ve tek harfli kelimeler atılır. |
 | **G3** | Boş veya anlamsız girdide anlaşılır bir hata gösterilir ve hiçbir kayıt yapılmaz. |
 | **G4** | Her analiz H2 veritabanına kaydedilir; **geçmiş**, en yenisi üstte olacak şekilde listelenir. |
 | **G5** | CV **PDF olarak yüklenebilir**; metne çevrilir (Türkçe karakterler korunur). PDF seçilirse yapıştırılan metin yerine o kullanılır. |
@@ -60,12 +60,12 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e
 
 | Seviye | Araç | Ne doğrular | Sayı |
 |---|---|---|---|
-| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı, tek başına ve hızlı | 207 |
+| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı, tek başına ve hızlı | 656 |
 | Veri katmanı | `@DataJpaTest` + H2 | Repository sorgusu, kayıt/geri okuma, sıralama | 3 |
-| Entegrasyon | `@SpringBootTest` + MockMvc + H2 | Controller → Service → Repository akışı, HTTP durum kodları, hata sayfaları, işlem (transaction) davranışı | 25 |
-| E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 11 |
+| Entegrasyon | `@SpringBootTest` + MockMvc + H2 | Controller → Service → Repository akışı, HTTP durum kodları, hata sayfaları, işlem (transaction) davranışı | 26 |
+| E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 13 |
 | Duman testi | `scripts/docker-smoke-test.sh` | Üretim imajının çalıştığı ve temel akışın işlediği | CI'da her PR |
-| Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 153 mutant |
+| Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 224 mutant |
 
 Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testleri yalnızca ana kullanıcı senaryolarında.
 
@@ -98,8 +98,8 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 
 | Gereksinim | Birim / veri katmanı | Entegrasyon | E2E |
 |---|---|---|---|
-| **G1** Uyum yüzdesi | `ScoringServiceTest.normalMatchReturnsPartialScoreAndSplitsKeywords`, `scoreIsComputedFromKeywordIntersection ×6`, `fullMatchHasNoMissingKeywords`, `zeroMatchHasNoMatchedKeywords` | `AnalysisIntegrationTest.postAnalyzePersistsRecordAndRendersResult` | `AnalysisE2ETest.analyzeShowsScoreAndKeywords` |
-| **G2** Eksik kelimeler, normalizasyon | `ScoringServiceTest.keywordsAreLowercasedDeduplicatedAndStrippedOfPunctuation`, `stopWordsAreRemoved ×8`, `stopWordsDoNotAffectScore`, `singleCharacterWordsAreRemoved` | `AnalysisIntegrationTest.postAnalyzePersistsRecordAndRendersResult` | `AnalysisE2ETest.analyzeShowsScoreAndKeywords` |
+| **G1** Uyum yüzdesi | `ScoringServiceTest.normalMatchReturnsPartialScoreAndSplitsKeywords`, `scoreIsComputedFromKeywordIntersection ×6`, `fullMatchHasNoMissingKeywords`, `zeroMatchHasNoMatchedKeywords`, `onlySkillsCountWhenPostingListsEnoughSkills`, `ordinaryWordsOfPostingGiveNoPointsToUnrelatedCandidate`, sınır: `postingWithTwoSkillsIsScoredByGeneralWords`, `postingWithThreeSkillsIsScoredBySkills`; geçerleme: `ScoringValidationTest.betterCandidateGetsHigherScore ×3` | `AnalysisIntegrationTest.postAnalyzePersistsRecordAndRendersResult`, `postingWithoutEnoughSkillsShowsGeneralMatchNote` | `AnalysisE2ETest.analyzeShowsScoreAndKeywords`, `postingWithoutEnoughSkillsShowsGeneralMatchNote` |
+| **G2** Eksik kelimeler, normalizasyon | `ScoringServiceTest.keywordsAreLowercasedDeduplicatedAndStrippedOfPunctuation`, `stopWordsAreRemoved ×8`, `stopWordsDoNotAffectScore`, `singleCharacterWordsAreRemoved`, `SkillCatalogTest` (440 test; listedeki her beceri dahil) | `AnalysisIntegrationTest.postAnalyzePersistsRecordAndRendersResult` | `AnalysisE2ETest.analyzeShowsScoreAndKeywords`, `ordinaryWordsAreNotListedAsMissing` |
 | **G3** Geçersiz girdi | `ScoringServiceTest.blankOrNullCvThrows ×4`, `blankOrNullJobDescriptionThrows ×4`, `jobDescriptionWithOnlyStopWordsThrows`, `analyzeAndSaveDoesNotPersistInvalidInput` | `AnalysisIntegrationTest.invalidInputReturnsBadRequestAndSavesNothing` | `AnalysisE2ETest.emptyCvShowsError` |
 | **G4** Geçmiş | `AnalysisRepositoryTest` (3 test: kayıt/geri okuma, en yeni önce, aynı zamanda yeni ID önce), `ScoringServiceTest.historyComesFromRepositoryNewestFirst`, `analyzeAndSavePersistsResult` | `AnalysisIntegrationTest.serviceSavesAndReadsBackHistoryNewestFirst`, `homePageListsHistory` | `AnalysisE2ETest.analysisAppearsInHistory` |
 | **G5** PDF yükleme | `PdfTextExtractorTest.extractsTextFromPdf`, `extractsTurkishCharacters`, `extractedTextHasNoSurroundingWhitespace` | `PdfUploadIntegrationTest.uploadedPdfIsScoredAndPersisted`, `pdfWinsOverPastedText`, `emptyFilePartFallsBackToPastedText` | `PdfUploadE2ETest.uploadedPdfIsAnalyzedAndItsTextShown` |
@@ -125,12 +125,12 @@ Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen 
 
 | Paket | Satır | Dal |
 |---|---|---|
-| `service` | 292/300 | 152/160 |
-| `controller` | 49/51 | 8/8 |
+| `service` | 410/420 | 232/240 |
+| `controller` | 50/52 | 8/8 |
 | `model` | 27/29 | 6/6 |
-| **Toplam** | **%96,8** | **%95,4** |
+| **Toplam** | **%97,2** | **%96,9** |
 
-Kapsanmayan 12 satırın çoğu savunma amaçlı kollar: `JobPostingFetcher`'da pratikte oluşmayan istisna türlerini yakalayan dallar, yüklenen dosyanın okunamadığı durum ve şablonda kullanılmayan iki getter. Rapor: `target/site/jacoco/index.html` (CI artifact'ı `jacoco-coverage-report`).
+Kapsanmayan 14 satırın çoğu savunma amaçlı kollar: `JobPostingFetcher`'da pratikte oluşmayan istisna türlerini yakalayan dallar, yüklenen dosyanın veya beceri listesinin okunamadığı durum ve şablonda kullanılmayan iki getter. Rapor: `target/site/jacoco/index.html` (CI artifact'ı `jacoco-coverage-report`).
 
 ![JaCoCo kapsam raporu](images/04-jacoco-kapsam.png)
 
@@ -145,6 +145,8 @@ Kapsam bir satırın *çalıştığını* gösterir, ama testin oradaki bir hata
 | Hayatta kalan | 10 | 3 |
 | Hiçbir testin çalıştırmadığı | 4 | 0 |
 
+Tablo, mutasyon testinin eklendiği PR #10'a aittir. Güncel ölçüm: **224 mutantın 220'si (%98)**, hayatta kalan 4.
+
 Hayatta kalan mutantlar şu test boşluklarını ortaya çıkardı (hepsi kapatıldı):
 
 - HTTP 300'ü başarılı sayan bir değişiklik fark edilmiyordu.
@@ -155,7 +157,8 @@ Hayatta kalan mutantlar şu test boşluklarını ortaya çıkardı (hepsi kapat�
 - Boş ilan metni başka bir hata mesajıyla da reddedildiği için doğrulama satırı silinse fark edilmiyordu.
 - Kesilen (interrupt) istekler hiç test edilmemişti.
 
-Bilerek bırakılan 3 mutant:
+Bilerek bırakılan 4 mutant:
+- `SkillCatalog` içinde döngü sınırı `<` → `<=`: eşdeğer, listenin sonunda aday ad kalmadığı için ek adım bir şey yapmaz.
 - `GeminiReviewer` içinde `<=` → `<`: eşdeğer, metin tam sınırdayken iki durum aynı sonucu verir.
 - `ScoringService` içindeki harf/rakam filtresi: eşdeğer; önceki adım zaten yalnızca harf/rakamla başlayan kelimeleri bırakıyor.
 - `GeminiReviewer` içinde istisna sarmalama koşulu: kullanıcıya dönen sonuç aynı, yalnızca log metni değişiyor.
@@ -175,6 +178,8 @@ Kaynak: git geçmişindeki `fix:` commit'leri ve PR açıklamaları. Her düzelt
 | Yükleme sınırını aşan isteklerde Tomcat'in okuyacağı gövde boyutu sınırsızdı | `max-swallow-size` 20MB ile sınırlandı | `UploadLimitIntegrationTest` |
 | Bazı iletişim bilgisi biçimleri yeterince gizlenmiyordu | `ContactInfoMasker` kuralları sıkılaştırıldı | `ContactInfoMaskerTest` (43 test) |
 | Gemini ana modeli hiç yanıt vermezse (22.12'de CI'daki AI incelemesinde 120 sn yanıt gelmedi) yedek modele süre kalmıyordu | Ana modele sürenin en fazla 2/3'ü veriliyor | `GeminiReviewerTest.hangingModelLeavesTimeForSecondModel`, `slowButTimelyPrimaryModelIsUsed` |
+| Kelime puanı ilandaki her kelimeyi eşit sayıyordu; ilgisiz aday uygun adaydan yüksek puan alıyordu. Testler hesabın doğruluğuna bakıyordu, sıralamanın anlamlı olup olmadığına değil; geçerlemede bulundu (bkz. 7) | Puan yalnızca bilişim becerilerinden hesaplanıyor | `ScoringValidationTest` (eski yöntemle 3/3 kırmızı), `onlySkillsCountWhenPostingListsEnoughSkills` |
+| Beceri listesi okunurken adın sonundaki rakam siliniyordu: "S3" listeye "s" olarak giriyor, "customer's" kelimesi S3 becerisi sayılıyordu (geliştirme sırasında, birleştirilmeden bulundu) | Liste olduğu gibi okunuyor, sürüm numarası yalnızca bilinmeyen kelimede siliniyor | `SkillCatalogTest.ordinaryUsesAreNotRequiredSkills` |
 | 7 test boşluğu (bkz. 5.2) | Mutasyon testiyle bulundu, testler eklendi | PIT kapısı (%95) |
 | Kesilme (interrupt) testleri sahte sunucunun yanıt hızına bağlıydı | Kod incelemesinde bulundu; sahte sunucu yanıtı geciktiriyor | `interruptedDownloadKeepsInterruptFlag`, `interruptedRequestKeepsInterruptFlag` |
 | Gemini beklenirken veritabanı işlemi (ve bağlantısı) açık kalabilirdi | Puan kaydı Gemini çağrısından ayrıldı | `AnalysisServiceTransactionTest` |
@@ -199,7 +204,7 @@ flowchart LR
 |---|---|---|
 | Unit & Integration Tests | Tüm testler yeşil, satır kapsamı ≥ %80 | Diğer işler başlamaz |
 | Mutation Tests (PIT) | Mutasyon puanı ≥ %95 | PR kırmızı, rapor artifact olarak yüklenir |
-| Selenium E2E Tests | 11 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
+| Selenium E2E Tests | 13 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
 | Docker Build & Smoke Test | İmaj derlenir, HEALTHCHECK `healthy`, duman testi geçer | Konteyner logları yazdırılır |
 | AI Review | Bilgilendirme amaçlı yorum | PR'ı engellemez |
 
@@ -211,7 +216,7 @@ Her işin özeti (kapsam tablosu, mutasyon tablosu, imaj boyutu) GitHub Actions 
 
 Geçerleme "kullanıcının işini görüyor mu?" sorusuna cevap arar:
 
-- **Kullanıcı senaryoları (E2E):** 11 Selenium testi uygulamayı gerçek tarayıcıda, kullanıcının yapacağı gibi kullanır: metin yapıştırma, PDF yükleme, link verme, hatalı girdi, Gemini açık/kapalı, geçmişi görme.
+- **Kullanıcı senaryoları (E2E):** 13 Selenium testi uygulamayı gerçek tarayıcıda, kullanıcının yapacağı gibi kullanır: metin yapıştırma, PDF yükleme, link verme, hatalı girdi, bilişim dışı ilan, Gemini açık/kapalı, geçmişi görme.
 - **Üretim imajı:** Duman testi testlerin değil, kullanıcıya gidecek Docker imajının kendisini çalıştırır.
 - **Örnek verilerle elle deneme:** Aşağıdaki ekran görüntüleri gerçek bir CV/ilan örneğiyle alındı.
 
@@ -219,9 +224,25 @@ Geçerleme "kullanıcının işini görüyor mu?" sorusuna cevap arar:
 |---|---|---|
 | ![Ana sayfa](images/01-ana-sayfa.png) | ![Analiz sonucu](images/02-analiz-sonucu.png) | ![Hata mesajı](images/03-hata-mesaji.png) |
 
+### Puanlamanın geçerlemesi
+
+Soru: *Puan, bir insanın yapacağı aday sıralamasını veriyor mu?* 3 kurgusal ilan (biri İngilizce) ve her birine 3 CV yazıldı: uygun, kısmen uygun ve ilanın sıradan ifadelerini ("takım çalışmasına yatkın", "dinamik ortam") bilerek tekrar eden ilgisiz aday. Metinler (`src/test/resources/validation`) beceri listesi görülmeden, yapay zekâ ile yazdırıldı ve puana göre değiştirilmedi.
+
+| İlan | Eski yöntem (uygun / kısmen / ilgisiz) | Yeni yöntem, ilk ölçüm | Yeni yöntem, son durum |
+|---|---|---|---|
+| Java backend | 17 / 9 / **20** | 54 / 17 / 0 | 63 / 17 / 0 |
+| Frontend (İngilizce) | 18 / 14 / **32** | 80 / 45 / 0 | 80 / 45 / 0 |
+| Veri mühendisi | 16 / 8 / **31** | 56 / 38 / 0 | 53 / 35 / 0 |
+
+Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk ölçümden ve kod incelemesinden sonra ek almış kavramlar ("mikroservise"), farklı yazımlar ve eksik beceriler (ör. EKS) eklendi; veri ilanında puan bu yüzden biraz düştü, çünkü ilan artık bir beceri daha istiyor. `ScoringValidationTest` bu sıralamayı her CI koşusunda denetler.
+
+**Bu sonucun sınırları:** Java ve frontend metinleri liste yazılırken görülmüştü; listeden gerçekten bağımsız tek ilk ölçüm veri mühendisi ilanınınkidir (56 / 38 / 0). Liste sonra bu metinlere bakılarak da iyileştirildiği için dokuz çift artık bağımsız kanıt değil, regresyon testidir. Örnek küçüktür: sıralamanın doğru yönde olduğunu gösterir, yüzdelerin mutlak doğruluğunu değil. Gerçek ilan ve CV'lerle denemek sonraki adımdır.
+
 ### Geçerleme bulguları ve bilinen sınırlamalar
 
-- **Kelime puanı ilan dilindeki sıradan kelimeleri de sayar.** Örnek analizde "arıyoruz" ve "gereksinimler" eksik anahtar kelime olarak listelendi ve puan bu yüzden düşük çıktı (%47). Yöntem basit ve açıklanabilir, ama anlam bilmez. Daha isabetli değerlendirme için isteğe bağlı Gemini puanı ve önerileri eklendi (G9).
+- **Beceri listesi elle tutulur** (`src/main/resources/skills.txt`). Listede olmayan bir teknoloji puana ve eksik listesine girmez; eklemek için dosyaya bir satır yazmak yeterlidir.
+- **Puan yalnızca bilişim ilanları içindir.** Diğer mesleklerin ilanlarında genel kelimeler karşılaştırılır ve bu, ekranda belirtilir.
+- **Puan anlam bilmez:** zorunlu ve "tercih sebebi" becerileri eşit sayar, "Kafka veya RabbitMQ" seçeneğinde ikisini de ister, MySQL bilenin SQL bildiği sonucunu çıkarmaz. Bu yüzden uygun adaylar da %100 almaz. Daha isabetli değerlendirme için isteğe bağlı Gemini puanı vardır (G9).
 - **Giriş isteyen veya içeriği JavaScript ile yüklenen ilan siteleri** (ör. LinkedIn) okunamayabilir. Bu durumda kullanıcıya metni yapıştırması söylenir (G8).
 - **Büyük PDF'de metinlerin korunması** tarayıcıdaki JavaScript denetimine dayanır. JavaScript kapalıysa sunucu yine anlaşılır hata verir, ama form boş döner (G6).
 - **Taranmış (görüntü) PDF'ler** metin içermediği için okunamaz; OCR kapsam dışıdır (G6).

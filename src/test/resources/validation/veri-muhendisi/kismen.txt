@@ -1,0 +1,22 @@
+Efe Yıldıran
+Junior Veri Analisti
+
+İstatistik bölümü mezunuyum (2024). Yaklaşık 1,5 yıldır raporlama ekibinde çalışıyorum ve veri mühendisliğine geçmek istiyorum.
+
+Deneyim
+Veri Analisti, Çınarlı E-Ticaret
+- MS SQL üzerinde sorgular ve stored procedure'ler yazıyorum.
+- Power BI ile satış ve stok panoları hazırlıyorum.
+- Excel'de elle yapılan haftalık raporu Python (pandas) script'i ile otomatikleştirdim.
+
+Staj, Gökpınar Bilişim
+- Basit ETL adımlarında SSIS kullandım.
+
+Projeler
+- Kişisel projemde Airflow ile hava durumu verisini PostgreSQL'e yükleyen küçük bir akış kurdum.
+
+Beceriler
+SQL, Python, Git, temel Docker bilgisi
+AWS Cloud Practitioner sınavına hazırlanıyorum.
+
+İngilizce: B2

@@ -1,0 +1,24 @@
+Ece Tarhan
+Junior Yazılım Geliştirici
+
+Hakkımda
+Bilgisayar programcılığı mezunuyum, bir yıldır web projelerinde çalışıyorum. Backend tarafında kendimi geliştirmek istiyorum.
+
+Deneyim
+Stajyer / Jr. Developer, Pusulacık Dijital (2025 - devam)
+- PHP (Laravel) ile yönetim paneli ekranları geliştirdim.
+- MySQL tablolarını düzenledim, basit raporlama sorguları yazdım.
+- Mevcut REST API'lere yeni endpoint'ler ekledim.
+
+Projeler
+- Kütüphane takip uygulaması: Java, Spring Boot ve H2 ile CRUD servisleri.
+- Kişisel blog: JavaScript, HTML/CSS.
+
+Yetkinlikler
+Java (temel), PHP, SQL, Git, Postman, OOP
+
+Eğitim
+Akçınar Meslek Yüksekokulu, Bilgisayar Programcılığı, 2024
+
+Diller
+İngilizce (B1)

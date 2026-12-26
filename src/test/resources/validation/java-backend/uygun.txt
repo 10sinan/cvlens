@@ -1,0 +1,24 @@
+Deniz Aksungur
+Backend Yazılım Geliştirici
+
+Özet
+4 yıldır JVM tarafında servis geliştiriyorum. Ödeme ve sipariş sistemlerinde yüksek trafikli uygulamalar üzerinde çalıştım.
+
+Deneyim
+Yazılım Geliştirici, Turnaçay Bilişim (2022 - devam)
+- Monolit sipariş uygulamasını Java 21 / SpringBoot tabanlı 6 mikroservise ayırdım.
+- Servisler arası asenkron akışı Apache Kafka ile kurdum.
+- Yavaş Postgres sorgularını indeksleme ile iyileştirip yanıt süresini %40 düşürdüm.
+- GitLab CI pipeline'larını ve Dockerfile'ları hazırladım.
+
+Jr. Developer, Kumsaati Yazılım (2021 - 2022)
+- REST servisleri ve Hibernate entity'leri geliştirdim.
+
+Teknik Yetkinlikler
+Java, Spring (Boot, Data JPA, Security), PostgreSQL, Redis, Kafka, Docker, K8s (temel), JUnit5, Mockito, Testcontainers, Git, Maven, Swagger/OpenAPI
+
+Çalışma Şekli
+İki haftalık sprintlerle Scrum; düzenli PR review.
+
+Eğitim
+Yıldıztepe Üniversitesi, Bilgisayar Müh. (Lisans), 2021

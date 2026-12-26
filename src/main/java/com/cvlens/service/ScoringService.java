@@ -15,11 +15,14 @@ import com.cvlens.model.AnalysisRecord;
 import com.cvlens.repository.AnalysisRepository;
 
 /**
- * CV ile iş ilanını anahtar kelime kesişimine göre puanlar.
+ * CV ile iş ilanını ilandaki bilişim becerilerine göre puanlar.
  *
- * <p>Algoritma: her iki metin küçük harfe çevrilir, noktalama temizlenir ve stop-word'ler
- * elenir. İlandaki benzersiz anahtar kelimelerden CV'de geçenlerin oranı uyum yüzdesidir:
- * {@code round(eşleşen / ilan_anahtar_kelime_sayısı * 100)}.
+ * <p>Algoritma: ilandaki benzersiz becerilerden ({@link SkillCatalog}) CV'de bulunanların oranı uyum
+ * yüzdesidir: {@code round(eşleşen / ilandaki_beceri_sayısı * 100)}. "Arıyoruz", "dinamik" gibi sıradan
+ * kelimeler sayılmaz.
+ *
+ * <p>İlanda {@value #MIN_SKILLS} beceriden azı tanınırsa bu oran anlamsız olur; bunun yerine iki metnin
+ * stop-word'ler dışındaki tüm kelimeleri karşılaştırılır ve sonuç {@code generalWords} ile işaretlenir.
  */
 @Service
 public class ScoringService {
@@ -29,6 +32,7 @@ public class ScoringService {
     private static final Pattern LEADING_SYMBOLS = Pattern.compile("^[+#]+");
     private static final Pattern HAS_LETTER_OR_DIGIT = Pattern.compile(".*[\\p{L}\\p{N}].*");
     private static final int MIN_KEYWORD_LENGTH = 2;
+    private static final int MIN_SKILLS = 3;
 
     static final Set<String> STOP_WORDS = Set.of(
             // Türkçe
@@ -47,9 +51,11 @@ public class ScoringService {
             "strong", "good", "plus", "etc");
 
     private final AnalysisRepository analysisRepository;
+    private final SkillCatalog skillCatalog;
 
-    public ScoringService(AnalysisRepository analysisRepository) {
+    public ScoringService(AnalysisRepository analysisRepository, SkillCatalog skillCatalog) {
         this.analysisRepository = analysisRepository;
+        this.skillCatalog = skillCatalog;
     }
 
     /**
@@ -88,12 +94,18 @@ public class ScoringService {
         requireText(cvText, "CV metni");
         requireText(jobDescriptionText, "İş ilanı metni");
 
+        Set<String> jobSkills = skillCatalog.requiredBy(jobDescriptionText);
+        if (jobSkills.size() >= MIN_SKILLS) {
+            return compare(jobSkills, skillCatalog.foundIn(cvText), false);
+        }
         Set<String> jobKeywords = extractKeywords(jobDescriptionText);
         if (jobKeywords.isEmpty()) {
             throw new IllegalArgumentException("İş ilanında anlamlı bir anahtar kelime bulunamadı.");
         }
-        Set<String> cvKeywords = extractKeywords(cvText);
+        return compare(jobKeywords, extractKeywords(cvText), true);
+    }
 
+    private static ScoreResult compare(Set<String> jobKeywords, Set<String> cvKeywords, boolean generalWords) {
         List<String> matched = new ArrayList<>();
         List<String> missing = new ArrayList<>();
         for (String keyword : jobKeywords) {
@@ -101,7 +113,7 @@ public class ScoringService {
         }
 
         int score = (int) Math.round(matched.size() * 100.0 / jobKeywords.size());
-        return new ScoreResult(score, List.copyOf(matched), List.copyOf(missing));
+        return new ScoreResult(score, List.copyOf(matched), List.copyOf(missing), generalWords);
     }
 
     /**

@@ -81,6 +81,7 @@ public class AnalysisController {
             AnalysisOutcome outcome = analysisService.analyze(effectiveCvText, effectiveJobText, useAi);
             model.addAttribute("result", outcome.record());
             model.addAttribute("aiNotice", outcome.aiNotice());
+            model.addAttribute("generalWords", outcome.generalWords());
         } catch (IllegalArgumentException e) {
             response.setStatus(HttpStatus.BAD_REQUEST.value());
             model.addAttribute("error", e.getMessage());

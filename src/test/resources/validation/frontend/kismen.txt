@@ -1,0 +1,24 @@
+Tobin Ashgrove
+Junior Web Developer
+
+Profile
+Recent bootcamp graduate with a background in graphic design, looking for a first full-time frontend role.
+
+Projects
+- Recipe finder: built with React and plain CSS, pulls data from a public REST API
+- Portfolio site: HTML5, CSS flexbox/grid, a little JavaScript, hosted on a static host
+- Group project: to-do app with Node and Express; we used Git and pull requests
+
+Experience
+Freelance Designer (2021 - 2024)
+- Created layouts and brand assets for local cafés in Figma and Illustrator
+- Updated WordPress sites for clients
+
+Skills
+HTML, CSS, JavaScript, React basics, Git/GitHub, Figma, responsive design
+
+Education
+Web Development Bootcamp, 2025
+BA Visual Communication, 2021
+
+Currently learning TypeScript.

@@ -1,0 +1,24 @@
+Nadia Verrell
+Front-End Engineer
+
+Summary
+Four and a half years building web apps, mostly SaaS dashboards. I care about fast, usable, accessible UI.
+
+Experience
+Front-End Developer, Quillstone Software (2022 - present)
+- Rebuilt the appointments module in ReactJS + TS, with Redux for shared state
+- Cut LCP from 4.1s to 1.9s through code splitting and image work
+- Introduced RTL/Jest tests; coverage went from 20% to 70%
+- Set up GitHub Actions to lint, test and deploy every PR
+- Paired with designers in Figma on a shared Storybook component library
+
+Web Developer, Pinefold Studio (2020 - 2022)
+- Delivered responsive marketing sites with vanilla JS, SCSS and semantic HTML
+- Integrated REST endpoints and a headless CMS
+- Ran a11y audits against WCAG guidelines
+
+Skills
+JS (ES2015+), TypeScript, React, NextJS, HTML, CSS, Sass, Tailwind, Git, npm, Vite, a bit of Node
+
+Education
+BSc Software Engineering, 2020

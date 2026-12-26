@@ -26,13 +26,10 @@ public class AnalysisService {
      * @throws IllegalArgumentException metinlerden biri null/boşsa veya ilanda anahtar kelime yoksa
      */
     public AnalysisOutcome analyze(String cvText, String jobDescriptionText, boolean useAi) {
-        if (!useAi) {
-            return new AnalysisOutcome(scoringService.analyzeAndSave(cvText, jobDescriptionText), null);
-        }
         // Önce kelime puanı: geçersiz girdi burada elenir, Gemini kotası boşa harcanmaz.
         ScoreResult keywords = scoringService.score(cvText, jobDescriptionText);
-        AiReview review = geminiReviewer.review(cvText, jobDescriptionText);
+        AiReview review = useAi ? geminiReviewer.review(cvText, jobDescriptionText) : null;
         AnalysisRecord saved = scoringService.save(cvText, jobDescriptionText, keywords, review);
-        return new AnalysisOutcome(saved, review.unavailableReason());
+        return new AnalysisOutcome(saved, review == null ? null : review.unavailableReason(), keywords.generalWords());
     }
 }

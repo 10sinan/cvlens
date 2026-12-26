@@ -29,7 +29,7 @@ class ScoringServiceTest {
     @BeforeEach
     void setUp() {
         repository = mock(AnalysisRepository.class);
-        service = new ScoringService(repository);
+        service = new ScoringService(repository, new SkillCatalog());
     }
 
     @Test
@@ -124,6 +124,47 @@ class ScoringServiceTest {
 
         assertEquals(withoutStopWords, withStopWords);
         assertEquals(50, withStopWords.matchScore());
+    }
+
+    @Test
+    void onlySkillsCountWhenPostingListsEnoughSkills() {
+        ScoreResult result = service.score(
+                "Dinamik, takım çalışmasına yatkın Java geliştiricisiyim. Postgres kullanıyorum.",
+                "Dinamik ekibimize takım çalışmasına yatkın geliştirici arıyoruz: Java, Docker, PostgreSQL, Kafka.");
+
+        assertEquals(50, result.matchScore());
+        assertThat(result.matchedKeywords()).containsExactly("java", "postgresql");
+        assertThat(result.missingKeywords()).containsExactly("docker", "kafka");
+        assertThat(result.generalWords()).isFalse();
+    }
+
+    @Test
+    void ordinaryWordsOfPostingGiveNoPointsToUnrelatedCandidate() {
+        ScoreResult result = service.score("Dinamik ekiplerde satış yaptım.", "Dinamik ekibimiz için Java, Docker, Kafka");
+
+        assertEquals(0, result.matchScore());
+        assertThat(result.matchedKeywords()).isEmpty();
+    }
+
+    @Test
+    void postingWithTwoSkillsIsScoredByGeneralWords() {
+        ScoreResult result = service.score("Muhasebe, Java", "Muhasebe uzmanı: Java, Docker");
+
+        // muhasebe, uzmanı, java, docker -> 2/4
+        assertEquals(50, result.matchScore());
+        assertThat(result.matchedKeywords()).containsExactly("muhasebe", "java");
+        assertThat(result.missingKeywords()).containsExactly("uzmanı", "docker");
+        assertThat(result.generalWords()).isTrue();
+    }
+
+    @Test
+    void postingWithThreeSkillsIsScoredBySkills() {
+        ScoreResult result = service.score("Muhasebe, Java", "Muhasebe uzmanı: Java, Docker, SQL");
+
+        assertEquals(33, result.matchScore());
+        assertThat(result.matchedKeywords()).containsExactly("java");
+        assertThat(result.missingKeywords()).containsExactly("docker", "sql");
+        assertThat(result.generalWords()).isFalse();
     }
 
     @Test

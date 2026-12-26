@@ -4,7 +4,7 @@ Bu dosya, bu repoda çalışan tüm geliştiriciler ve AI ajanları (Claude Code
 
 ## Proje Özeti
 
-CVLens; bir özgeçmiş (CV) metnini bir iş ilanı metniyle karşılaştırıp **uyum yüzdesini** ve **eksik anahtar kelimeleri** hesaplayan, analiz geçmişini **H2** veritabanında saklayan bir Spring Boot web uygulamasıdır.
+CVLens; bir özgeçmiş (CV) metnini bir iş ilanı metniyle karşılaştırıp ilandaki bilişim becerilerine (`src/main/resources/skills.txt`) göre **uyum yüzdesini** ve **eksik anahtar kelimeleri** hesaplayan, analiz geçmişini **H2** veritabanında saklayan bir Spring Boot web uygulamasıdır.
 
 ## Teknoloji Yığını
 

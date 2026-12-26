@@ -1,0 +1,27 @@
+Frontend Web Developer
+
+About us
+Brightmoor Labs builds booking and scheduling software used by independent clinics and studios. We are a small, friendly product team that values clear thinking, honest feedback and shipping things that genuinely help people.
+
+What you'll do
+- Build and maintain customer-facing features in React 18 and TypeScript
+- Turn Figma designs into responsive, accessible interfaces (WCAG 2.1 AA)
+- Consume REST/GraphQL APIs in close collaboration with our backend engineers
+- Improve performance, Core Web Vitals and overall code quality
+- Take part in code reviews, sprint planning and technical discussions
+
+What you'll need
+- 3+ years of professional experience in frontend development
+- Strong knowledge of JavaScript (ES6+), HTML5 and CSS3/Sass
+- Hands-on experience with React.js and state management (Redux Toolkit or similar)
+- Unit and end-to-end testing with Jest and Cypress
+- Git-based workflows and CI/CD pipelines
+- Excellent communication skills and the ability to work in a dynamic environment
+
+Nice to have
+- Next.js, Tailwind CSS or Storybook
+- Some Node.js experience
+- A degree in Computer Science or a related field, or equivalent practical experience
+
+What we offer
+Flexible hybrid working, a yearly learning budget, private health cover, 25 days of paid leave and a supportive team where your ideas matter.
