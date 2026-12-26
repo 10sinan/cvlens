@@ -161,9 +161,9 @@ curl http://localhost:8080/health
 
 | Ölçüt | Sonuç |
 |---|---|
-| Otomatik test | **870** (828 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E) |
+| Otomatik test | **871** (829 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E) |
 | Satır / dal kapsamı (JaCoCo) | **%97,5** / **%97,3** (kapı: satır ≥ %80) |
-| Mutasyon puanı (PIT) | **%98,5** (274 mutantın 270'i; kapı: ≥ %95) |
+| Mutasyon puanı (PIT) | **%98,5** (275 mutantın 271'i; kapı: ≥ %95) |
 | Gereksinim izlenebilirliği | 10 fonksiyonel + 6 fonksiyonel olmayan gereksinimin her biri en az bir testle eşleşir |
 
 Test seviyeleri, kullanılan teknikler (eşdeğerlik sınıfları, sınır değer analizi, sahte sunucular, Page Object), gereksinim → test matrisi, mutasyon testi önce/sonra sonuçları, bulunan hatalar ve bilinen sınırlamalar: **[docs/DOGRULAMA-GECERLEME.md](docs/DOGRULAMA-GECERLEME.md)**.

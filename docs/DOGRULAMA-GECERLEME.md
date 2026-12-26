@@ -13,10 +13,10 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 
 | Ölçüt | Sonuç | CI kapısı |
 |---|---|---|
-| Otomatik test sayısı | **870** (828 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
+| Otomatik test sayısı | **871** (829 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
 | Satır kapsamı (JaCoCo) | **%97,5** (553/567 satır) | %80 altı → kırmızı |
-| Dal kapsamı (JaCoCo) | **%97,3** (288/296 dal) | Raporlanır |
-| Mutasyon puanı (PIT, `service` paketi) | **%98,5** (274 mutantın 270'i) | %95 altı → kırmızı |
+| Dal kapsamı (JaCoCo) | **%97,3** (290/298 dal) | Raporlanır |
+| Mutasyon puanı (PIT, `service` paketi) | **%98,5** (275 mutantın 271'i) | %95 altı → kırmızı |
 | Docker imajı duman testi | `/health`, ana sayfa ve örnek analiz (%50) | Başarısızsa kırmızı |
 | AI kod incelemesi (Gemini) | Her PR'a yorum | Bilgilendirme amaçlı, PR'ı engellemez |
 
@@ -60,12 +60,12 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e
 
 | Seviye | Araç | Ne doğrular | Sayı |
 |---|---|---|---|
-| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı, tek başına ve hızlı | 828 |
+| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı, tek başına ve hızlı | 829 |
 | Veri katmanı | `@DataJpaTest` + H2 | Repository sorgusu, kayıt/geri okuma, sıralama | 3 |
 | Entegrasyon | `@SpringBootTest` + MockMvc + H2 | Controller → Service → Repository akışı, HTTP durum kodları, hata sayfaları, işlem (transaction) davranışı | 26 |
 | E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 13 |
 | Duman testi | `scripts/docker-smoke-test.sh` | Üretim imajının çalıştığı ve temel akışın işlediği | CI'da her PR |
-| Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 274 mutant |
+| Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 275 mutant |
 
 Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testleri yalnızca ana kullanıcı senaryolarında.
 
@@ -99,7 +99,7 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 | Gereksinim | Birim / veri katmanı | Entegrasyon | E2E |
 |---|---|---|---|
 | **G1** Uyum yüzdesi | `ScoringServiceTest.normalMatchReturnsPartialScoreAndSplitsKeywords`, `scoreIsComputedFromKeywordIntersection ×6`, `fullMatchHasNoMissingKeywords`, `zeroMatchHasNoMatchedKeywords`, `onlySkillsCountWhenPostingListsEnoughSkills`, `ordinaryWordsOfPostingGiveNoPointsToUnrelatedCandidate`, sınır: `postingWithTwoSkillsIsScoredByGeneralWords`, `postingWithThreeSkillsIsScoredBySkills`; ağırlık: `candidateWithOnlyRequiredSkillsGets80`, `candidateWithOnlyPreferredSkillsGets20`, `onlyGroupWithSkillsCountsFully ×4`, `skillInBothSectionsIsOnlyRequired`, `requiredAndPreferredSharesAreAddedBeforeRounding ×6`, `halfPercentIsRoundedUp`; başlıklar: `PostingSectionsTest` (134 test); geçerleme: `ScoringValidationTest.betterCandidateGetsHigherScore ×3` | `AnalysisIntegrationTest.postAnalyzePersistsRecordAndRendersResult`, `postingWithoutEnoughSkillsShowsGeneralMatchNote` | `AnalysisE2ETest.analyzeShowsScoreAndKeywords`, `postingWithoutEnoughSkillsShowsGeneralMatchNote` |
-| **G2** Eksik kelimeler, normalizasyon | `ScoringServiceTest.keywordsAreLowercasedDeduplicatedAndStrippedOfPunctuation`, `stopWordsAreRemoved ×8`, `stopWordsDoNotAffectScore`, `singleCharacterWordsAreRemoved`, `SkillCatalogTest` (461 test; listedeki her beceri dahil); bilinen sayılan beceriler: `impliedSkillCountsOnlyForTheCandidate`, `impliedSkillsAreChained`, `shippedImplications ×13`, `candidateWithPostgresqlIsNotMissingSql` | `AnalysisIntegrationTest.postAnalyzePersistsRecordAndRendersResult` | `AnalysisE2ETest.analyzeShowsScoreAndKeywords`, `ordinaryWordsAreNotListedAsMissing` |
+| **G2** Eksik kelimeler, normalizasyon | `ScoringServiceTest.keywordsAreLowercasedDeduplicatedAndStrippedOfPunctuation`, `stopWordsAreRemoved ×8`, `stopWordsDoNotAffectScore`, `singleCharacterWordsAreRemoved`, `SkillCatalogTest` (462 test; listedeki her beceri dahil); bilinen sayılan beceriler: `impliedSkillCountsOnlyForTheCandidate`, `impliedSkillsAreChained`, `shippedImplications ×13`, `candidateWithPostgresqlIsNotMissingSql` | `AnalysisIntegrationTest.postAnalyzePersistsRecordAndRendersResult` | `AnalysisE2ETest.analyzeShowsScoreAndKeywords`, `ordinaryWordsAreNotListedAsMissing` |
 | **G3** Geçersiz girdi | `ScoringServiceTest.blankOrNullCvThrows ×4`, `blankOrNullJobDescriptionThrows ×4`, `jobDescriptionWithOnlyStopWordsThrows`, `analyzeAndSaveDoesNotPersistInvalidInput` | `AnalysisIntegrationTest.invalidInputReturnsBadRequestAndSavesNothing` | `AnalysisE2ETest.emptyCvShowsError` |
 | **G4** Geçmiş | `AnalysisRepositoryTest` (3 test: kayıt/geri okuma, en yeni önce, aynı zamanda yeni ID önce), `ScoringServiceTest.historyComesFromRepositoryNewestFirst`, `analyzeAndSavePersistsResult` | `AnalysisIntegrationTest.serviceSavesAndReadsBackHistoryNewestFirst`, `homePageListsHistory` | `AnalysisE2ETest.analysisAppearsInHistory` |
 | **G5** PDF yükleme | `PdfTextExtractorTest.extractsTextFromPdf`, `extractsTurkishCharacters`, `extractedTextHasNoSurroundingWhitespace` | `PdfUploadIntegrationTest.uploadedPdfIsScoredAndPersisted`, `pdfWinsOverPastedText`, `emptyFilePartFallsBackToPastedText` | `PdfUploadE2ETest.uploadedPdfIsAnalyzedAndItsTextShown` |
@@ -125,7 +125,7 @@ Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen 
 
 | Paket | Satır | Dal |
 |---|---|---|
-| `service` | 476/486 | 274/282 |
+| `service` | 476/486 | 276/284 |
 | `controller` | 50/52 | 8/8 |
 | `model` | 27/29 | 6/6 |
 | **Toplam** | **%97,5** | **%97,3** |
@@ -173,7 +173,7 @@ O ölçümde hayatta kalan mutantlar şu test boşluklarını ortaya çıkardı 
 
 O PR'ın son koşusunda 264 mutantın 260'ı (%98) yakalandı.
 
-**Bilinen sayılan beceriler (`=>`) eklendikten sonra:** 274 mutantın **270'i (%98,5)** yakalandı. Yeni kodun mutantlarından hayatta kalan olmadı; kalan 4 mutant yukarıdaki dört eşdeğer mutanttır. Kod, mutasyon puanını yükseltmek için değiştirilmedi.
+**Bilinen sayılan beceriler (`=>`) eklendikten sonra:** 275 mutantın **271'i (%98,5)** yakalandı. Yeni kodun mutantlarından hayatta kalan olmadı; kalan 4 mutant yukarıdaki dört eşdeğer mutanttır. Kod, mutasyon puanını yükseltmek için değiştirilmedi.
 
 Rapor: `target/pit-reports/index.html` (CI artifact'ı `pit-mutation-report`).
 
@@ -193,6 +193,7 @@ Kaynak: git geçmişindeki `fix:` commit'leri ve PR açıklamaları. Her düzelt
 | Kelime puanı ilandaki her kelimeyi eşit sayıyordu; ilgisiz aday uygun adaydan yüksek puan alıyordu. Testler hesabın doğruluğuna bakıyordu, sıralamanın anlamlı olup olmadığına değil; geçerlemede bulundu (bkz. 7) | Puan yalnızca bilişim becerilerinden hesaplanıyor | `ScoringValidationTest` (eski yöntemle 3/3 kırmızı), `onlySkillsCountWhenPostingListsEnoughSkills` |
 | Zorunlu ve tercih edilen beceriler eşit sayılıyordu: 3 zorunlu, 5 tercih becerili ilanda yalnız tercihleri bilen aday %63, zorunluların hepsini bilen %38 alıyordu. Önce kırmızı testle gösterildi (`expected: <80> but was: <38>`, `expected: <20> but was: <63>`) | İlan başlıklarına göre ikiye ayrılıyor; puan %80 zorunlu + %20 tercih | `ScoringServiceTest.candidateWithOnlyRequiredSkillsGets80`, `candidateWithOnlyPreferredSkillsGets20`, `PostingSectionsTest` |
 | PostgreSQL bilen adaya "SQL eksik", Spring Boot bilene "Java eksik" deniyordu; elle denemede bulundu. Önce kırmızı testle gösterildi (75 beklenen örnekte yalnızca `postgresql` eşleşiyordu) | `skills.txt`'ye "bunu bilen şunu da bilir" ilişkisi (`=>`) eklendi; zincirleme işler, yalnızca CV'ye uygulanır | `ScoringServiceTest.candidateWithPostgresqlIsNotMissingSql`, `SkillCatalogTest.impliedSkillCountsOnlyForTheCandidate`, `impliedSkillsAreChained`, `circularImplicationsEnd`, `implicationMustPointToAListedSkill` |
+| Listeye, bir beceri adının içinde geçen bir `!` kalıbı eklenseydi CV okunurken `NullPointerException` oluşacaktı (kod incelemesinde, birleştirilmeden bulundu) | Beceri olmayan kalıplar atlanıyor | `SkillCatalogTest.ignoredPhraseInsideASkillNameIsNotASkill`, `everyShippedSpellingFindsItsOwnSkill` (artık CV tarafını da dener) |
 | Beceri listesi okunurken adın sonundaki rakam siliniyordu: "S3" listeye "s" olarak giriyor, "customer's" kelimesi S3 becerisi sayılıyordu (geliştirme sırasında, birleştirilmeden bulundu) | Liste olduğu gibi okunuyor, sürüm numarası yalnızca bilinmeyen kelimede siliniyor | `SkillCatalogTest.ordinaryUsesAreNotRequiredSkills` |
 | 7 test boşluğu (bkz. 5.2) | Mutasyon testiyle bulundu, testler eklendi | PIT kapısı (%95) |
 | Kesilme (interrupt) testleri sahte sunucunun yanıt hızına bağlıydı | Kod incelemesinde bulundu; sahte sunucu yanıtı geciktiriyor | `interruptedDownloadKeepsInterruptFlag`, `interruptedRequestKeepsInterruptFlag` |
@@ -255,7 +256,7 @@ Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk öl
 ### Geçerleme bulguları ve bilinen sınırlamalar
 
 - **Beceri listesi elle tutulur** (`src/main/resources/skills.txt`). Listede olmayan bir teknoloji puana ve eksik listesine girmez; eklemek için dosyaya bir satır yazmak yeterlidir.
-- **"Bunu bilen şunu da bilir" ilişkileri varsayımdır ve elle seçilir** (45 satır). Yalnızca biri olmadan diğeri kullanılamayacak kadar yakın beceriler eklendi; tartışmalı olanlar (ör. Kubernetes → Docker, C# → .NET) eklenmedi. Yine de istisnalar olabilir: S3 kullanan herkes AWS'yi iyi bilmez. Ekranda bir becerinin CV'de yazdığı için mi yoksa böyle bir ilişkiyle mi eşleştiği gösterilmez.
+- **"Bunu bilen şunu da bilir" ilişkileri varsayımdır ve elle seçilir** (45 satır). Yalnızca biri olmadan diğeri kullanılamayacak kadar yakın beceriler eklendi; tartışmalı olanlar (ör. Kubernetes → Docker, C# → .NET) eklenmedi. Yine de istisnalar olabilir: S3 kullanan herkes AWS'yi iyi bilmez. CV'de sıradan anlamıyla geçen bir kelime de zinciri başlatır: "Spring 2023 semester" Spring ve Java'yı, "express ideas clearly" Express, Node.js ve JavaScript'i var sayar. Ekranda bir becerinin CV'de yazdığı için mi yoksa böyle bir ilişkiyle mi eşleştiği gösterilmez.
 - **Puan yalnızca bilişim ilanları içindir.** Diğer mesleklerin ilanlarında genel kelimeler karşılaştırılır ve bu, ekranda belirtilir.
 - **Geçmiş tüm kullanıcılara açıktır.** Kullanıcı hesabı yoktur; "Geçmiş Analizler" tablosu siteyi açan herkese bütün analizlerin puanını ve beceri listelerini gösterir (CV metni sayfada gösterilmez ama veritabanında saklanır). Uygulama herkese açık yayımlanmadan önce çözülmelidir.
 - **Olumsuz ifadeler anlaşılmaz.** "Kubernetes bilmiyorum" veya "no experience with AWS" yazan CV'de bu beceriler var sayılır; ilandaki "Java gerekmez" de Java'yı istenen beceri yapar.
