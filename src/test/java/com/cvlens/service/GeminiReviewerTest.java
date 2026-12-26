@@ -225,10 +225,12 @@ class GeminiReviewerTest {
     }
 
     @Test
-    void unreachableServerIsReported() {
+    void unreachableServerIsReported(CapturedOutput output) {
         gemini.close();
 
         assertUnavailable(reviewer.review("Java", "Java"), "bağlanılamadı");
+        // Asıl neden logda doğrudan görünmeli, başka bir istisnaya sarılmış olarak değil.
+        assertThat(output).contains("Gemini'ye bağlanılamadı: java.net.ConnectException");
     }
 
     @Test

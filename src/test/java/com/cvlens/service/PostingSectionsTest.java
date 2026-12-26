@@ -60,13 +60,14 @@ class PostingSectionsTest {
         assertSections("1. Java\n2. Tercih sebebi: Kafka\n3. Docker", "Java Docker", "Kafka");
         assertSections("- Java\n- Tercih sebebi: Kafka. Redis\n- Docker", "Java Docker", "Kafka Redis");
         assertSections("Tercihen\n- Kafka\n- Zorunlu: Java\n- Redis", "Java", "Kafka Redis");
+        assertSections("- : Java. Tercihen: Kafka\n- Docker", "Java Docker", "Kafka");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
             "Tercihen Bilgisayar Mühendisliği mezunu", "- Tercihen 3 yıl deneyimli", "Uzaktan çalışma tercih edilir",
             "En çok tercih edilen e-ticaret şirketiyiz", "Yıllık bonus", "Bonus", "We are the preferred partner of banks",
-            "Work with your preferred tools", "Tercihen saat 10:30"
+            "Work with your preferred tools", "Tercihen saat 10:30", ":Tercihen"
     })
     void sentenceMentioningPreferenceIsNotAHeading(String line) {
         assertSections(line + "\nJava", "Java", "");
@@ -90,6 +91,17 @@ class PostingSectionsTest {
     void lineEndingWithCommaContinuesOnTheNext() {
         assertSections("Tercihen: Kafka,\n  Redis\nJava", "Java", "Kafka Redis");
         assertSections("Java,\nTercihen: Kafka,\nZorunlu\nDocker", "Java Docker", "Kafka");
+    }
+
+    @Test
+    void headingHasAtMost60Characters() {
+        assertSections("Tercihen (" + "x".repeat(49) + ")\nKafka", "", "Kafka");
+        assertSections("Tercihen (" + "x".repeat(50) + ")\nKafka", "Kafka", "");
+    }
+
+    @Test
+    void longOrdinaryLineIsNotAHeading() {
+        assertSections("Büyüyen ekibimizde sorumluluk almaktan keyif alan bir takım arkadaşı arıyoruz\nJava", "Java", "");
     }
 
     @Test
