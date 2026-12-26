@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -30,29 +32,39 @@ public class SkillCatalog {
     private static final String LIST_FILE = "/skills.txt";
     private static final String COMMENT = "#";
     private static final String IGNORED = "!";
-    private static final String AMBIGUOUS = "?";
     private static final String ANY_SUFFIX = "*";
 
     /** E-posta ve web adresleri: "ik@oracle.com" Oracle becerisi değildir. */
     private static final Pattern ADDRESS = Pattern.compile(
-            "(?<![^\\s,;|()<>@])[^\\s,;|()<>@]++@[^\\s,;|()<>]*+|(?:https?://|www\\.)[^\\s,;|()<>]*+",
+            "(?<![^\\s\\p{Z},;|()<>@])[^\\s\\p{Z},;|()<>@]++@[^\\s\\p{Z},;|()<>]*+"
+                    + "|(?:https?://|www\\.)[^\\s\\p{Z},;|()<>]*+",
             Pattern.CASE_INSENSITIVE);
     /** Baştaki nokta kelime ayırıcısı sayılıp kaybolmasın; "net maaş" ve "site.net" .NET değildir. */
     private static final Pattern DOT_NET = Pattern.compile(
-            "(?<![\\p{L}\\p{N}])(asp|ado|vb)?\\.net(?!\\p{L})", Pattern.CASE_INSENSITIVE);
+            "(?<![\\p{L}\\p{N}])(asp|ado|vb)?\\.net(?=core|framework|\\P{L}|$)", Pattern.CASE_INSENSITIVE);
     private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N}+#]*+");
     /** Çok kelimeli adın kelimeleri arasında bulunabilenler; virgül iki ayrı beceri demektir. */
     private static final Pattern NAME_GAP = Pattern.compile("[\\s\\p{Z}\\-./]++");
+    /** Yeni satırda "- " ile başlayan liste maddesi ayrı beceridir. */
+    private static final Pattern LIST_ITEM = Pattern.compile("\\R[\\s\\p{Z}]*-[\\s\\p{Z}]");
+    private static final int MAX_NAME_GAP = 20;
     private static final Pattern TRAILING_PLUS = Pattern.compile("(?<!\\+)\\++$");
     /** "Java17", "Java17+" */
     private static final Pattern VERSION_SUFFIX = Pattern.compile("(?<!\\p{N})\\p{N}++\\+*+$");
 
-    /** Listedeki bir yazım. {@code skill} null ise bu kalıp beceri değildir ("go beyond"). */
-    private record Entry(String skill, boolean ambiguous) {
+    private enum LetterCase { LOWER, CAPITALIZED, UPPER }
+
+    /**
+     * Listedeki bir yazım.
+     *
+     * @param skill       null ise bu kalıp beceri değildir ("go beyond")
+     * @param minimumCase ilanda beceri sayılması için ilk kelimesinin yazımı ("Go", "REST")
+     */
+    private record Entry(String skill, LetterCase minimumCase) {
     }
 
     /** @param joined önceki kelimeyle aynı ada ait olabilir (arada virgül vb. yok) */
-    private record Word(String text, boolean capitalized, boolean joined) {
+    private record Word(String text, LetterCase letterCase, boolean joined) {
     }
 
     private final Map<String, Entry> entries = new HashMap<>();
@@ -80,56 +92,62 @@ public class SkillCatalog {
 
     /**
      * İlanın istediği beceriler. En uzun ad geçerlidir: "Spring Boot" ayrıca "Spring" istemez.
-     * "Go", "Excel" gibi sıradan anlamı da olan adlar ancak büyük harfle başlıyorsa sayılır.
+     * "Go", "REST" gibi sıradan anlamı da olan adlar ancak listede istenen büyük harfle yazılmışsa sayılır.
      */
     public Set<String> requiredBy(String jobText) {
-        List<Word> words = words(jobText, this::toKnownWord);
+        return skillsIn(words(jobText, this::toKnownWord),
+                (entry, letterCase) -> letterCase.compareTo(entry.minimumCase()) >= 0);
+    }
+
+    /**
+     * Adayın sahip olduğu beceriler. Becerinin adındaki beceriler de sayılır: "Spring Boot" bilen "Spring" de bilir.
+     * Büyük harf aranmaz; "java, go" yazan adaya "go eksik" denmez.
+     */
+    public Set<String> foundIn(String cvText) {
+        Set<String> skills = new LinkedHashSet<>();
+        for (String skill : skillsIn(words(cvText, this::toKnownWord), SkillCatalog::countsForCandidate)) {
+            skills.add(skill);
+            addSkillsInName(skill, skills);
+        }
+        return skills;
+    }
+
+    /** Büyük harfle yazılmış "Excel at" CV'de cümle başı kalıbı değil, büyük olasılıkla becerinin kendisidir. */
+    private static boolean countsForCandidate(Entry entry, LetterCase letterCase) {
+        return entry.skill() != null || letterCase == LetterCase.LOWER;
+    }
+
+    private Set<String> skillsIn(List<Word> words, BiPredicate<Entry, LetterCase> counts) {
         Set<String> skills = new LinkedHashSet<>();
         int start = 0;
         while (start < words.size()) {
+            LetterCase letterCase = words.get(start).letterCase();
             int next = start + 1;
-            List<String> names = namesAt(words, start);
-            for (int length = names.size(); length > 0; length--) {
-                Entry entry = entries.get(names.get(length - 1));
-                if (entry == null || (entry.ambiguous() && !words.get(start).capitalized())) {
-                    continue;
+            for (String name : namesAt(words, start).reversed()) {
+                Entry entry = entries.get(name);
+                if (entry != null && counts.test(entry, letterCase)) {
+                    if (entry.skill() != null) {
+                        skills.add(entry.skill());
+                    }
+                    next = start + name.split(" ").length;
+                    break;
                 }
-                if (entry.skill() != null) {
-                    skills.add(entry.skill());
-                }
-                next = start + length;
-                break;
             }
             start = next;
         }
         return skills;
     }
 
-    /**
-     * Adayın sahip olduğu beceriler. Uzun adın içindeki beceriler de sayılır: "Spring Boot" bilen "Spring" de bilir.
-     * Büyük harf aranmaz; "java, go" yazan adaya "go eksik" denmez.
-     */
-    public Set<String> foundIn(String cvText) {
-        List<Word> words = words(cvText, this::toKnownWord);
-        Set<String> skills = new LinkedHashSet<>();
-        int start = 0;
-        while (start < words.size()) {
-            int next = start + 1;
-            List<String> names = namesAt(words, start);
-            for (int length = names.size(); length > 0; length--) {
-                Entry entry = entries.get(names.get(length - 1));
-                if (entry == null) {
-                    continue;
+    private void addSkillsInName(String skill, Set<String> skills) {
+        List<Word> words = words(skill, UnaryOperator.identity());
+        for (int start = 0; start < words.size(); start++) {
+            for (String name : namesAt(words, start)) {
+                Entry entry = entries.get(name);
+                if (entry != null) {
+                    skills.add(entry.skill());
                 }
-                if (entry.skill() == null) {
-                    next = start + length;
-                    break;
-                }
-                skills.add(entry.skill());
             }
-            start = next;
         }
-        return skills;
     }
 
     private void addNames(String skill, String line) {
@@ -140,7 +158,7 @@ public class SkillCatalog {
                 throw new IllegalStateException("Beceri listesinde boş ad var: " + line);
             }
             String key = words.stream().map(Word::text).collect(Collectors.joining(" "));
-            Entry entry = new Entry(skill, name.startsWith(AMBIGUOUS));
+            Entry entry = new Entry(skill, minimumCase(name));
             Entry previous = entries.putIfAbsent(key, entry);
             if (previous != null && !entry.equals(previous)) {
                 throw new IllegalStateException("Beceri listesinde aynı ad iki kez var: " + key);
@@ -153,8 +171,13 @@ public class SkillCatalog {
         }
     }
 
+    /** "?Go" büyük harfle başlamalı, "??REST" tümüyle büyük harf olmalıdır. */
+    private static LetterCase minimumCase(String name) {
+        return LetterCase.values()[name.length() - withoutMark(name).length()];
+    }
+
     private static String withoutMark(String name) {
-        return name.startsWith(AMBIGUOUS) ? name.substring(AMBIGUOUS.length()) : name;
+        return name.substring(name.startsWith("??") ? 2 : name.startsWith("?") ? 1 : 0);
     }
 
     /** Verilen kelimeden başlayan bir, iki, ... kelimelik adaylar. */
@@ -174,17 +197,34 @@ public class SkillCatalog {
 
     /** @param spelling küçük harfli kelimeyi listedeki yazımına çevirir */
     private static List<Word> words(String text, UnaryOperator<String> spelling) {
-        String cleaned = DOT_NET.matcher(ADDRESS.matcher(text).replaceAll(" , ")).replaceAll("$1 dotnet ");
+        // PDF'ler "ğ" harfini "g" + işaret olarak verebilir; NFC tek harfe birleştirir.
+        String composed = Normalizer.normalize(text, Normalizer.Form.NFC);
+        String cleaned = DOT_NET.matcher(ADDRESS.matcher(composed).replaceAll(" , ")).replaceAll("$1 dotnet ");
         List<Word> words = new ArrayList<>();
         Matcher matcher = WORD.matcher(cleaned);
         int previousEnd = 0;
         while (matcher.find()) {
-            boolean joined = NAME_GAP.matcher(cleaned).region(previousEnd, matcher.start()).matches();
+            boolean joined = isNameGap(cleaned, previousEnd, matcher.start());
             String original = matcher.group();
-            words.add(new Word(spelling.apply(toLowerCase(original)), Character.isUpperCase(original.charAt(0)), joined));
+            words.add(new Word(spelling.apply(toLowerCase(original)), letterCase(original), joined));
             previousEnd = matcher.end();
         }
         return words;
+    }
+
+    private static boolean isNameGap(String text, int start, int end) {
+        if (end - start > MAX_NAME_GAP) {
+            return false;
+        }
+        String gap = text.substring(start, end);
+        return NAME_GAP.matcher(gap).matches() && !LIST_ITEM.matcher(gap).find();
+    }
+
+    private static LetterCase letterCase(String word) {
+        if (!Character.isUpperCase(word.charAt(0))) {
+            return LetterCase.LOWER;
+        }
+        return word.chars().anyMatch(Character::isLowerCase) ? LetterCase.CAPITALIZED : LetterCase.UPPER;
     }
 
     /** Küçük harf; "ı" ile "i" bir sayılır, çünkü "TASARIM" küçültülünce Türkçe mi İngilizce mi olduğu bilinmez. */

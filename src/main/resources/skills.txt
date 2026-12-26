@@ -4,23 +4,27 @@
 #
 # - Büyük/küçük harf, "ı"/"i" farkı ve sondaki sürüm numarası (Java17) önemsizdir.
 # - Çok kelimeli adlar boşluk, satır sonu, "-", "." ve "/" ile de eşleşir (spring-boot).
-# - "?" ile başlayan yazımın sıradan bir anlamı da vardır; ilanda ancak büyük harfle başlıyorsa sayılır.
+# - "?" ile başlayan yazımın sıradan bir anlamı da vardır; ilanda ancak büyük harfle başlıyorsa sayılır (Go).
+#   "??" ile başlayan yazım tümüyle büyük harf olmalıdır (REST, SOLID).
 # - "*" ile biten yazım Türkçe ek alabilir: "mikroservis*", "mikroservislerin" için de geçerlidir.
 # - "!" ile başlayan satır beceri olmayan kalıpları listeler (go beyond).
+# - Uzun adın içindeki beceri adayda var sayılır: "spring boot" bilen "spring" de bilir. Görünen adı buna göre seç.
 # - Yalnızca teknoloji, araç ve adı olan yöntemler eklenir. "Backend", "yazılım", "iletişim" gibi genel kelimeler
 #   eklenmez: puanı anlamsızlaştırırlar.
 # - Bir yazım yalnızca bir beceride geçebilir; aksi halde uygulama açılmaz.
 
-! go to | go beyond | go above | go live | go the | go for | go through | go further | go ahead | go with | go from
-! excel in | excel at | excel as | excel under | rest of | rest is | rest assured | swift response | express your
-! react to | react quickly
+! go to market | go to the | go to our | go beyond | go above | go live | go the extra | go further | go ahead
+! excel in a | excel in an | excel in this | excel in your | excel at | excel as | excel under
+! rest of | rest is | swift response | express your | react to change | react to changes | react quickly
+! solid knowledge | solid experience | solid understanding | solid background | solid foundation | solid grasp
+! worker node | master node | cluster node
 
 # Diller
 java
 kotlin
 scala
 groovy
-javascript | js | ecmascript | es6
+javascript | java script | js | ecmascript | es6
 typescript
 python
 c#| csharp | c sharp
@@ -50,21 +54,22 @@ assembly
 bash | shell | shell script | shell scripting | bash script | bash scripting
 powershell
 sql
-pl/sql
-t-sql | transact-sql
+pl/sql | plsql
+t-sql | tsql | transact-sql
 html
 css
 
 # Java ekosistemi
 spring | spring framework
 spring boot | springboot
-spring mvc
-spring security
-spring cloud
-spring data | spring data jpa
+spring mvc | springmvc
+spring security | springsecurity
+spring cloud | springcloud
+spring data jpa | spring data | springdata
 java ee | jakarta ee | j2ee | jee
 hibernate
 jpa
+jdbc
 quarkus
 micronaut
 maven
@@ -83,8 +88,10 @@ swagger | openapi | open api
 
 # .NET ekosistemi
 .net | dotnet | dot net | .net core | .net framework
-asp.net | asp.net core | asp.net mvc
-entity framework | entity framework core | ef core
+asp.net | asp.net core
+web api
+wcf
+entity framework | entityframework | entity framework core | ef core
 linq
 wpf
 windows forms | winforms
@@ -128,10 +135,10 @@ wordpress
 laravel
 symfony
 codeigniter
-ruby on rails | rails
+ruby on rails | rubyonrails | rails
 
 # API ve mesajlaşma
-?rest | restful | rest api | rest apis | rest service | rest services | rest servis*
+??rest | restful | rest api | rest apis | rest service | rest services | rest servis*
 graphql
 grpc
 soap
@@ -143,14 +150,14 @@ rabbitmq | rabbit mq
 activemq
 
 # Veritabanı
-postgresql | postgres | postgre sql
+postgresql | postgres | postgre | postgre sql
 mysql
 mariadb
-sql server | mssql | ms sql | ms sql server
+sql server | sqlserver | mssql | mssqlserver | mssql server | ms sql | ms sql server
 oracle
 mongodb | mongo
 redis
-elasticsearch | elastic search | elastic
+elasticsearch | elastic search
 cassandra
 sqlite
 h2
@@ -161,7 +168,7 @@ firebase
 firestore
 influxdb
 clickhouse
-nosql
+nosql | no sql
 
 # Python ve veri
 django
@@ -178,7 +185,7 @@ tensorflow
 pytorch
 keras
 opencv
-spark | pyspark | spark sql
+spark | pyspark
 hadoop
 hive
 flink
@@ -189,18 +196,20 @@ snowflake
 databricks
 bigquery
 redshift
-data factory | azure data factory
+azure data factory | data factory
 etl | elt
 data warehouse | data warehousing | dwh | veri ambar*
 data lake | veri göl*
-data modeling | data modelling | veri modelleme
-big data | büyük veri
-data mining | veri madenciliği
+data modeling | data modelling | veri modelle*
+big data | büyük veri | büyük veride | büyük veriyi
+data mining | veri madencili*
 machine learning | makine öğren*
 deep learning | derin öğren*
 nlp | natural language processing | doğal dil işleme
-computer vision | bilgisayarlı görü | görüntü işleme
+computer vision | bilgisayarlı görü | görüntü işleme*
 artificial intelligence | yapay zeka* | yapay zekâ*
+generative ai | genai | üretken yapay zeka* | üretken yapay zekâ*
+langchain
 llm | llms | large language model | large language models
 mlops
 mlflow
@@ -218,7 +227,11 @@ docker | docker compose | dockerfile
 kubernetes | k8s
 openshift
 helm
-aws | amazon web services
+eks
+ecs
+aks
+gke
+aws | amazon web services | amazon web service
 aws lambda
 s3
 ec2
@@ -232,13 +245,13 @@ terraform
 ansible
 jenkins
 github actions
-gitlab ci | gitlab ci/cd
+gitlab ci/cd | gitlab ci
 argocd | argo cd
-ci/cd | cicd | continuous integration | continuous delivery | continuous deployment | sürekli entegrasyon
+ci/cd | cicd | continuous integration | continuous delivery | continuous deployment | sürekli entegrasyon*
 devops
 prometheus
 grafana
-elk | elk stack
+elk | elk stack | elastic stack
 kibana
 logstash
 splunk
@@ -271,13 +284,16 @@ openid connect | openid | oidc
 saml
 keycloak
 owasp
-penetration testing | penetration test | pentest | sızma testi
+penetration testing | penetration test | pentest | sızma test*
 
 # Test
 junit
 mockito
 testng
 selenium
+appium
+soapui
+??rest assured | restassured
 cypress
 playwright
 jest
@@ -291,14 +307,14 @@ jmeter
 gatling
 unit testing | unit test | unit tests | birim test*
 integration testing | integration test | integration tests | entegrasyon test*
-test automation | automated testing | automated tests | test otomasyonu
+test automation | automated testing | automated tests | test otomasyon*
 tdd | test driven development
 
 # Yöntem ve tasarım
 microservices | microservice | micro service | micro services | mikroservis* | mikro servis*
-oop | object oriented programming | nesne yönelimli programlama | nesne tabanlı programlama
+oop | object oriented programming | nesne yönelimli programlama* | nesne tabanlı programlama*
 design patterns | design pattern | tasarım kalıp* | tasarım desen*
-solid principles | solid prensipleri
+solid principles | ??solid | solid prensip*
 mvc
 mvvm
 ddd | domain driven design

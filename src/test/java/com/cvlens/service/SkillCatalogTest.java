@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -52,7 +53,7 @@ class SkillCatalogTest {
             Python3                  | python
             HTML5                    | html
             S3                       | s3
-            JavaScript (ES6+)        | javascript
+            ES6+ bilgisi              | javascript
             #java                    | java
             Docker'ı                 | docker
             Docker’a                 | docker
@@ -71,10 +72,33 @@ class SkillCatalogTest {
             veri ambarını            | data warehouse
             yapay zekâyla            | artificial intelligence
             REST servislerini        | rest
+            SOLID                    | solid principles
+            SOLID prensiplerine      | solid principles
+            PLSQL                    | pl/sql
+            TSQL                     | t-sql
+            SQLServer                | sql server
+            .NetCore                 | .net
+            ASP.NetCore              | asp.net
+            EntityFramework          | entity framework
+            SpringSecurity           | spring security
+            Amazon Web Service       | aws
+            Java Script              | javascript
+            No-SQL                   | nosql
+            GitLab CI                | gitlab ci/cd
+            REST Assured             | rest assured
+            test otomasyonunda       | test automation
+            veri modellemesi         | data modeling
+            nesne yönelimli programlamaya | oop
+            sürekli entegrasyonu     | ci/cd
+            sızma testleri           | penetration testing
+            büyük veride             | big data
+            We use React to build UI | react
+            services in Go for banks | go
+            from Go to Rust          | go;rust
             """)
     void spellingVariantsMapToOneSkill(String text, String skill) {
-        assertThat(catalog.requiredBy(text)).containsExactly(skill);
-        assertThat(catalog.foundIn(text)).contains(skill);
+        assertThat(catalog.requiredBy(text)).containsExactly(skill.split(";"));
+        assertThat(catalog.foundIn(text)).contains(skill.split(";"));
     }
 
     @Test
@@ -105,10 +129,46 @@ class SkillCatalogTest {
             "ready to go live with the rest", "Go beyond expectations", "Go to market", "Rest of the team",
             "You excel under pressure", "Excel in a fast-paced team", "swift answers", "React to change",
             "net maaş", "Net maaş", "ik@oracle.com", "İletişim: java@site.net", "www.oracle.com/java", "https://spring.io/docker",
-            "site.net", "123 ++ ## 2026", "our customer's needs", "es", "ec"
+            "site.net", "123 ++ ## 2026", "our customer's needs", "es", "ec",
+            "Rest days and flexible hours", "Rest assured, we care", "solid experience", "Solid understanding",
+            "Elastic, scalable infrastructure", "Elastic IP", "worker node", "Go live", "büyük veritabanları"
     })
     void ordinaryUsesAreNotRequiredSkills(String jobText) {
         assertThat(catalog.requiredBy(jobText)).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            SpringBoot      | spring boot;spring
+            MSSQL           | sql server;sql
+            NodeJS          | node.js;javascript
+            Spring Data JPA | spring data jpa;spring;jpa
+            ASP.NET Core    | asp.net;.net
+            GitLab CI       | gitlab ci/cd;gitlab;ci/cd
+            Java Script     | javascript
+            No-SQL          | nosql
+            """)
+    void candidateHasSkillsContainedInTheNameOfTheirSkill(String cvText, String skills) {
+        assertThat(catalog.foundIn(cvText)).containsExactlyInAnyOrder(skills.split(";"));
+    }
+
+    @Test
+    void listItemsAreSeparateSkills() {
+        assertThat(catalog.requiredBy("- SQL\n- Server yönetimi\n  - React\r\n  - Native")).containsExactly("sql", "react");
+        assertThat(catalog.requiredBy("Spring" + " ".repeat(20) + "Boot")).containsExactly("spring boot");
+        assertThat(catalog.requiredBy("Spring" + " ".repeat(21) + "Boot")).containsExactly("spring");
+    }
+
+    @Test
+    void elasticServicesOfAwsAreNotElasticsearch() {
+        assertThat(catalog.requiredBy("AWS Elastic Beanstalk, Elasticsearch")).containsExactly("aws", "elasticsearch");
+    }
+
+    @Test
+    void textWithSeparateAccentsIsRecognized() {
+        String decomposed = Normalizer.normalize("MAKİNE ÖĞRENMESİ", Normalizer.Form.NFD);
+
+        assertThat(catalog.requiredBy(decomposed)).containsExactly("machine learning");
     }
 
     @Test
@@ -120,12 +180,13 @@ class SkillCatalogTest {
     void ambiguousNamesCountInLowercaseCv() {
         assertThat(catalog.foundIn("java, go, rest")).containsExactly("java", "go", "rest");
         assertThat(catalog.foundIn("the rest of the team")).isEmpty();
+        assertThat(catalog.foundIn("Reporting with Excel at a bank")).containsExactly("excel");
     }
 
     @Test
     void addressIsRemovedWithoutItsNeighbours() {
-        assertThat(catalog.requiredBy("ik@oracle.com,Java;https://spring.io,Docker (www.redis.io) Kafka"))
-                .containsExactly("java", "docker", "kafka");
+        assertThat(catalog.requiredBy("ik@oracle.com,Java;https://spring.io,Docker (www.redis.io) Kafka, x@redis.io\u00a0Git"))
+                .containsExactly("java", "docker", "kafka", "git");
     }
 
     @Test
@@ -146,10 +207,13 @@ class SkillCatalogTest {
 
     @Test
     void listFormatSupportsCommentsAliasesAndIgnoredPhrases() {
-        SkillCatalog custom = new SkillCatalog(List.of("# java", "", "  ", "foo bar | fb", "?bar", "! bar none | foo off", "foo"));
+        SkillCatalog custom = new SkillCatalog(List.of("# java", "", "  ", "foo bar | fb", "?bar", "! bar none | foo off", "foo", "??baz"));
 
         assertThat(custom.requiredBy("java FB")).containsExactly("foo bar");
         assertThat(custom.requiredBy("bar, Bar, foo")).containsExactly("bar", "foo");
+        assertThat(custom.requiredBy("baz, Baz")).isEmpty();
+        assertThat(custom.requiredBy("BAZ")).containsExactly("baz");
+        assertThat(custom.foundIn("baz")).containsExactly("baz");
         assertThat(custom.requiredBy("Bar none, Foo off")).isEmpty();
         assertThat(custom.foundIn("bar none foo")).containsExactly("foo");
     }
@@ -179,7 +243,7 @@ class SkillCatalogTest {
     @ParameterizedTest
     @MethodSource("shippedSkills")
     void everyShippedSpellingFindsItsOwnSkill(String line) {
-        List<String> names = Arrays.stream(line.split("\\|")).map(name -> name.strip().replaceAll("^\\?|\\*$", "")).toList();
+        List<String> names = Arrays.stream(line.split("\\|")).map(name -> name.strip().replaceAll("^\\?+|\\*$", "")).toList();
         String skill = names.getFirst();
 
         assertThat(skill).doesNotContain(",").isLowerCase();
