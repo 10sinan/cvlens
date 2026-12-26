@@ -162,7 +162,7 @@ public class SkillCatalog {
         for (int start = 0; start < words.size(); start++) {
             for (String name : namesAt(words, start)) {
                 Entry entry = entries.get(name);
-                if (entry != null) {
+                if (entry != null && entry.skill() != null) {
                     skills.add(entry.skill());
                 }
             }

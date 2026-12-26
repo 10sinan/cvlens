@@ -181,6 +181,13 @@ class SkillCatalogTest {
                 () -> assertThat(custom.foundIn("bar")).containsExactlyInAnyOrder("foo", "bar", "baz"));
     }
 
+    @Test
+    void ignoredPhraseInsideASkillNameIsNotASkill() {
+        SkillCatalog custom = new SkillCatalog(List.of("foo bar baz", "! bar baz"));
+
+        assertThat(custom.foundIn("foo bar baz")).containsExactly("foo bar baz");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"foo => missing", "foo =>", "foo => bar,", "foo => bar => bar", "foo => b"})
     void implicationMustPointToAListedSkill(String line) {
@@ -307,6 +314,7 @@ class SkillCatalogTest {
         assertThat(skill).doesNotContain(",").isLowerCase();
         for (String name : names) {
             assertThat(catalog.requiredBy(name.toUpperCase(Locale.ROOT))).as(name).containsExactly(skill);
+            assertThat(catalog.foundIn(name)).as(name).contains(skill).doesNotContainNull();
         }
     }
 
