@@ -16,7 +16,7 @@
 - 📄 CV ve iş ilanı metnini web formu üzerinden yapıştırma
 - 📎 CV'yi PDF olarak yükleme (Apache PDFBox ile metne çevrilir; en fazla 5MB, şifreli/taranmış PDF'lerde anlaşılır hata)
 - 🔗 İlanı link olarak verme (sayfa metni Jsoup ile çekilir; çekilemezse anlaşılır hata gösterilir ve metin yapıştırılabilir)
-- 📊 İlandaki bilişim becerilerine dayalı uyum yüzdesi (Java, Docker, CI/CD...; "arıyoruz" gibi sıradan kelimeler sayılmaz)
+- 📊 İlandaki bilişim becerilerine dayalı uyum yüzdesi (Java, Docker, CI/CD...; "arıyoruz" gibi sıradan kelimeler sayılmaz); zorunlu beceriler %80, "Tercih Sebebi" gibi başlıkların altındakiler %20 ağırlıklı
 - 🧩 Eksik becerilerin listelenmesi; beceri listesi `src/main/resources/skills.txt` dosyasındadır, bir satır ekleyerek genişletilir
 - 🤖 İsteğe bağlı Gemini değerlendirmesi: uygunluk puanı ve CV iyileştirme önerileri (anahtar yoksa veya kota dolarsa kelime puanıyla devam eder)
 - 🗂️ Geçmiş analizlerin H2 veritabanında saklanması ve listelenmesi
@@ -161,9 +161,9 @@ curl http://localhost:8080/health
 
 | Ölçüt | Sonuç |
 |---|---|
-| Otomatik test | **698** (656 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E) |
-| Satır / dal kapsamı (JaCoCo) | **%97,2** / **%96,9** (kapı: satır ≥ %80) |
-| Mutasyon puanı (PIT) | **%98** (224 mutantın 220'si; kapı: ≥ %95) |
+| Otomatik test | **848** (806 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E) |
+| Satır / dal kapsamı (JaCoCo) | **%97,5** / **%97,3** (kapı: satır ≥ %80) |
+| Mutasyon puanı (PIT) | **%98** (264 mutantın 260'ı; kapı: ≥ %95) |
 | Gereksinim izlenebilirliği | 10 fonksiyonel + 6 fonksiyonel olmayan gereksinimin her biri en az bir testle eşleşir |
 
 Test seviyeleri, kullanılan teknikler (eşdeğerlik sınıfları, sınır değer analizi, sahte sunucular, Page Object), gereksinim → test matrisi, mutasyon testi önce/sonra sonuçları, bulunan hatalar ve bilinen sınırlamalar: **[docs/DOGRULAMA-GECERLEME.md](docs/DOGRULAMA-GECERLEME.md)**.
