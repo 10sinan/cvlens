@@ -25,7 +25,9 @@ class PostingSectionsTest {
             "Tercih sebebi olacak nitelikler:", "Tercih Edilen Nitelikler", "Tercih edilen yetkinlikler:", "Tercih Nedeni",
             "Artı Puan", "Artılar:", "Olsa iyi olur:", "Nice to have", "NICE TO HAVE:", "Nice-to-haves", "Good to have",
             "Preferred", "Preferred Qualifications", "Preferred skills:", "Bonus points:", "Desirable skills", "Optional:",
-            "## Tercihen", "**Tercihen:**", "**Tercihen**:", "- Tercihen:", "Preferred Skills (Nice to Have)", "Tercih sebebi (zorunlu değil):", "• Tercih Sebebi", "  Tercihen  :  "
+            "## Tercihen", "**Tercihen:**", "**Tercihen**:", "- Tercihen:", "Preferred Skills (Nice to Have)", "Tercih sebebi (zorunlu değil):", "• Tercih Sebebi", "  Tercihen  :  ",
+            "⭐ Tercih Sebepleri", "Nice to have 🚀", "► Tercih Sebebi:", "▪ Tercihen", "•\u00a0Tercihen", "2. Tercih Sebebi", "3) Nice to have:",
+            "Tercihler:", "Pluses", "Artı sayılacaklar", "Extra points if you know:"
     })
     void preferredHeadingStartsPreferredSection(String heading) {
         assertSections("Java\n" + heading + "\n- Kafka\n\nRedis", "Java", "Kafka Redis");
@@ -35,11 +37,13 @@ class PostingSectionsTest {
     @ValueSource(strings = {
             "Zorunlu", "Zorunlu:", "Zorunlu Nitelikler", "Aranan Nitelikler", "ARANAN NİTELİKLER:", "Genel Nitelikler", "Nitelikler",
             "Gereksinimler", "Gerekli beceriler:", "Beklentilerimiz", "Olmazsa olmazlar", "Teknik Yetkinlikler",
-            "Sorumluluklar", "İş Tanımı", "Görev Tanımı", "Neler Sunuyoruz", "Neler sunuyoruz?", "Sunduklarımız", "Size sunduklarımız:",
+            "Sorumluluklar", "İş Tanımı", "Görev Tanımı", "Neler Sunuyoruz", "Neler sunuyoruz?", "Neler sunuyoruz? ", "Sunduklarımız", "Size sunduklarımız:",
             "Yan Haklar", "Hakkımızda", "Biz Kimiz?", "Teknolojiler:", "Çalışma Şekli",
             "Required", "Requirements", "Required skills:", "Must have", "Must-haves:", "Qualifications", "Minimum Qualifications",
             "Responsibilities", "What you'll need", "What you’ll do", "What we offer", "About us", "Who we are", "Benefits",
-            "Our tech stack:", "## Gereksinimler", "**Zorunlu:**", "- Zorunlu:"
+            "Our tech stack:", "## Gereksinimler", "**Zorunlu:**", "- Zorunlu:",
+            "📌 Aranan Nitelikler", "1. Gereksinimler", "Aradığımız Nitelikler", "Aradığımız kişi", "Kişisel Özellikler", "Eğitim ve Deneyim",
+            "İş Tanımı ve Sorumluluklar", "Responsibilities and Duties", "Education & Experience", "The ideal candidate", "Why join us?"
     })
     void otherHeadingEndsPreferredSection(String heading) {
         assertSections("Tercihen\nKafka\n" + heading + "\nJava", "Java", "Kafka");
@@ -51,7 +55,9 @@ class PostingSectionsTest {
     }
 
     @Test
-    void labelledListItemChangesOnlyItsOwnLine() {
+    void labelWithContentChangesOnlyItsOwnLine() {
+        assertSections("Java\nTercih sebebi: Kafka\nDocker", "Java Docker", "Kafka");
+        assertSections("1. Java\n2. Tercih sebebi: Kafka\n3. Docker", "Java Docker", "Kafka");
         assertSections("- Java\n- Tercih sebebi: Kafka. Redis\n- Docker", "Java Docker", "Kafka Redis");
         assertSections("Tercihen\n- Kafka\n- Zorunlu: Java\n- Redis", "Java", "Kafka Redis");
     }
@@ -68,11 +74,22 @@ class PostingSectionsTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "- Teknik konulara ilgi", "Bulut: ", "- Required reading of RFCs", "Kubernetes yönetimi",
+            "- Teknik konulara ilgi", "Bulut: ", "- Required reading of RFCs", "- How to run clusters", "About distributed systems", "Kubernetes yönetimi",
             "Bu konuda zorunlu eğitim almış olmak ve sertifika sahibi olmak"
     })
     void ordinaryLineDoesNotEndPreferredSection(String line) {
         assertSections("Tercihen\n" + line + "\nKafka", "", "Kafka");
+    }
+
+    @Test
+    void headingAtTheEndOfALineCoversTheLinesBelow() {
+        assertSections("Zorunlu: Java. Tercihen:\n- Kafka\n- Redis", "Java", "Kafka Redis");
+    }
+
+    @Test
+    void lineEndingWithCommaContinuesOnTheNext() {
+        assertSections("Tercihen: Kafka,\n  Redis\nJava", "Java", "Kafka Redis");
+        assertSections("Java,\nTercihen: Kafka,\nZorunlu\nDocker", "Java Docker", "Kafka");
     }
 
     @Test
