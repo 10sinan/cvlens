@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiPredicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -48,6 +47,8 @@ public class SkillCatalog {
     /** Yeni satırda "- " ile başlayan liste maddesi ayrı beceridir. */
     private static final Pattern LIST_ITEM = Pattern.compile("\\R[\\s\\p{Z}]*-[\\s\\p{Z}]");
     private static final int MAX_NAME_GAP = 20;
+    /** Gerçek yazıda olmayan uzun işaret dizileri; birleştirilmeleri uzunluğun karesiyle yavaşlar. */
+    private static final Pattern MARK_RUN = Pattern.compile("\\p{M}{5,}+");
     private static final Pattern TRAILING_PLUS = Pattern.compile("(?<!\\+)\\++$");
     /** "Java17", "Java17+" */
     private static final Pattern VERSION_SUFFIX = Pattern.compile("(?<!\\p{N})\\p{N}++\\+*+$");
@@ -95,8 +96,7 @@ public class SkillCatalog {
      * "Go", "REST" gibi sıradan anlamı da olan adlar ancak listede istenen büyük harfle yazılmışsa sayılır.
      */
     public Set<String> requiredBy(String jobText) {
-        return skillsIn(words(jobText, this::toKnownWord),
-                (entry, letterCase) -> letterCase.compareTo(entry.minimumCase()) >= 0);
+        return skillsIn(words(jobText, this::toKnownWord), false);
     }
 
     /**
@@ -105,33 +105,39 @@ public class SkillCatalog {
      */
     public Set<String> foundIn(String cvText) {
         Set<String> skills = new LinkedHashSet<>();
-        for (String skill : skillsIn(words(cvText, this::toKnownWord), SkillCatalog::countsForCandidate)) {
+        for (String skill : skillsIn(words(cvText, this::toKnownWord), true)) {
             skills.add(skill);
             addSkillsInName(skill, skills);
         }
         return skills;
     }
 
-    /** Büyük harfle yazılmış "Excel at" CV'de cümle başı kalıbı değil, büyük olasılıkla becerinin kendisidir. */
-    private static boolean countsForCandidate(Entry entry, LetterCase letterCase) {
-        return entry.skill() != null || letterCase == LetterCase.LOWER;
-    }
-
-    private Set<String> skillsIn(List<Word> words, BiPredicate<Entry, LetterCase> counts) {
+    /** @param candidate metin CV ise true; harf koşulu yalnızca ilanda ve sıradan kalıplarda aranır */
+    private Set<String> skillsIn(List<Word> words, boolean candidate) {
         Set<String> skills = new LinkedHashSet<>();
         int start = 0;
         while (start < words.size()) {
             LetterCase letterCase = words.get(start).letterCase();
+            boolean checkCase = !candidate;
             int next = start + 1;
             for (String name : namesAt(words, start).reversed()) {
                 Entry entry = entries.get(name);
-                if (entry != null && counts.test(entry, letterCase)) {
-                    if (entry.skill() != null) {
-                        skills.add(entry.skill());
-                    }
-                    next = start + name.split(" ").length;
-                    break;
+                if (entry == null) {
+                    continue;
                 }
+                if (entry.skill() == null && candidate && letterCase != LetterCase.LOWER) {
+                    // CV'de "Excel at a bank" büyük olasılıkla becerinin kendisidir, "Solid experience" değildir.
+                    checkCase = true;
+                    continue;
+                }
+                if (checkCase && letterCase.compareTo(entry.minimumCase()) < 0) {
+                    continue;
+                }
+                if (entry.skill() != null) {
+                    skills.add(entry.skill());
+                }
+                next = start + name.split(" ").length;
+                break;
             }
             start = next;
         }
@@ -198,7 +204,7 @@ public class SkillCatalog {
     /** @param spelling küçük harfli kelimeyi listedeki yazımına çevirir */
     private static List<Word> words(String text, UnaryOperator<String> spelling) {
         // PDF'ler "ğ" harfini "g" + işaret olarak verebilir; NFC tek harfe birleştirir.
-        String composed = Normalizer.normalize(text, Normalizer.Form.NFC);
+        String composed = Normalizer.normalize(MARK_RUN.matcher(text).replaceAll(""), Normalizer.Form.NFC);
         String cleaned = DOT_NET.matcher(ADDRESS.matcher(composed).replaceAll(" , ")).replaceAll("$1 dotnet ");
         List<Word> words = new ArrayList<>();
         Matcher matcher = WORD.matcher(cleaned);

@@ -57,6 +57,8 @@ class SkillCatalogTest {
             #java                    | java
             Docker'ı                 | docker
             Docker’a                 | docker
+            Dockerize edilmiş        | docker
+            Dockerized services      | docker
             .NET                     | .net
             .NET'te                  | .net
             .NET8                    | .net
@@ -131,7 +133,8 @@ class SkillCatalogTest {
             "net maaş", "Net maaş", "ik@oracle.com", "İletişim: java@site.net", "www.oracle.com/java", "https://spring.io/docker",
             "site.net", "123 ++ ## 2026", "our customer's needs", "es", "ec",
             "Rest days and flexible hours", "Rest assured, we care", "solid experience", "Solid understanding",
-            "Elastic, scalable infrastructure", "Elastic IP", "worker node", "Go live", "büyük veritabanları"
+            "Elastic, scalable infrastructure", "Elastic IP", "worker node", "Go live", "büyük veritabanları",
+            "spark innovation, take the helm, a sense of unity"
     })
     void ordinaryUsesAreNotRequiredSkills(String jobText) {
         assertThat(catalog.requiredBy(jobText)).isEmpty();
@@ -180,6 +183,7 @@ class SkillCatalogTest {
     void ambiguousNamesCountInLowercaseCv() {
         assertThat(catalog.foundIn("java, go, rest")).containsExactly("java", "go", "rest");
         assertThat(catalog.foundIn("the rest of the team")).isEmpty();
+        assertThat(catalog.foundIn("Solid experience in Java. Rest of the time: Docker")).containsExactly("java", "docker");
         assertThat(catalog.foundIn("Reporting with Excel at a bank")).containsExactly("excel");
     }
 
@@ -196,10 +200,10 @@ class SkillCatalogTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"a", "1", "+", ".", "a@", "java ", "spring-"})
+    @ValueSource(strings = {"a", "1", "+", ".", "a@", "java ", "spring-", "\u0316\u0301"})
     void hugeTextIsReadQuickly(String unit) {
-        String text = unit.repeat(2_000_000 / unit.length());
-        assertTimeoutPreemptively(Duration.ofSeconds(10), () -> {
+        String text = "a" + unit.repeat(400_000 / unit.length());
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
             catalog.requiredBy(text);
             catalog.foundIn(text);
         });

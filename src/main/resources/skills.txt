@@ -185,7 +185,7 @@ tensorflow
 pytorch
 keras
 opencv
-spark | pyspark
+?spark | pyspark
 hadoop
 hive
 flink
@@ -223,10 +223,10 @@ ssas
 ?excel | ms excel | microsoft excel
 
 # Bulut, altyapı, DevOps
-docker | docker compose | dockerfile
+docker | docker compose | dockerfile | dockerize*
 kubernetes | k8s
 openshift
-helm
+?helm
 eks
 ecs
 aks
@@ -348,7 +348,7 @@ flutter
 xamarin
 swiftui
 jetpack compose
-unity
+?unity
 unreal engine
 arduino
 raspberry pi
