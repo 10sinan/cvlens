@@ -248,7 +248,7 @@ Soru: *Puan, bir insanın yapacağı aday sıralamasını veriyor mu?* 3 kurgusa
 | Frontend (İngilizce) | 18 / 14 / **32** | 80 / 45 / 0 | 80 / 45 / 0 | 80 / 45 / 0 | **85 / 45 / 0** |
 | Veri mühendisi | 16 / 8 / **31** | 56 / 38 / 0 | 53 / 35 / 0 | 54 / 37 / 0 | **73 / 37 / 0** |
 
-Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk ölçümden ve kod incelemesinden sonra ek almış kavramlar ("mikroservise"), farklı yazımlar ve eksik beceriler (ör. EKS) eklendi; veri ilanında puan bu yüzden biraz düştü, çünkü ilan artık bir beceri daha istiyor. Son sütunda artış yalnızca uygun adaylardadır: bildikleri araçların gerektirdiği beceriler (ör. SQL, Python) artık eksik görünmüyor. `ScoringValidationTest` bu sıralamayı her CI koşusunda denetler.
+Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk ölçümden ve kod incelemesinden sonra ek almış kavramlar ("mikroservise"), farklı yazımlar ve eksik beceriler (ör. EKS) eklendi; veri ilanında puan bu yüzden biraz düştü, çünkü ilan artık bir beceri daha istiyor. Son sütunda artış yalnızca uygun adaylardadır: CV'deki araçların gerektirdiği `agile` (Java), `ci/cd` (Frontend), `aws`, `git` ve `ci/cd` (veri) artık eksik görünmüyor. `ScoringValidationTest` bu sıralamayı her CI koşusunda denetler.
 
 **Bu sonucun sınırları:** Java ve frontend metinleri liste yazılırken görülmüştü; listeden gerçekten bağımsız tek ilk ölçüm veri mühendisi ilanınınkidir (56 / 38 / 0). Liste sonra bu metinlere bakılarak da iyileştirildiği için dokuz çift artık bağımsız kanıt değil, regresyon testidir. Örnek küçüktür: sıralamanın doğru yönde olduğunu gösterir, yüzdelerin mutlak doğruluğunu değil. Gerçek ilan ve CV'lerle denemek sonraki adımdır.
 
