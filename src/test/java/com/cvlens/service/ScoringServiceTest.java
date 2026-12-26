@@ -247,6 +247,15 @@ class ScoringServiceTest {
     }
 
     @Test
+    void candidateWithPostgresqlIsNotMissingSql() {
+        ScoreResult result = service.score("PostgreSQL ve Spring Boot kullandım.", "Java, SQL, Docker, PostgreSQL");
+
+        assertThat(result.matchedKeywords()).containsExactly("java", "sql", "postgresql");
+        assertThat(result.missingKeywords()).containsExactly("docker");
+        assertEquals(75, result.matchScore());
+    }
+
+    @Test
     void analyzeAndSavePersistsResult() {
         when(repository.save(any(AnalysisRecord.class))).thenAnswer(inv -> inv.getArgument(0));
 

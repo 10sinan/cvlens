@@ -122,8 +122,8 @@ class SkillCatalogTest {
     @Test
     void broaderSkillInsideLongerNameCountsOnlyForTheCandidate() {
         assertThat(catalog.requiredBy("Spring Boot")).containsExactly("spring boot");
-        assertThat(catalog.foundIn("Spring Boot")).containsExactlyInAnyOrder("spring boot", "spring");
-        assertThat(catalog.foundIn("Spring")).containsExactly("spring");
+        assertThat(catalog.foundIn("Spring Boot")).containsExactlyInAnyOrder("spring boot", "spring", "java");
+        assertThat(catalog.foundIn("Spring")).containsExactly("spring", "java");
     }
 
     @ParameterizedTest
@@ -142,16 +142,77 @@ class SkillCatalogTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
-            SpringBoot      | spring boot;spring
+            SpringBoot      | spring boot;spring;java
             MSSQL           | sql server;sql
             NodeJS          | node.js;javascript
-            Spring Data JPA | spring data jpa;spring;jpa
+            Spring Data JPA | spring data jpa;spring;jpa;java
             ASP.NET Core    | asp.net;.net
-            GitLab CI       | gitlab ci/cd;gitlab;ci/cd
+            GitLab CI       | gitlab ci/cd;gitlab;ci/cd;git
             Java Script     | javascript
             No-SQL          | nosql
             """)
     void candidateHasSkillsContainedInTheNameOfTheirSkill(String cvText, String skills) {
+        assertThat(catalog.foundIn(cvText)).containsExactlyInAnyOrder(skills.split(";"));
+    }
+
+    @Test
+    void impliedSkillCountsOnlyForTheCandidate() {
+        SkillCatalog custom = new SkillCatalog(List.of("sql", "postgresql | postgres => sql"));
+
+        assertThat(custom.foundIn("Postgres")).containsExactly("postgresql", "sql");
+        assertThat(custom.foundIn("SQL")).containsExactly("sql");
+        assertThat(custom.requiredBy("Postgres")).containsExactly("postgresql");
+    }
+
+    @Test
+    void impliedSkillsAreChained() {
+        // Hedefler listede sonra gelebilir; "foo bar" adındaki "foo" da zincire katılır.
+        SkillCatalog custom = new SkillCatalog(List.of("foo bar", "foo => baz, qux", "baz => end", "qux", "end"));
+
+        assertThat(custom.foundIn("foo bar")).containsExactlyInAnyOrder("foo bar", "foo", "baz", "qux", "end");
+        assertThat(custom.foundIn("baz")).containsExactlyInAnyOrder("baz", "end");
+    }
+
+    @Test
+    void circularImplicationsEnd() {
+        SkillCatalog custom = new SkillCatalog(List.of("foo => bar", "bar => baz", "baz => foo"));
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5),
+                () -> assertThat(custom.foundIn("bar")).containsExactlyInAnyOrder("foo", "bar", "baz"));
+    }
+
+    @Test
+    void ignoredPhraseInsideASkillNameIsNotASkill() {
+        SkillCatalog custom = new SkillCatalog(List.of("foo bar baz", "! bar baz"));
+
+        assertThat(custom.foundIn("foo bar baz")).containsExactly("foo bar baz");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"foo => missing", "foo =>", "foo => bar,", "foo => bar => bar", "foo => b"})
+    void implicationMustPointToAListedSkill(String line) {
+        // "b", bar becerisinin başka yazımıdır; hedef olarak görünen ad yazılmalı.
+        assertThatThrownBy(() -> new SkillCatalog(List.of("bar | b", line)))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining(line);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            PostgreSQL     | postgresql;sql
+            MySQL          | mysql;sql
+            Hibernate      | hibernate;jpa;java
+            Next.js        | next.js;react;javascript
+            pytest         | pytest;python;unit testing
+            JUnit 5        | junit;unit testing
+            Selenium       | selenium;test automation
+            GitHub Actions | github actions;github;git;ci/cd
+            EKS            | eks;kubernetes;aws
+            Scrum          | scrum;agile
+            Kubernetes     | kubernetes
+            Redux          | redux
+            C#             | c#
+            """)
+    void shippedImplications(String cvText, String skills) {
         assertThat(catalog.foundIn(cvText)).containsExactlyInAnyOrder(skills.split(";"));
     }
 
@@ -247,12 +308,13 @@ class SkillCatalogTest {
     @ParameterizedTest
     @MethodSource("shippedSkills")
     void everyShippedSpellingFindsItsOwnSkill(String line) {
-        List<String> names = Arrays.stream(line.split("\\|")).map(name -> name.strip().replaceAll("^\\?+|\\*$", "")).toList();
+        List<String> names = Arrays.stream(line.split("=>")[0].split("\\|")).map(name -> name.strip().replaceAll("^\\?+|\\*$", "")).toList();
         String skill = names.getFirst();
 
         assertThat(skill).doesNotContain(",").isLowerCase();
         for (String name : names) {
             assertThat(catalog.requiredBy(name.toUpperCase(Locale.ROOT))).as(name).containsExactly(skill);
+            assertThat(catalog.foundIn(name)).as(name).contains(skill).doesNotContainNull();
         }
     }
 
