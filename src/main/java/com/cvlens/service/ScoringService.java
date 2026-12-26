@@ -17,9 +17,10 @@ import com.cvlens.repository.AnalysisRepository;
 /**
  * CV ile iş ilanını ilandaki bilişim becerilerine göre puanlar.
  *
- * <p>Algoritma: ilandaki benzersiz becerilerden ({@link SkillCatalog}) CV'de bulunanların oranı uyum
- * yüzdesidir: {@code round(eşleşen / ilandaki_beceri_sayısı * 100)}. "Arıyoruz", "dinamik" gibi sıradan
- * kelimeler sayılmaz.
+ * <p>Algoritma: ilandaki benzersiz beceriler ({@link SkillCatalog}) zorunlu ve tercih edilen olarak ikiye ayrılır
+ * ({@link PostingSections}). Uyum yüzdesi, zorunluların CV'de bulunma oranının %{@value #REQUIRED_WEIGHT}'i ile
+ * tercihlerin oranının %{@value #PREFERRED_WEIGHT}'sidir. İlanda yalnız biri varsa o %100 sayılır. İki kısımda da geçen
+ * beceri zorunludur. "Arıyoruz", "dinamik" gibi sıradan kelimeler sayılmaz.
  *
  * <p>İlanda {@value #MIN_SKILLS} beceriden azı tanınırsa bu oran anlamsız olur; bunun yerine iki metnin
  * stop-word'ler dışındaki tüm kelimeleri karşılaştırılır ve sonuç {@code generalWords} ile işaretlenir.
@@ -33,6 +34,8 @@ public class ScoringService {
     private static final Pattern HAS_LETTER_OR_DIGIT = Pattern.compile(".*[\\p{L}\\p{N}].*");
     private static final int MIN_KEYWORD_LENGTH = 2;
     private static final int MIN_SKILLS = 3;
+    private static final int REQUIRED_WEIGHT = 80;
+    private static final int PREFERRED_WEIGHT = 20;
 
     static final Set<String> STOP_WORDS = Set.of(
             // Türkçe
@@ -94,26 +97,47 @@ public class ScoringService {
         requireText(cvText, "CV metni");
         requireText(jobDescriptionText, "İş ilanı metni");
 
-        Set<String> jobSkills = skillCatalog.requiredBy(jobDescriptionText);
-        if (jobSkills.size() >= MIN_SKILLS) {
-            return compare(jobSkills, skillCatalog.foundIn(cvText), false);
+        PostingSections sections = PostingSections.of(jobDescriptionText);
+        Set<String> requiredSkills = skillCatalog.requiredBy(sections.required());
+        Set<String> preferredSkills = skillCatalog.requiredBy(sections.preferred());
+        preferredSkills.removeAll(requiredSkills);
+        if (requiredSkills.size() + preferredSkills.size() >= MIN_SKILLS) {
+            return compare(requiredSkills, preferredSkills, skillCatalog.foundIn(cvText), false);
         }
         Set<String> jobKeywords = extractKeywords(jobDescriptionText);
         if (jobKeywords.isEmpty()) {
             throw new IllegalArgumentException("İş ilanında anlamlı bir anahtar kelime bulunamadı.");
         }
-        return compare(jobKeywords, extractKeywords(cvText), true);
+        return compare(jobKeywords, Set.of(), extractKeywords(cvText), true);
     }
 
-    private static ScoreResult compare(Set<String> jobKeywords, Set<String> cvKeywords, boolean generalWords) {
+    /** {@code required} ve {@code preferred} ortak eleman içermez ve en az biri doludur. */
+    private static ScoreResult compare(Set<String> required, Set<String> preferred, Set<String> cvKeywords,
+                                       boolean generalWords) {
         List<String> matched = new ArrayList<>();
         List<String> missing = new ArrayList<>();
-        for (String keyword : jobKeywords) {
+        for (String keyword : required) {
+            (cvKeywords.contains(keyword) ? matched : missing).add(keyword);
+        }
+        int matchedRequired = matched.size();
+        for (String keyword : preferred) {
             (cvKeywords.contains(keyword) ? matched : missing).add(keyword);
         }
 
-        int score = (int) Math.round(matched.size() * 100.0 / jobKeywords.size());
+        int score = percentage(matchedRequired, required.size(), matched.size() - matchedRequired, preferred.size());
         return new ScoreResult(score, List.copyOf(matched), List.copyOf(missing), generalWords);
+    }
+
+    private static int percentage(int matchedRequired, int required, int matchedPreferred, int preferred) {
+        if (preferred == 0) {
+            return (int) Math.round(matchedRequired * 100.0 / required);
+        }
+        if (required == 0) {
+            return (int) Math.round(matchedPreferred * 100.0 / preferred);
+        }
+        // Tek bölme: ayrı ayrı bölünen oranların kayan nokta hatası yarım puanları aşağı yuvarlatabilir.
+        long points = (long) REQUIRED_WEIGHT * matchedRequired * preferred + (long) PREFERRED_WEIGHT * matchedPreferred * required;
+        return (int) Math.round((double) points / ((long) required * preferred));
     }
 
     /**

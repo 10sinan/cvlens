@@ -234,7 +234,7 @@ public class SkillCatalog {
     }
 
     /** Küçük harf; "ı" ile "i" bir sayılır, çünkü "TASARIM" küçültülünce Türkçe mi İngilizce mi olduğu bilinmez. */
-    private static String toLowerCase(String word) {
+    static String toLowerCase(String word) {
         return word.replace('İ', 'i').toLowerCase(Locale.ROOT).replace('ı', 'i');
     }
 
