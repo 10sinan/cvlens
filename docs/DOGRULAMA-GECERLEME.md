@@ -226,7 +226,7 @@ Geçerleme "kullanıcının işini görüyor mu?" sorusuna cevap arar:
 
 ### Puanlamanın geçerlemesi
 
-Soru: *Puan, bir insanın yapacağı aday sıralamasını veriyor mu?* 3 kurgusal ilan (biri İngilizce) ve her birine 3 CV yazıldı: uygun, kısmen uygun ve ilanın sıradan ifadelerini ("takım çalışmasına yatkın", "dinamik ortam") bilerek tekrar eden ilgisiz aday. Metinler (`src/test/resources/validation`), test kendi listemize göre ayarlanmasın diye beceri listesi görülmeden, yapay zekâ ile yazdırıldı ve puana göre değiştirilmedi.
+Soru: *Puan, bir insanın yapacağı aday sıralamasını veriyor mu?* 3 kurgusal ilan (biri İngilizce) ve her birine 3 CV yazıldı: uygun, kısmen uygun ve ilanın sıradan ifadelerini ("takım çalışmasına yatkın", "dinamik ortam") bilerek tekrar eden ilgisiz aday. Metinler (`src/test/resources/validation`) beceri listesi görülmeden, yapay zekâ ile yazdırıldı ve puana göre değiştirilmedi.
 
 | İlan | Eski yöntem (uygun / kısmen / ilgisiz) | Yeni yöntem, ilk ölçüm | Yeni yöntem, son durum |
 |---|---|---|---|
@@ -234,7 +234,9 @@ Soru: *Puan, bir insanın yapacağı aday sıralamasını veriyor mu?* 3 kurgusa
 | Frontend (İngilizce) | 18 / 14 / **32** | 80 / 45 / 0 | 80 / 45 / 0 |
 | Veri mühendisi | 16 / 8 / **31** | 56 / 38 / 0 | 53 / 35 / 0 |
 
-Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk ölçümden ve kod incelemesinden sonra ek almış kavramlar ("mikroservise"), farklı yazımlar ve eksik beceriler (ör. EKS) eklendi; veri ilanında puan bu yüzden biraz düştü, çünkü ilan artık bir beceri daha istiyor. `ScoringValidationTest` bu sıralamayı her CI koşusunda denetler. Örnek küçüktür (9 çift): sıralamanın doğru yönde olduğunu gösterir, yüzdelerin mutlak doğruluğunu değil.
+Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk ölçümden ve kod incelemesinden sonra ek almış kavramlar ("mikroservise"), farklı yazımlar ve eksik beceriler (ör. EKS) eklendi; veri ilanında puan bu yüzden biraz düştü, çünkü ilan artık bir beceri daha istiyor. `ScoringValidationTest` bu sıralamayı her CI koşusunda denetler.
+
+**Bu sonucun sınırları:** Java ve frontend metinleri liste yazılırken görülmüştü; listeden gerçekten bağımsız tek ilk ölçüm veri mühendisi ilanınınkidir (56 / 38 / 0). Liste sonra bu metinlere bakılarak da iyileştirildiği için dokuz çift artık bağımsız kanıt değil, regresyon testidir. Örnek küçüktür: sıralamanın doğru yönde olduğunu gösterir, yüzdelerin mutlak doğruluğunu değil. Gerçek ilan ve CV'lerle denemek sonraki adımdır.
 
 ### Geçerleme bulguları ve bilinen sınırlamalar
 
