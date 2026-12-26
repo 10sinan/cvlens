@@ -72,7 +72,8 @@
                           th:text="${cvText}"></textarea>
                 <div class="file-row">
                     <label for="cv-file" class="file-label">veya PDF olarak yükleyin</label>
-                    <input id="cv-file" type="file" name="cvFile" accept=".pdf,application/pdf">
+                    <input id="cv-file" type="file" name="cvFile" accept=".pdf,application/pdf"
+                           th:data-max-bytes="${maxUploadBytes}" th:data-too-large="${uploadTooLargeMessage}">
                     <p class="hint">PDF seçerseniz metin alanı yerine PDF kullanılır (en fazla 5MB).</p>
                     <p id="cv-file-info" class="hint" th:if="${cvFileName}">
                         📄 <strong th:text="${cvFileName}">cv.pdf</strong> dosyasından okunan metin yukarıda.
@@ -164,5 +165,26 @@
         </table>
     </section>
 </main>
+<script>
+    // Sınırı aşan dosya sunucuya gönderilirse istek tümüyle reddedilir ve formdaki metinler kaybolur.
+    // Bu yüzden boyut göndermeden önce burada denetlenir; sunucudaki sınır yine geçerlidir.
+    document.getElementById('analyze-form').addEventListener('submit', function (event) {
+        const input = document.getElementById('cv-file');
+        const file = input.files[0];
+        if (!file || file.size <= Number(input.dataset.maxBytes)) {
+            return;
+        }
+        event.preventDefault();
+        let error = document.getElementById('error-message');
+        if (!error) {
+            error = document.createElement('div');
+            error.id = 'error-message';
+            error.className = 'error';
+            this.after(error);
+        }
+        error.textContent = input.dataset.tooLarge;
+        error.scrollIntoView({ block: 'nearest' });
+    });
+</script>
 </body>
 </html>

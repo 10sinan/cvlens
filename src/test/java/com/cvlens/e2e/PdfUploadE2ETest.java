@@ -53,13 +53,24 @@ class PdfUploadE2ETest extends AbstractE2ETest {
     }
 
     @Test
-    void oversizedPdfShowsSizeError() throws IOException {
-        // Sınırın (5MB) 2MB'tan fazla üstü: Tomcat bağlantıyı kesmeden hata sayfası dönmeli.
-        Path huge = Files.write(tempDir.resolve("huge.pdf"), new byte[8 * 1024 * 1024]);
+    void oversizedPdfShowsSizeErrorAndKeepsInputs() throws IOException {
+        Path huge = Files.write(tempDir.resolve("huge.pdf"), new byte[5 * 1024 * 1024 + 1]);
 
-        home.analyzeWithPdf(huge, "Java");
+        home.tryOversizedPdf(huge, "Java", "Java, Docker");
 
         assertThat(home.errorMessage()).contains("en fazla 5MB");
+        assertThat(home.cvText()).isEqualTo("Java");
+        assertThat(home.jobText()).isEqualTo("Java, Docker");
         assertThat(home.hasResult()).isFalse();
+    }
+
+    @Test
+    void pdfAtSizeLimitIsSentToServer() throws IOException {
+        Path atLimit = Files.write(tempDir.resolve("limit.pdf"), new byte[5 * 1024 * 1024]);
+
+        home.analyzeWithPdf(atLimit, "Java");
+
+        // Boyutu uygun ama içeriği PDF değil: bu mesaj yalnızca sunucudan gelebilir.
+        assertThat(home.errorMessage()).contains("geçerli bir PDF değil");
     }
 }
