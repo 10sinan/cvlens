@@ -5,7 +5,7 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 - **Doğrulama (verification): "Ürünü doğru mu yapıyoruz?"** Kodun tasarıma ve kurallara uyduğu otomatik testler, kapsam ve mutasyon ölçümleri, CI kapıları ve kod incelemesiyle kontrol edilir.
 - **Geçerleme (validation): "Doğru ürünü mü yapıyoruz?"** Uygulamanın kullanıcının asıl ihtiyacını (CV'nin bir ilana ne kadar uyduğunu görmek) karşıladığı, kullanıcı gözünden yazılmış E2E senaryoları, gerçek Docker imajı üzerinde duman testi ve örnek verilerle elle deneme ile kontrol edilir.
 
-> Sayılar 24 Aralık 2026 tarihli `main` dalına aittir. CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
+> Sayılar 26 Aralık 2026, ekran görüntüleri 24 Aralık 2026 tarihlidir. CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
 
 ---
 
@@ -13,8 +13,8 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 
 | Ölçüt | Sonuç | CI kapısı |
 |---|---|---|
-| Otomatik test sayısı | **245** (207 birim, 3 veri katmanı, 25 entegrasyon, 10 E2E) | Tek bir test bile kırmızıysa CI durur |
-| Satır kapsamı (JaCoCo) | **%96,8** (362/374 satır) | %80 altı → kırmızı |
+| Otomatik test sayısı | **246** (207 birim, 3 veri katmanı, 25 entegrasyon, 11 E2E) | Tek bir test bile kırmızıysa CI durur |
+| Satır kapsamı (JaCoCo) | **%96,8** (368/380 satır) | %80 altı → kırmızı |
 | Dal kapsamı (JaCoCo) | **%95,4** (166/174 dal) | Raporlanır |
 | Mutasyon puanı (PIT, `service` paketi) | **%98** (153 mutantın 150'si) | %95 altı → kırmızı |
 | Docker imajı duman testi | `/health`, ana sayfa ve örnek analiz (%60) | Başarısızsa kırmızı |
@@ -63,7 +63,7 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e
 | Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı, tek başına ve hızlı | 207 |
 | Veri katmanı | `@DataJpaTest` + H2 | Repository sorgusu, kayıt/geri okuma, sıralama | 3 |
 | Entegrasyon | `@SpringBootTest` + MockMvc + H2 | Controller → Service → Repository akışı, HTTP durum kodları, hata sayfaları, işlem (transaction) davranışı | 25 |
-| E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 10 |
+| E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 11 |
 | Duman testi | `scripts/docker-smoke-test.sh` | Üretim imajının çalıştığı ve temel akışın işlediği | CI'da her PR |
 | Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 153 mutant |
 
@@ -103,7 +103,7 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 | **G3** Geçersiz girdi | `ScoringServiceTest.blankOrNullCvThrows ×4`, `blankOrNullJobDescriptionThrows ×4`, `jobDescriptionWithOnlyStopWordsThrows`, `analyzeAndSaveDoesNotPersistInvalidInput` | `AnalysisIntegrationTest.invalidInputReturnsBadRequestAndSavesNothing` | `AnalysisE2ETest.emptyCvShowsError` |
 | **G4** Geçmiş | `AnalysisRepositoryTest` (3 test: kayıt/geri okuma, en yeni önce, aynı zamanda yeni ID önce), `ScoringServiceTest.historyComesFromRepositoryNewestFirst`, `analyzeAndSavePersistsResult` | `AnalysisIntegrationTest.serviceSavesAndReadsBackHistoryNewestFirst`, `homePageListsHistory` | `AnalysisE2ETest.analysisAppearsInHistory` |
 | **G5** PDF yükleme | `PdfTextExtractorTest.extractsTextFromPdf`, `extractsTurkishCharacters`, `extractedTextHasNoSurroundingWhitespace` | `PdfUploadIntegrationTest.uploadedPdfIsScoredAndPersisted`, `pdfWinsOverPastedText`, `emptyFilePartFallsBackToPastedText` | `PdfUploadE2ETest.uploadedPdfIsAnalyzedAndItsTextShown` |
-| **G6** Hatalı PDF | `PdfTextExtractorTest.rejectsNonPdfContent`, `rejectsPasswordProtectedPdf`, `rejectsPdfWithoutText`, `rejectsNullOrEmptyContent` | `PdfUploadIntegrationTest.invalidPdfReturnsBadRequestKeepsInputsAndSavesNothing`, `pdfWithoutTextReturnsBadRequest`, `UploadLimitIntegrationTest.oversizedUploadShowsFriendlyErrorWithHistory` | `PdfUploadE2ETest.invalidPdfShowsError`, `oversizedPdfShowsSizeError` |
+| **G6** Hatalı PDF | `PdfTextExtractorTest.rejectsNonPdfContent`, `rejectsPasswordProtectedPdf`, `rejectsPdfWithoutText`, `rejectsNullOrEmptyContent` | `PdfUploadIntegrationTest.invalidPdfReturnsBadRequestKeepsInputsAndSavesNothing`, `pdfWithoutTextReturnsBadRequest`, `UploadLimitIntegrationTest.oversizedUploadShowsFriendlyErrorWithHistory` | `PdfUploadE2ETest.invalidPdfShowsError`, `oversizedPdfShowsSizeErrorAndKeepsInputs` |
 | **G7** İlan linki | `JobPostingFetcherTest.extractsReadableTextWithTurkishCharacters`, `keepsAdjacentBlocksAsSeparateWords`, `startsNewLineWhenBlockFollowsText`, `dropsMenusScriptsAndFooters`, `prefersMainContentOverRestOfPage`, `ignoresEmptyMainAndUsesSingleArticle`, `usesWholeBodyWhenThereAreSeveralArticles`, `honoursCharsetFromContentType`, `followsRelativeRedirects`, `followsRelativeRedirectFromLinkWithoutPath`, `followsQueryOnlyRedirect` | `JobLinkIntegrationTest.linkedJobIsScoredPersistedAndShown`, `linkWinsOverPastedText`, `blankLinkFallsBackToPastedText` | `JobLinkE2ETest.linkedJobIsAnalyzedAndItsTextShown` |
 | **G8** Link hataları | `JobPostingFetcherTest.explainsHttpErrors ×9`, `rejectsNonHtmlContent ×4`, `rejectsPageWithoutText`, `explainsConnectionFailure`, `explainsUnknownHost`, `rejectsInvalidLink ×8`, `rejectsBlankLink ×3`, `acceptsHighestValidPort` | `JobLinkIntegrationTest.failedLinkKeepsTextsClearsLinkAndSavesNothing`, `malformedLinkReturnsBadRequest`, `invalidPdfKeepsUntriedLink` | `JobLinkE2ETest.userCanPasteTextAfterLinkFails` |
 | **G9** Gemini puanı ve öneriler | `GeminiReviewerTest.returnsScoreAndSuggestions`, `requestCarriesKeyInstructionsAndSchema`, `splitAnswerIsJoinedAndThoughtsAreSkipped`, `suggestionsAreSingleLineAndLimited`, `boundaryScoresAreAccepted ×2`, `AnalysisServiceTest.aiReviewIsSavedNextToKeywordScore` | `GeminiIntegrationTest.reviewIsPersistedAndShownWithKeywordScore` | `GeminiE2ETest.aiScoreAndSuggestionsAreShownWhenRequested` |
@@ -111,7 +111,7 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 | **N1** SSRF | `JobPostingFetcherTest.alwaysRejectsInternalAddresses ×16`, `rejectsInternalAddressWrittenInLink ×3`, `rejectsLoopbackByDefaultWithoutSendingRequest`, `rejectsRedirectToInternalAddress`, `rejectsHostWhenAnyOfItsAddressesIsInternal`, `rejectsInvalidRedirectTarget ×3`, `allowsPublicAddresses ×4` | `JobLinkDefaultSecurityTest.localAddressIsRejectedWithoutSendingRequest` | – |
 | **N2** Gizlilik | `ContactInfoMaskerTest.contactInfoIsMasked ×30`, `experienceDetailsAreKept ×10`, `phoneDoesNotSwallowTheNextLine`, `GeminiReviewerTest.contactInfoIsNotSent`, `longTextIsTrimmedAfterMasking`, `malformedKeyIsNeitherThrownNorLeaked`, `AnalysisServiceTest.withoutConsentNothingIsSentToGemini`, `GeminiSettingsTest` (2) | `GeminiIntegrationTest.uncheckedBoxSendsNothingToGemini` | – |
 | **N3** Yanıt süresi | `JobPostingFetcherTest.givesUpWhenSiteDoesNotRespond`, `givesUpWhenBodyNeverCompletes`, `interruptedDownloadKeepsInterruptFlag`, `GeminiReviewerTest.stalledResponseIsCutAtTimeout`, `hangingModelLeavesTimeForSecondModel`, `timeoutIsSharedByBothModels`, `slowButTimelyPrimaryModelIsUsed`, `ContactInfoMaskerTest.hugeTextWithoutSeparatorsIsMaskedQuickly`, `addressWithThousandsOfLabelsDoesNotOverflowTheStack` | – | – |
-| **N4** Kaynak sınırları | `JobPostingFetcherTest.acceptsPageAtSizeLimitAndRejectsOneByteMore`, `followsUpToThreeRedirectsButNotFour` | `UploadLimitIntegrationTest.oversizedUploadShowsFriendlyErrorWithHistory` | `PdfUploadE2ETest.oversizedPdfShowsSizeError` |
+| **N4** Kaynak sınırları | `JobPostingFetcherTest.acceptsPageAtSizeLimitAndRejectsOneByteMore`, `followsUpToThreeRedirectsButNotFour` | `UploadLimitIntegrationTest.oversizedUploadShowsFriendlyErrorWithHistory` | `PdfUploadE2ETest.oversizedPdfShowsSizeErrorAndKeepsInputs`, `pdfAtSizeLimitIsSentToServer` |
 | **N5** Çalıştırılabilirlik | – | `HealthControllerTest.healthEndpointReturnsUp` | Docker duman testi (CI `docker` işi) |
 | **N6** Test yalıtımı | `FakeJobSite`, `FakeGemini`, sahte DNS çözümleyici; PIT çalışırken JVM yalnızca `localhost`'u çözer (`src/test/pit/hosts`) | `GeminiDisabledIntegrationTest.testsNeverPointToRealGemini` | – |
 
@@ -126,7 +126,7 @@ Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen 
 | Paket | Satır | Dal |
 |---|---|---|
 | `service` | 292/300 | 152/160 |
-| `controller` | 43/45 | 8/8 |
+| `controller` | 49/51 | 8/8 |
 | `model` | 27/29 | 6/6 |
 | **Toplam** | **%96,8** | **%95,4** |
 
@@ -172,21 +172,13 @@ Kaynak: git geçmişindeki `fix:` commit'leri ve PR açıklamaları. Her düzelt
 |---|---|---|
 | Aralık dışı port (ör. `:99999`) geçerli link sayılıyordu | Port 65535 ile sınırlandı | `JobPostingFetcherTest.rejectsInvalidLink`, `acceptsHighestValidPort` |
 | Sayfa yenilenirken Chrome'un verdiği genel hata E2E testlerini ara sıra düşürüyordu (kararsız test, PR #7) | `HomePage.submit()` içindeki bekleme düzeltildi | Tüm E2E testleri |
-| Yükleme sınırını aşan isteklerde Tomcat'in okuyacağı gövde boyutu sınırsızdı | `max-swallow-size` 20MB ile sınırlandı | `UploadLimitIntegrationTest`, `PdfUploadE2ETest.oversizedPdfShowsSizeError` |
+| Yükleme sınırını aşan isteklerde Tomcat'in okuyacağı gövde boyutu sınırsızdı | `max-swallow-size` 20MB ile sınırlandı | `UploadLimitIntegrationTest` |
 | Bazı iletişim bilgisi biçimleri yeterince gizlenmiyordu | `ContactInfoMasker` kuralları sıkılaştırıldı | `ContactInfoMaskerTest` (43 test) |
 | Gemini ana modeli hiç yanıt vermezse (22.12'de CI'daki AI incelemesinde 120 sn yanıt gelmedi) yedek modele süre kalmıyordu | Ana modele sürenin en fazla 2/3'ü veriliyor | `GeminiReviewerTest.hangingModelLeavesTimeForSecondModel`, `slowButTimelyPrimaryModelIsUsed` |
 | 7 test boşluğu (bkz. 5.2) | Mutasyon testiyle bulundu, testler eklendi | PIT kapısı (%95) |
 | Kesilme (interrupt) testleri sahte sunucunun yanıt hızına bağlıydı | Kod incelemesinde bulundu; sahte sunucu yanıtı geciktiriyor | `interruptedDownloadKeepsInterruptFlag`, `interruptedRequestKeepsInterruptFlag` |
-
----|---|---|
-| Aralık dışı port (ör. `:99999`) geçerli link sayılıyordu | Birim testi (`rejectsInvalidLink`) | Port 65535 ile sınırlandı |
-| E2E testinde sayfa yenileme beklenirken yarış (race) oluşuyordu; test zaman zaman kırmızıya düşüyordu | Kararsız (flaky) E2E sonucu | `HomePage.submit()` eski sayfanın gitmesini bekliyor |
-| Yükleme sınırını aşan isteklerde Tomcat gövdeyi sınırsız okuyordu | Kod incelemesi | `max-swallow-size` 20MB ile sınırlandı |
-| Bazı iletişim bilgisi biçimleri Gemini'ye gizlenmeden gidebiliyordu | Parametrik gizleme testleri | `ContactInfoMasker` kuralları sıkılaştırıldı |
-| Gemini ana modeli hiç yanıt vermezse yedek modele süre kalmıyordu | CI'da gözlemlendi (ana model 120 sn yanıt vermedi) | Ana modele sürenin en fazla 2/3'ü veriliyor (`hangingModelLeavesTimeForSecondModel`) |
-| Gemini beklenirken veritabanı işlemi (ve bağlantısı) açık kalabilirdi | Entegrasyon testi | Puan kaydı Gemini çağrısından ayrıldı (`AnalysisServiceTransactionTest`) |
-| 7 test boşluğu (bkz. 5.2) | Mutasyon testi | Testler eklendi |
-| Kesilme testleri yanıtın zamanlamasına bağlıydı | Kod incelemesi | Sahte sunucu yanıtı geciktiriyor |
+| Gemini beklenirken veritabanı işlemi (ve bağlantısı) açık kalabilirdi | Puan kaydı Gemini çağrısından ayrıldı | `AnalysisServiceTransactionTest` |
+| 5MB'ı aşan PDF'de formdaki metinler siliniyordu (G6). Testler yalnızca hata mesajına baktığı için yeşildi; belge ile kod karşılaştırılırken bulundu | Boyut, form gönderilmeden tarayıcıda denetleniyor; sunucudaki sınır yedek olarak duruyor | `PdfUploadE2ETest.oversizedPdfShowsSizeErrorAndKeepsInputs`, `pdfAtSizeLimitIsSentToServer` |
 
 ---
 
@@ -207,7 +199,7 @@ flowchart LR
 |---|---|---|
 | Unit & Integration Tests | Tüm testler yeşil, satır kapsamı ≥ %80 | Diğer işler başlamaz |
 | Mutation Tests (PIT) | Mutasyon puanı ≥ %95 | PR kırmızı, rapor artifact olarak yüklenir |
-| Selenium E2E Tests | 10 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
+| Selenium E2E Tests | 11 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
 | Docker Build & Smoke Test | İmaj derlenir, HEALTHCHECK `healthy`, duman testi geçer | Konteyner logları yazdırılır |
 | AI Review | Bilgilendirme amaçlı yorum | PR'ı engellemez |
 
@@ -219,7 +211,7 @@ Her işin özeti (kapsam tablosu, mutasyon tablosu, imaj boyutu) GitHub Actions 
 
 Geçerleme "kullanıcının işini görüyor mu?" sorusuna cevap arar:
 
-- **Kullanıcı senaryoları (E2E):** 10 Selenium testi uygulamayı gerçek tarayıcıda, kullanıcının yapacağı gibi kullanır: metin yapıştırma, PDF yükleme, link verme, hatalı girdi, Gemini açık/kapalı, geçmişi görme.
+- **Kullanıcı senaryoları (E2E):** 11 Selenium testi uygulamayı gerçek tarayıcıda, kullanıcının yapacağı gibi kullanır: metin yapıştırma, PDF yükleme, link verme, hatalı girdi, Gemini açık/kapalı, geçmişi görme.
 - **Üretim imajı:** Duman testi testlerin değil, kullanıcıya gidecek Docker imajının kendisini çalıştırır.
 - **Örnek verilerle elle deneme:** Aşağıdaki ekran görüntüleri gerçek bir CV/ilan örneğiyle alındı.
 
@@ -231,6 +223,7 @@ Geçerleme "kullanıcının işini görüyor mu?" sorusuna cevap arar:
 
 - **Kelime puanı ilan dilindeki sıradan kelimeleri de sayar.** Örnek analizde "arıyoruz" ve "gereksinimler" eksik anahtar kelime olarak listelendi ve puan bu yüzden düşük çıktı (%47). Yöntem basit ve açıklanabilir, ama anlam bilmez. Daha isabetli değerlendirme için isteğe bağlı Gemini puanı ve önerileri eklendi (G9).
 - **Giriş isteyen veya içeriği JavaScript ile yüklenen ilan siteleri** (ör. LinkedIn) okunamayabilir. Bu durumda kullanıcıya metni yapıştırması söylenir (G8).
+- **Büyük PDF'de metinlerin korunması** tarayıcıdaki JavaScript denetimine dayanır. JavaScript kapalıysa sunucu yine anlaşılır hata verir, ama form boş döner (G6).
 - **Taranmış (görüntü) PDF'ler** metin içermediği için okunamaz; OCR kapsam dışıdır (G6).
 - **Gemini'nin gerçek anahtarla başarılı yanıtı** otomatik testlerde denenmez (testler internete çıkmaz, N6). Bu yüzden elle denenmesi gerekir: `GEMINI_API_KEY=... ./mvnw spring-boot:run`.
 - H2 bellek içidir; uygulama yeniden başlatılınca geçmiş silinir.

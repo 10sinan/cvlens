@@ -73,6 +73,17 @@ public class HomePage {
         return submit();
     }
 
+    /** Metinleri girip boyut sınırını aşan bir PDF ile göndermeyi dener; hata mesajı görünene kadar bekler. */
+    public HomePage tryOversizedPdf(Path pdfFile, String cvText, String jobText) {
+        driver.findElement(CV_FILE).sendKeys(pdfFile.toAbsolutePath().toString());
+        driver.findElement(CV_TEXT).sendKeys(cvText);
+        driver.findElement(JOB_TEXT).sendKeys(jobText);
+        // submit() kullanılmaz: form gönderilmeden reddedilirse sayfa yenilenmez.
+        driver.findElement(ANALYZE_BUTTON).click();
+        visible(ERROR_MESSAGE);
+        return this;
+    }
+
     /** CV metnini ve ilan linkini girip formu gönderir. */
     public HomePage analyzeWithJobLink(String cvText, String jobUrl) {
         driver.findElement(CV_TEXT).sendKeys(cvText);
