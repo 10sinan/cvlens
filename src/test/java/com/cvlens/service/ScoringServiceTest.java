@@ -167,6 +167,21 @@ class ScoringServiceTest {
         assertThat(result.generalWords()).isFalse();
     }
 
+    private static final String POSTING_WITH_PREFERENCES = """
+            Zorunlu: Java, Spring Boot, PostgreSQL.
+            Tercihen: Kubernetes, Redis, AWS, Kafka, Terraform
+            """;
+
+    @Test
+    void candidateWithOnlyRequiredSkillsGets80() {
+        assertEquals(80, service.score("Java, Spring Boot, PostgreSQL", POSTING_WITH_PREFERENCES).matchScore());
+    }
+
+    @Test
+    void candidateWithOnlyPreferredSkillsGets20() {
+        assertEquals(20, service.score("Kubernetes, Redis, AWS, Kafka, Terraform", POSTING_WITH_PREFERENCES).matchScore());
+    }
+
     @Test
     void analyzeAndSavePersistsResult() {
         when(repository.save(any(AnalysisRecord.class))).thenAnswer(inv -> inv.getArgument(0));
