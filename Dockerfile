@@ -11,7 +11,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     ./mvnw -B -q dependency:go-offline
 
 COPY src/ src/
-# Testler imaj içinde çalıştırılmaz: CI'da imajdan önce "Unit & Integration" ve "Selenium E2E" işlerinde
+# Testler imaj içinde çalıştırılmaz: CI'da imajdan önce Unit, Integration ve Selenium E2E işlerinde
 # koşarlar (E2E için imajda Chrome da yoktur). Bu aşama sadece çalıştırılabilir jar'ı üretir.
 RUN --mount=type=cache,target=/root/.m2 \
     ./mvnw -B -q package -DskipTests -Djacoco.skip=true \

@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  unit-integration:
-    name: Unit & Integration Tests
+  unit:
+    name: Unit Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -25,9 +25,50 @@ jobs:
           java-version: '21'
           cache: maven
 
+      # Kapsam kapisi burada degil, entegrasyon testlerinin kapsami da eklendikten sonra denetlenir.
+      - name: Run unit tests
+        run: ./mvnw -B test -DexcludedGroups=e2e,integration -Djacoco.haltOnFailure=false
+
+      - name: Upload coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-unit-exec
+          path: target/jacoco.exec
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports-unit
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+
+  integration:
+    name: Integration Tests
+    needs: unit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # JaCoCo bu dosyanin uzerine ekler; boylece kapsam unit + entegrasyon testlerinin toplamidir.
+      - name: Download unit coverage data
+        uses: actions/download-artifact@v4
+        with:
+          name: jacoco-unit-exec
+          path: target
+
       # JaCoCo 'test' fazinda rapor uretir ve satir kapsami %80'in altindaysa build'i kirar.
-      - name: Run unit and integration tests (with coverage gate)
-        run: ./mvnw -B test -DexcludedGroups=e2e
+      - name: Run integration tests (with coverage gate)
+        run: ./mvnw -B test -Dgroups=integration
 
       - name: Coverage summary
         if: always() && hashFiles('target/site/jacoco/jacoco.csv') != ''
@@ -52,13 +93,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: surefire-reports-unit-integration
+          name: surefire-reports-integration
           path: target/surefire-reports/
           if-no-files-found: ignore
 
   mutation:
     name: Mutation Tests (PIT)
-    needs: unit-integration
+    needs: unit
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -74,7 +115,7 @@ jobs:
           cache: maven
 
       # PIT service paketindeki koda mutant ekler; mutasyon puani %95'in altindaysa build'i kirar.
-      # JaCoCo ajani PIT'in test JVM'lerine karismasin diye atlanir (kapsam unit-integration isinde olculur).
+      # JaCoCo ajani PIT'in test JVM'lerine karismasin diye atlanir (kapsam integration isinde olculur).
       - name: Run mutation tests
         run: ./mvnw -B test-compile pitest:mutationCoverage -Djacoco.skip=true
 
@@ -101,7 +142,7 @@ jobs:
 
   e2e:
     name: Selenium E2E Tests
-    needs: unit-integration
+    needs: integration
     runs-on: ubuntu-latest
 
     steps:
@@ -186,7 +227,7 @@ jobs:
 
   docker:
     name: Docker Build & Smoke Test
-    needs: unit-integration
+    needs: integration
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -214,3 +255,44 @@ jobs:
       - name: Stop container
         if: always()
         run: docker compose down --volumes
+
+  # Yalnizca main'de ve tum asamalar yesilse calisir. Imaj GitHub Container Registry'ye (GHCR) yuklenir, oradan
+  # indirilip test ortaminda baslatilir ve dogrulanir. "latest" etiketini ancak dogrulanan imaj alir.
+  deploy:
+    name: Deploy
+    needs: [mutation, docker, ai-agent]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: test
+    concurrency: deploy
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push image
+        run: |
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$IMAGE:$GITHUB_SHA" .
+          docker push "$IMAGE:$GITHUB_SHA"
+          # Yerel kopya silinir ki sonraki adim gercekten yayinlanan imaji indirsin.
+          docker image rm "$IMAGE:$GITHUB_SHA"
+
+      - name: Deploy to test environment and verify
+        run: scripts/deploy.sh "$IMAGE:$GITHUB_SHA"
+
+      - name: Mark image as latest
+        run: |
+          docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+          printf '## 🚢 Deploy\n\nYayınlanan ve doğrulanan imaj: `%s`\n\n```bash\ndocker run -p 8080:8080 %s\n```\n' "$IMAGE:$GITHUB_SHA" "$IMAGE:latest" >> "$GITHUB_STEP_SUMMARY"

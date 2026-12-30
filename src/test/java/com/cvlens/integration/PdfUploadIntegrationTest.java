@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,6 +26,7 @@ import com.cvlens.support.TestPdfs;
 /**
  * Formdan PDF CV yükleme akışı: multipart istek -> PDF'ten metin -> puanlama -> H2.
  */
+@Tag("integration")
 @SpringBootTest
 @AutoConfigureMockMvc
 class PdfUploadIntegrationTest {

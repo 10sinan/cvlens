@@ -56,19 +56,19 @@ Katmanlar tek yönlü bağımlıdır: `Controller -> Service -> Repository`. Ayr
 ```mermaid
 flowchart LR
     A([Push / Pull Request]) --> B[🧪 Unit Tests<br/>JUnit 5]
-    B --> C[🔗 Integration Tests<br/>Spring Boot Test + H2]
-    C --> K[📊 Kapsam Kapısı<br/>JaCoCo, satır ≥ %80]
-    K --> M[🧬 Mutasyon testi<br/>PIT, puan ≥ %95]
-    K --> D[🌐 E2E Tests<br/>Selenium Headless Chrome]
-    K --> DK[🐳 Docker<br/>İmaj build + /health duman testi]
+    B --> C[🔗 Integration Tests<br/>Spring Boot Test + H2<br/>JaCoCo, satır ≥ %80]
+    B --> M[🧬 Mutasyon testi<br/>PIT, puan ≥ %95]
+    C --> D[🌐 E2E Tests<br/>Selenium Headless Chrome]
+    C --> DK[🐳 Docker<br/>İmaj build + /health duman testi]
     D --> E[🤖 AI Agent testi<br/>Gemini + Selenium]
     E --> F{main dalı mı?}
-    F -- Evet --> G[🚢 Deploy]
+    M --> F
+    DK --> F
+    F -- Evet --> G[🚢 Deploy<br/>GHCR + doğrulama]
     F -- Hayır --> H([PR durumu raporlanır])
 
     B -. başarısız .-> X([❌ Pipeline durur])
     C -. başarısız .-> X
-    K -. %80 altı .-> X
     M -. %95 altı .-> X
     D -. başarısız .-> X
     DK -. başarısız .-> X
@@ -77,15 +77,15 @@ flowchart LR
 
 | Aşama              | Durum        | Açıklama                                              |
 |--------------------|--------------|-------------------------------------------------------|
-| Unit Tests         | ✅ Aktif     | `./mvnw test` — `.github/workflows/ci.yml`            |
-| Integration Tests  | ✅ Aktif     | Spring Boot Test + H2 ile katmanlar arası testler (unit testlerle aynı iş) |
-| Test Kapsamı       | ✅ Aktif     | JaCoCo; satır kapsamı %80'in altındaysa CI kırmızı. Rapor CI artifact'ı (`jacoco-coverage-report`) ve iş özeti olarak yayımlanır |
+| Unit Tests         | ✅ Aktif     | Ayrı CI işi, zincirin ilk halkası (`.github/workflows/ci.yml`) |
+| Integration Tests  | ✅ Aktif     | Spring Boot Test + H2 ile katmanlar arası testler; unit testlerden sonra çalışan ayrı CI işi (`@Tag("integration")`) |
+| Test Kapsamı       | ✅ Aktif     | JaCoCo; unit ve entegrasyon testlerinin toplam kapsamı entegrasyon işinde ölçülür, satır kapsamı %80'in altındaysa CI kırmızı. Rapor CI artifact'ı (`jacoco-coverage-report`) ve iş özeti olarak yayımlanır |
 | Mutasyon Testi     | ✅ Aktif     | PIT, `service` paketindeki koda mutant ekler; mutasyon puanı %95'in altındaysa CI kırmızı. Rapor CI artifact'ı (`pit-mutation-report`) ve iş özeti olarak yayımlanır |
-| Selenium E2E       | ✅ Aktif     | Ayrı CI işi, unit/integration geçtikten sonra çalışır. Testler Page Object yapısıyla yazılır (`e2e/pages/HomePage`); başarısız testin ekran görüntüsü ve sayfa kaynağı CI artifact'ı (`e2e-screenshots`) olarak yüklenir |
-| Docker             | ✅ Aktif     | Ayrı CI işi (unit/integration'dan sonra, E2E ile paralel): imaj `docker compose` ile derlenip başlatılır, HEALTHCHECK beklenir, `scripts/docker-smoke-test.sh` `/health`, ana sayfa ve örnek bir analizi doğrular |
+| Selenium E2E       | ✅ Aktif     | Ayrı CI işi, entegrasyon testleri geçtikten sonra çalışır. Testler Page Object yapısıyla yazılır (`e2e/pages/HomePage`); başarısız testin ekran görüntüsü ve sayfa kaynağı CI artifact'ı (`e2e-screenshots`) olarak yüklenir |
+| Docker             | ✅ Aktif     | Ayrı CI işi (entegrasyondan sonra, E2E ile paralel): imaj `docker compose` ile derlenip başlatılır, HEALTHCHECK beklenir, `scripts/docker-smoke-test.sh` `/health`, ana sayfa ve örnek bir analizi doğrular |
 | AI Agent Testi     | ✅ Aktif     | Ayrı CI işi, E2E'den sonra çalışır: Gemini gereksinimlerden senaryo üretir, ajan bunları tarayıcıda dener, sonuçları ve logları yorumlatıp rapor yazar (iş özeti ve `ai-agent-report` artifact'ı) |
 | AI Kod İncelemesi  | ✅ Aktif     | Gemini, her PR'ı AGENTS.md'ye göre inceleyip yorum bırakır (`ai-review.yml`); PR'ı engellemez |
-| Deploy             | ⏳ Planlandı | Tüm aşamalar yeşilse `main` dalından otomatik dağıtım |
+| Deploy             | ✅ Aktif     | Yalnızca `main`'de ve tüm aşamalar yeşilse: imaj GitHub Container Registry'ye yüklenir, indirilip geçici test ortamında başlatılır, `/health` ve duman testiyle doğrulanır (`scripts/deploy.sh`). `latest` etiketini ancak doğrulanan imaj alır |
 
 ## 🛠️ Yerel Geliştirme
 
@@ -104,7 +104,9 @@ flowchart LR
 Test gruplarını ayrı çalıştırmak için:
 
 ```bash
-./mvnw test -DexcludedGroups=e2e   # sadece unit + integration
+./mvnw test -DexcludedGroups=e2e,integration -Djacoco.haltOnFailure=false   # sadece unit
+./mvnw test -Dgroups=integration -Djacoco.skip=true   # sadece integration
+./mvnw test -DexcludedGroups=e2e   # unit + integration, kapsam kapısıyla
 ./mvnw test -Dgroups=e2e -Djacoco.skip=true   # sadece Selenium E2E (kapsam kapısı olmadan)
 ```
 
@@ -141,7 +143,7 @@ docker compose down                                   # durdur
 ```
 
 - `Dockerfile` iki aşamalıdır: `eclipse-temurin:21-jdk` içinde `./mvnw package` ile jar üretilir, `eclipse-temurin:21-jre` tabanlı küçük imajda root olmayan `cvlens` kullanıcısıyla çalışır. Jar Spring Boot katmanlarına ayrılır; kod değişince sadece küçük uygulama katmanı yeniden oluşur.
-- İmaj derlenirken testler çalıştırılmaz (`-DskipTests`): testler CI'da imajdan önceki işlerde koşar, E2E için gereken Chrome da imajda yoktur. CI'daki Docker işi de ancak unit/integration testleri geçtikten sonra çalışır.
+- İmaj derlenirken testler çalıştırılmaz (`-DskipTests`): testler CI'da imajdan önceki işlerde koşar, E2E için gereken Chrome da imajda yoktur. CI'daki Docker işi de ancak entegrasyon testleri geçtikten sonra çalışır.
 - `GEMINI_API_KEY` imaja gömülmez, sadece çalışma anında ortam değişkeni olarak verilir.
 - Sağlık durumu `HEALTHCHECK` ile `/health` üzerinden izlenir (`docker compose ps` → `healthy`).
 - H2 bellek içidir: konteyner yeniden oluşturulunca analiz geçmişi silinir. `/h2-console` güvenlik gereği konteyner dışından gelen bağlantıları reddeder (H2'nin `webAllowOthers` varsayılanı kapalı).
@@ -163,9 +165,9 @@ curl http://localhost:8080/health
 
 | Ölçüt | Sonuç |
 |---|---|
-| Otomatik test | **916** (873 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E, 1 AI Agent) |
+| Otomatik test | **918** (875 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E, 1 AI Agent) |
 | Satır / dal kapsamı (JaCoCo) | **%97,5** / **%97,3** (kapı: satır ≥ %80) |
-| Mutasyon puanı (PIT) | **%98,5** (275 mutantın 271'i; kapı: ≥ %95) |
+| Mutasyon puanı (PIT) | **%98,6** (276 mutantın 272'si; kapı: ≥ %95) |
 | Gereksinim izlenebilirliği | 10 fonksiyonel + 6 fonksiyonel olmayan gereksinimin her biri en az bir testle eşleşir |
 
 Test seviyeleri, kullanılan teknikler (eşdeğerlik sınıfları, sınır değer analizi, sahte sunucular, Page Object), gereksinim → test matrisi, mutasyon testi önce/sonra sonuçları, bulunan hatalar ve bilinen sınırlamalar: **[docs/DOGRULAMA-GECERLEME.md](docs/DOGRULAMA-GECERLEME.md)**.
@@ -177,7 +179,7 @@ Test seviyeleri, kullanılan teknikler (eşdeğerlik sınıfları, sınır değe
 ```
 cvlens/
 ├── .github/workflows/
-│   ├── ci.yml                    # Testler: unit+integration → E2E → AI Agent; Docker duman testi
+│   ├── ci.yml                    # Testler: unit → integration → E2E → AI Agent → deploy; mutasyon ve Docker
 │   └── ai-review.yml             # Gemini ile otomatik PR incelemesi
 ├── src/main/java/com/cvlens/
 │   ├── CvlensApplication.java    # Spring Boot giriş noktası
@@ -199,6 +201,7 @@ cvlens/
 │   ├── DOGRULAMA-GECERLEME.md    # Test stratejisi, izlenebilirlik, kapsam ve mutasyon sonuçları
 │   └── images/                   # Ekran görüntüleri (uygulama, JaCoCo, PIT)
 ├── scripts/docker-smoke-test.sh  # Çalışan konteynere duman testi
+├── scripts/deploy.sh             # Yayınlanan imajı indirip başlatır ve doğrular
 ├── Dockerfile                    # Çok aşamalı imaj (JDK ile derle, JRE ile çalıştır)
 ├── docker-compose.yml            # Tek komutla çalıştırma (GEMINI_API_KEY, CVLENS_PORT)
 ├── AGENTS.md                     # Proje & AI ajanı kuralları

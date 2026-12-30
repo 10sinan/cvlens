@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,6 +27,7 @@ import com.cvlens.support.FakeJobSite;
 /**
  * Formdan ilan linki verme akışı: link -> sahte ilan sitesi -> metin -> puanlama -> H2.
  */
+@Tag("integration")
 @SpringBootTest(properties = "cvlens.job-fetch.allow-loopback=true")
 @AutoConfigureMockMvc
 class JobLinkIntegrationTest {

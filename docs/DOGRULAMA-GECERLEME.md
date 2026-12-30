@@ -5,7 +5,7 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 - **Doğrulama (verification): "Ürünü doğru mu yapıyoruz?"** Kodun tasarıma ve kurallara uyduğu otomatik testler, kapsam ve mutasyon ölçümleri, CI kapıları ve kod incelemesiyle kontrol edilir.
 - **Geçerleme (validation): "Doğru ürünü mü yapıyoruz?"** Uygulamanın kullanıcının asıl ihtiyacını (CV'nin bir ilana ne kadar uyduğunu görmek) karşıladığı, kullanıcı gözünden yazılmış E2E senaryoları, gerçek Docker imajı üzerinde duman testi ve örnek verilerle elle deneme ile kontrol edilir.
 
-> Test sayıları 30 Aralık 2026, diğer ölçümler 26 Aralık 2026, ekran görüntüleri 24 ve 26 Aralık 2026 tarihlidir. CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
+> Sayılar 30 Aralık 2026, ekran görüntüleri 24 ve 26 Aralık 2026 tarihlidir. CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
 
 ---
 
@@ -13,10 +13,10 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 
 | Ölçüt | Sonuç | CI kapısı |
 |---|---|---|
-| Otomatik test sayısı | **916** (873 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
-| Satır kapsamı (JaCoCo) | **%97,5** (553/567 satır) | %80 altı → kırmızı |
-| Dal kapsamı (JaCoCo) | **%97,3** (290/298 dal) | Raporlanır |
-| Mutasyon puanı (PIT, `service` paketi) | **%98,5** (275 mutantın 271'i) | %95 altı → kırmızı |
+| Otomatik test sayısı | **918** (875 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
+| Satır kapsamı (JaCoCo) | **%97,5** (557/571 satır) | %80 altı → kırmızı |
+| Dal kapsamı (JaCoCo) | **%97,3** (292/300 dal) | Raporlanır |
+| Mutasyon puanı (PIT, `service` paketi) | **%98,6** (276 mutantın 272'si) | %95 altı → kırmızı |
 | Docker imajı duman testi | `/health`, ana sayfa ve örnek analiz (%50) | Başarısızsa kırmızı |
 | AI kod incelemesi (Gemini) | Her PR'a yorum | Bilgilendirme amaçlı, PR'ı engellemez |
 
@@ -60,13 +60,13 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e
 
 | Seviye | Araç | Ne doğrular | Sayı |
 |---|---|---|---|
-| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı (829) ve test ajanının kendi mantığı (44), tek başına ve hızlı | 873 |
+| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı (831) ve test ajanının kendi mantığı (44), tek başına ve hızlı | 875 |
 | Veri katmanı | `@DataJpaTest` + H2 | Repository sorgusu, kayıt/geri okuma, sıralama | 3 |
 | Entegrasyon | `@SpringBootTest` + MockMvc + H2 | Controller → Service → Repository akışı, HTTP durum kodları, hata sayfaları, işlem (transaction) davranışı | 26 |
 | E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 13 |
 | AI Agent | Gemini + Selenium | Gemini'nin gereksinimlerden ürettiği senaryolarda uygulamanın kurallara uyduğu (bkz. 3.3) | 1 test, koşu başına 3-8 senaryo |
 | Duman testi | `scripts/docker-smoke-test.sh` | Üretim imajının çalıştığı ve temel akışın işlediği | CI'da her PR |
-| Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 275 mutant |
+| Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 276 mutant |
 
 Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testleri yalnızca ana kullanıcı senaryolarında.
 
@@ -102,7 +102,7 @@ Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testle
 
 **Karar modele bırakılmaz.** Model aynı girdiye farklı yanıt verebilir ve beklentisi yanlış olabilir. CI'ı yalnızca kodla denetlenen kurallar (`Invariants`) durdurur: sayfa çökmez; boş girdi hata verir; sonuç geçmişe tam bir kayıt, hata sıfır kayıt ekler; puan 0-100 arasındadır ve listelerle çelişmez; bir beceri iki listede birden olmaz; Gemini'ye ulaşılamadığı kullanıcıya söylenir. Modelin beklentisi tutmazsa senaryo "Şüpheli" olarak raporlanır, CI durmaz.
 
-**Gemini'ye ulaşılamazsa** (kota, zaman aşımı, bozuk plan) depodaki 6 yedek senaryo aynı kurallarla çalışır ve rapora "AI kullanılamadı" yazılır; kota bittiği için CI kırmızı olmaz. CI'da anahtar hiç tanımlı değilse iş kırılır.
+**Gemini'ye ulaşılamazsa** (kota, zaman aşımı, bozuk plan) depodaki 7 yedek senaryo aynı kurallarla çalışır ve rapora "AI kullanılamadı" yazılır; kota bittiği için CI kırmızı olmaz. CI'da anahtar hiç tanımlı değilse iş kırılır.
 
 **Denendi:** Boş CV denetimi geçici olarak kaldırıldığında ajan "Boş girdiye hata yerine sonuç gösterildi (G3)" ihlaliyle testi kırdı.
 
@@ -116,7 +116,7 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 |---|---|---|---|
 | **G1** Uyum yüzdesi | `ScoringServiceTest.normalMatchReturnsPartialScoreAndSplitsKeywords`, `scoreIsComputedFromKeywordIntersection ×6`, `fullMatchHasNoMissingKeywords`, `zeroMatchHasNoMatchedKeywords`, `onlySkillsCountWhenPostingListsEnoughSkills`, `ordinaryWordsOfPostingGiveNoPointsToUnrelatedCandidate`, sınır: `postingWithTwoSkillsIsScoredByGeneralWords`, `postingWithThreeSkillsIsScoredBySkills`; ağırlık: `candidateWithOnlyRequiredSkillsGets80`, `candidateWithOnlyPreferredSkillsGets20`, `onlyGroupWithSkillsCountsFully ×4`, `skillInBothSectionsIsOnlyRequired`, `requiredAndPreferredSharesAreAddedBeforeRounding ×6`, `halfPercentIsRoundedUp`; başlıklar: `PostingSectionsTest` (134 test); geçerleme: `ScoringValidationTest.betterCandidateGetsHigherScore ×3` | `AnalysisIntegrationTest.postAnalyzePersistsRecordAndRendersResult`, `postingWithoutEnoughSkillsShowsGeneralMatchNote` | `AnalysisE2ETest.analyzeShowsScoreAndKeywords`, `postingWithoutEnoughSkillsShowsGeneralMatchNote` |
 | **G2** Eksik kelimeler, normalizasyon | `ScoringServiceTest.keywordsAreLowercasedDeduplicatedAndStrippedOfPunctuation`, `stopWordsAreRemoved ×8`, `stopWordsDoNotAffectScore`, `singleCharacterWordsAreRemoved`, `SkillCatalogTest` (462 test; listedeki her beceri dahil); bilinen sayılan beceriler: `impliedSkillCountsOnlyForTheCandidate`, `impliedSkillsAreChained`, `shippedImplications ×13`, `candidateWithPostgresqlIsNotMissingSql` | `AnalysisIntegrationTest.postAnalyzePersistsRecordAndRendersResult` | `AnalysisE2ETest.analyzeShowsScoreAndKeywords`, `ordinaryWordsAreNotListedAsMissing` |
-| **G3** Geçersiz girdi | `ScoringServiceTest.blankOrNullCvThrows ×4`, `blankOrNullJobDescriptionThrows ×4`, `jobDescriptionWithOnlyStopWordsThrows`, `analyzeAndSaveDoesNotPersistInvalidInput` | `AnalysisIntegrationTest.invalidInputReturnsBadRequestAndSavesNothing` | `AnalysisE2ETest.emptyCvShowsError` |
+| **G3** Geçersiz girdi | `ScoringServiceTest.blankOrNullCvThrows ×4`, `blankOrNullJobDescriptionThrows ×4`, `jobDescriptionWithOnlyStopWordsThrows`, `cvWithoutMeaningfulWordsThrows ×2`, `analyzeAndSaveDoesNotPersistInvalidInput` | `AnalysisIntegrationTest.invalidInputReturnsBadRequestAndSavesNothing` | `AnalysisE2ETest.emptyCvShowsError` |
 | **G4** Geçmiş | `AnalysisRepositoryTest` (3 test: kayıt/geri okuma, en yeni önce, aynı zamanda yeni ID önce), `ScoringServiceTest.historyComesFromRepositoryNewestFirst`, `analyzeAndSavePersistsResult` | `AnalysisIntegrationTest.serviceSavesAndReadsBackHistoryNewestFirst`, `homePageListsHistory` | `AnalysisE2ETest.analysisAppearsInHistory` |
 | **G5** PDF yükleme | `PdfTextExtractorTest.extractsTextFromPdf`, `extractsTurkishCharacters`, `extractedTextHasNoSurroundingWhitespace` | `PdfUploadIntegrationTest.uploadedPdfIsScoredAndPersisted`, `pdfWinsOverPastedText`, `emptyFilePartFallsBackToPastedText` | `PdfUploadE2ETest.uploadedPdfIsAnalyzedAndItsTextShown` |
 | **G6** Hatalı PDF | `PdfTextExtractorTest.rejectsNonPdfContent`, `rejectsPasswordProtectedPdf`, `rejectsPdfWithoutText`, `rejectsNullOrEmptyContent` | `PdfUploadIntegrationTest.invalidPdfReturnsBadRequestKeepsInputsAndSavesNothing`, `pdfWithoutTextReturnsBadRequest`, `UploadLimitIntegrationTest.oversizedUploadShowsFriendlyErrorWithHistory` | `PdfUploadE2ETest.invalidPdfShowsError`, `oversizedPdfShowsSizeErrorAndKeepsInputs` |
@@ -215,6 +215,7 @@ Kaynak: git geçmişindeki `fix:` commit'leri ve PR açıklamaları. Her düzelt
 | Kesilme (interrupt) testleri sahte sunucunun yanıt hızına bağlıydı | Kod incelemesinde bulundu; sahte sunucu yanıtı geciktiriyor | `interruptedDownloadKeepsInterruptFlag`, `interruptedRequestKeepsInterruptFlag` |
 | Gemini beklenirken veritabanı işlemi (ve bağlantısı) açık kalabilirdi | Puan kaydı Gemini çağrısından ayrıldı | `AnalysisServiceTransactionTest` |
 | 5MB'ı aşan PDF'de formdaki metinler siliniyordu (G6). Testler yalnızca hata mesajına baktığı için yeşildi; belge ile kod karşılaştırılırken bulundu | Boyut, form gönderilmeden tarayıcıda denetleniyor; sunucudaki sınır yedek olarak duruyor | `PdfUploadE2ETest.oversizedPdfShowsSizeErrorAndKeepsInputs`, `pdfAtSizeLimitIsSentToServer` |
+| Anlamlı kelime içermeyen CV ("!!! ... ???") hata yerine %0 puan alıp geçmişe kaydediliyordu (G3). **Yapay zekâ test ajanı buldu:** ilk CI koşusunda senaryoyu Gemini üretti, rapor "Şüpheli" olarak işaretledi | CV'de anlamlı kelime yoksa hata veriliyor; durum ajanın yedek senaryolarına da eklendi | `ScoringServiceTest.cvWithoutMeaningfulWordsThrows ×2` |
 
 ---
 
@@ -224,21 +225,27 @@ Kaynak: git geçmişindeki `fix:` commit'leri ve PR açıklamaları. Her düzelt
 
 ```mermaid
 flowchart LR
-    A([Push / PR]) --> U[Unit + Integration<br/>JaCoCo ≥ %80]
+    A([Push / PR]) --> U[Unit]
+    U --> I[Integration<br/>JaCoCo ≥ %80]
     U --> M[Mutasyon testi<br/>PIT ≥ %95]
-    U --> E[Selenium E2E<br/>Headless Chrome]
+    I --> E[Selenium E2E<br/>Headless Chrome]
     E --> G[AI Agent testi<br/>Gemini + Selenium]
-    U --> D[Docker build<br/>+ duman testi]
+    I --> D[Docker build<br/>+ duman testi]
+    M --> Y[Deploy<br/>yalnızca main]
+    D --> Y
+    G --> Y
     A --> R[Gemini PR incelemesi]
 ```
 
 | İş | Kapı | Başarısız olursa |
 |---|---|---|
-| Unit & Integration Tests | Tüm testler yeşil, satır kapsamı ≥ %80 | Diğer işler başlamaz |
+| Unit Tests | Tüm birim testleri yeşil | Diğer işler başlamaz |
+| Integration Tests | Tüm entegrasyon testleri yeşil, iki işin toplam satır kapsamı ≥ %80 | E2E, AI Agent, Docker ve Deploy başlamaz |
 | Mutation Tests (PIT) | Mutasyon puanı ≥ %95 | PR kırmızı, rapor artifact olarak yüklenir |
 | Selenium E2E Tests | 13 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
 | AI Agent Tests | Hiçbir senaryo bir kuralı ihlal etmez | Rapor iş özetine yazılır ve artifact olarak yüklenir |
 | Docker Build & Smoke Test | İmaj derlenir, HEALTHCHECK `healthy`, duman testi geçer | Konteyner logları yazdırılır |
+| Deploy (yalnızca `main`) | Önceki işlerin hepsi yeşil; GHCR'a yüklenen imaj indirilip başlatılır, `healthy` olur ve duman testini geçer | Konteyner logları yazdırılır, imaj `latest` etiketini almaz |
 | AI Review | Bilgilendirme amaçlı yorum | PR'ı engellemez |
 
 Her işin özeti (kapsam tablosu, mutasyon tablosu, imaj boyutu) GitHub Actions iş özetine yazılır. Ayrıca AGENTS.md'ye göre `./mvnw test` yeşil olmadan hiçbir değişiklik tamamlanmış sayılmaz; testi atlamak (`@Disabled`, `-DskipTests`) veya zayıflatmak yasaktır.
@@ -292,7 +299,7 @@ Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk öl
 
 ```bash
 ./mvnw test                                   # tüm testler + JaCoCo kapısı (E2E için Chrome gerekir)
-./mvnw test -DexcludedGroups=e2e              # sadece unit + entegrasyon (CI'daki kapsam ölçümü)
+./mvnw test -DexcludedGroups=e2e              # sadece unit + entegrasyon (CI'daki iki işin toplam kapsamı)
 ./mvnw test -Dgroups=e2e -Djacoco.skip=true   # sadece Selenium E2E
 ./mvnw test-compile pitest:mutationCoverage -Djacoco.skip=true   # mutasyon testi (~1 dk)
 docker compose up --build -d && scripts/docker-smoke-test.sh http://localhost:8080   # duman testi
