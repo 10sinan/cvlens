@@ -48,7 +48,7 @@ Kurallar:
 ## Test Kuralları
 
 - Her yeni iş mantığı için Service katmanında birim testi yazılır.
-- Controller'lar MockMvc ile, veri katmanı `@DataJpaTest` ile test edilir. Spring bağlamı açan her test `@Tag("integration")` alır; CI unit ve integration işlerini buna göre ayırır.
+- Controller'lar MockMvc ile, veri katmanı `@DataJpaTest` ile test edilir. E2E dışında Spring bağlamı açan her test `@Tag("integration")` alır (E2E testleri `AbstractE2ETest`'ten `e2e` etiketini alır); CI unit ve integration işlerini buna göre ayırır.
 - Selenium E2E testleri Headless Chrome ile çalışır ve CI'da ayrı bir aşamadır.
 - Testler gerçek internete çıkmaz (tek istisna: `AI_AGENT=true` ile çalışan `agent/AiAgentTest`); dış siteler yerel sahte sunucu (`support/FakeJobSite`), Gemini ise `support/FakeGemini` ile taklit edilir.
 - Yapay zekâ test ajanında (`agent/`) CI'ı yalnızca `Invariants` kuralları durdurur; modelin görüşü tek başına testi kırmaz.

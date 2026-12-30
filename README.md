@@ -7,7 +7,7 @@
 
 **CVLens**, bir özgeçmişi (CV) bir iş ilanı metniyle karşılaştırarak ilandaki bilişim becerilerine göre **uyum yüzdesini** hesaplayan ve CV'de bulunmayan **eksik becerileri** listeleyen bir web uygulamasıdır. Yapılan analizlerin geçmişi H2 veritabanında saklanır.
 
-> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, ilan linkinden metin çekme, Gemini ile uygunluk puanı ve öneriler, H2 analiz geçmişi ve Thymeleaf arayüzü hazır. Unit / entegrasyon / Selenium E2E testleri, kapsam ve mutasyon kapıları ile Docker imajı CI'da çalışıyor. Her PR Gemini ile otomatik incelenir. Test stratejisi ve izlenebilirlik: [Doğrulama ve Geçerleme belgesi](docs/DOGRULAMA-GECERLEME.md). Sıradaki adım: deploy.
+> ✅ **Durum:** Puanlama motoru, PDF CV yükleme, ilan linkinden metin çekme, Gemini ile uygunluk puanı ve öneriler, H2 analiz geçmişi ve Thymeleaf arayüzü hazır. Unit / entegrasyon / Selenium E2E testleri, kapsam ve mutasyon kapıları ile Docker imajı CI'da çalışıyor. Her PR Gemini ile otomatik incelenir. Test stratejisi ve izlenebilirlik: [Doğrulama ve Geçerleme belgesi](docs/DOGRULAMA-GECERLEME.md). `main`'e birleşen her değişiklik, tüm aşamalar yeşilse GHCR'a yayımlanıp test ortamında doğrulanır.
 
 ---
 
@@ -116,7 +116,7 @@ Test gruplarını ayrı çalıştırmak için:
 
 **AI test ajanı:** `AI_AGENT=true GEMINI_API_KEY=... ./mvnw test -Dtest=AiAgentTest -Djacoco.skip=true`. Rapor `target/ai-agent/report.md`. Anahtar yoksa yerelde yedek senaryolar çalışır; `AI_AGENT` tanımlı değilse test atlanır. Nasıl karar verdiği: [belge, bölüm 3.3](docs/DOGRULAMA-GECERLEME.md).
 
-**AI inceleme kurulumu:** Repoya `GEMINI_API_KEY` adıyla bir Actions secret'ı ekleyin (ücretsiz anahtar: https://aistudio.google.com/apikey). Varsayılan model `gemini-flash-latest`; isterseniz `GEMINI_MODEL` repository variable'ı ile değiştirilebilir. Anahtar yoksa inceleme adımı atlanır, testler etkilenmez.
+**AI inceleme kurulumu:** Repoya `GEMINI_API_KEY` adıyla bir Actions secret'ı ekleyin (ücretsiz anahtar: https://aistudio.google.com/apikey). Varsayılan model `gemini-flash-latest`; isterseniz `GEMINI_MODEL` repository variable'ı ile değiştirilebilir. Anahtar yoksa inceleme adımı atlanır; CI'daki `AI Agent Tests` işi ise kırılır ve Deploy çalışmaz.
 
 **İlan linki sınırları:** Yalnızca `http`/`https` HTML sayfaları; toplam 10 sn, en fazla 2MB ve 3 yönlendirme. Güvenlik için (SSRF) localhost ve iç ağ adresleri reddedilir. Giriş isteyen veya içeriği JavaScript ile yüklenen sitelerde (ör. LinkedIn) metin çekilemeyebilir; bu durumda ilan metnini yapıştırın. Testler gerçek internete çıkmaz, yerel bir sahte sunucu (`support/FakeJobSite`) kullanır.
 
@@ -165,7 +165,7 @@ curl http://localhost:8080/health
 
 | Ölçüt | Sonuç |
 |---|---|
-| Otomatik test | **918** (875 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E, 1 AI Agent) |
+| Otomatik test | **920** (877 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E, 1 AI Agent) |
 | Satır / dal kapsamı (JaCoCo) | **%97,5** / **%97,3** (kapı: satır ≥ %80) |
 | Mutasyon puanı (PIT) | **%98,6** (276 mutantın 272'si; kapı: ≥ %95) |
 | Gereksinim izlenebilirliği | 10 fonksiyonel + 6 fonksiyonel olmayan gereksinimin her biri en az bir testle eşleşir |

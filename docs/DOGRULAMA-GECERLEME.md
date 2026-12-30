@@ -13,14 +13,14 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 
 | Ölçüt | Sonuç | CI kapısı |
 |---|---|---|
-| Otomatik test sayısı | **918** (875 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
+| Otomatik test sayısı | **920** (877 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
 | Satır kapsamı (JaCoCo) | **%97,5** (557/571 satır) | %80 altı → kırmızı |
 | Dal kapsamı (JaCoCo) | **%97,3** (292/300 dal) | Raporlanır |
 | Mutasyon puanı (PIT, `service` paketi) | **%98,6** (276 mutantın 272'si) | %95 altı → kırmızı |
 | Docker imajı duman testi | `/health`, ana sayfa ve örnek analiz (%50) | Başarısızsa kırmızı |
 | AI kod incelemesi (Gemini) | Her PR'a yorum | Bilgilendirme amaçlı, PR'ı engellemez |
 
-Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e` ile aynı). Mutasyon puanı yalnızca iş mantığının bulunduğu `com.cvlens.service` paketinde ölçülür.
+Kapsam unit + entegrasyon testleriyle ölçülür (CI'da iki ayrı işin kapsamı birleştirilir; yerelde `./mvnw test -DexcludedGroups=e2e` aynı sonucu verir). Mutasyon puanı yalnızca iş mantığının bulunduğu `com.cvlens.service` paketinde ölçülür.
 
 ---
 
@@ -60,7 +60,7 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e
 
 | Seviye | Araç | Ne doğrular | Sayı |
 |---|---|---|---|
-| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı (831) ve test ajanının kendi mantığı (44), tek başına ve hızlı | 875 |
+| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı (831) ve test ajanının kendi mantığı (46), tek başına ve hızlı | 877 |
 | Veri katmanı | `@DataJpaTest` + H2 | Repository sorgusu, kayıt/geri okuma, sıralama | 3 |
 | Entegrasyon | `@SpringBootTest` + MockMvc + H2 | Controller → Service → Repository akışı, HTTP durum kodları, hata sayfaları, işlem (transaction) davranışı | 26 |
 | E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 13 |
@@ -100,11 +100,11 @@ Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testle
 3. **Yorumlar:** Görülenleri ve uygulamanın WARN/ERROR loglarını Gemini'ye verip olası nedenleri yazdırır.
 4. **Raporlar:** Türkçe rapor iş özetine ve `ai-agent-report` artifact'ına yazılır.
 
-**Karar modele bırakılmaz.** Model aynı girdiye farklı yanıt verebilir ve beklentisi yanlış olabilir. CI'ı yalnızca kodla denetlenen kurallar (`Invariants`) durdurur: sayfa çökmez; boş girdi hata verir; sonuç geçmişe tam bir kayıt, hata sıfır kayıt ekler; puan 0-100 arasındadır ve listelerle çelişmez; bir beceri iki listede birden olmaz; Gemini'ye ulaşılamadığı kullanıcıya söylenir. Modelin beklentisi tutmazsa senaryo "Şüpheli" olarak raporlanır, CI durmaz.
+**Karar modele bırakılmaz.** Model aynı girdiye farklı yanıt verebilir ve beklentisi yanlış olabilir. CI'ı yalnızca kodla denetlenen kurallar (`Invariants`) durdurur: sayfa çökmez; boş veya yalnızca noktalama/simge içeren girdi hata verir; sonuç geçmişe tam bir kayıt, hata sıfır kayıt ekler; puan 0-100 arasındadır ve listelerle çelişmez; bir beceri iki listede birden olmaz; Gemini'ye ulaşılamadığı kullanıcıya söylenir. Modelin beklentisi tutmazsa senaryo "Şüpheli" olarak raporlanır, CI durmaz.
 
 **Gemini'ye ulaşılamazsa** (kota, zaman aşımı, bozuk plan) depodaki 7 yedek senaryo aynı kurallarla çalışır ve rapora "AI kullanılamadı" yazılır; kota bittiği için CI kırmızı olmaz. CI'da anahtar hiç tanımlı değilse iş kırılır.
 
-**Denendi:** Boş CV denetimi geçici olarak kaldırıldığında ajan "Boş girdiye hata yerine sonuç gösterildi (G3)" ihlaliyle testi kırdı.
+**Denendi:** Boş CV denetimi geçici olarak kaldırıldığında ajan "girdiye hata yerine sonuç gösterildi (G3)" ihlaliyle testi kırdı.
 
 ---
 
@@ -141,7 +141,7 @@ Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen 
 
 | Paket | Satır | Dal |
 |---|---|---|
-| `service` | 476/486 | 276/284 |
+| `service` | 480/490 | 278/286 |
 | `controller` | 50/52 | 8/8 |
 | `model` | 27/29 | 6/6 |
 | **Toplam** | **%97,5** | **%97,3** |
@@ -184,12 +184,14 @@ O ölçümde hayatta kalan mutantlar şu test boşluklarını ortaya çıkardı 
 | `GeminiReviewer:152`, istisna sarmalama koşulu | Test eksikti | Önceki sürümde "yalnızca log metni değişiyor" diye bırakılmıştı. Log da gözlenebilir bir çıktıdır → `unreachableServerIsReported` artık asıl nedenin loglandığını doğruluyor |
 | `PostingSections:88`, `colon >= 0` → `> 0` | Eşdeğer | `:` ilk karakterse başlık metni boştur ve boş metin hiçbir başlıkla eşleşmez |
 | `SkillCatalog:162`, döngü sınırı `<` → `<=` | Eşdeğer | Listenin sonunda aday ad kalmadığı için ek adım bir şey yapmaz |
-| `ScoringService:158`, harf/rakam filtresi hep `true` | Eşdeğer | Önceki adımlar yalnızca harf veya rakamla başlayan kelimeleri bırakır |
+| `ScoringService:163`, harf/rakam filtresi hep `true` | Eşdeğer | Önceki adımlar yalnızca harf veya rakamla başlayan kelimeleri bırakır |
 | `GeminiReviewer:141`, `<=` → `<` | Eşdeğer | Metin tam sınırdayken kırpılmış hali kendisidir |
 
 O PR'ın son koşusunda 264 mutantın 260'ı (%98) yakalandı.
 
 **Bilinen sayılan beceriler (`=>`) eklendikten sonra:** 275 mutantın **271'i (%98,5)** yakalandı. Yeni kodun mutantlarından hayatta kalan olmadı; kalan 4 mutant yukarıdaki dört eşdeğer mutanttır. Kod, mutasyon puanını yükseltmek için değiştirilmedi.
+
+**Güncel ölçüm (anlamsız CV denetimi eklendikten sonra):** 276 mutantın **272'si (%98,6)** yakalandı; kalan 4 mutant aynı eşdeğer mutantlardır.
 
 Rapor: `target/pit-reports/index.html` (CI artifact'ı `pit-mutation-report`).
 
@@ -245,7 +247,7 @@ flowchart LR
 | Selenium E2E Tests | 13 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
 | AI Agent Tests | Hiçbir senaryo bir kuralı ihlal etmez | Rapor iş özetine yazılır ve artifact olarak yüklenir |
 | Docker Build & Smoke Test | İmaj derlenir, HEALTHCHECK `healthy`, duman testi geçer | Konteyner logları yazdırılır |
-| Deploy (yalnızca `main`) | Önceki işlerin hepsi yeşil; GHCR'a yüklenen imaj indirilip başlatılır, `healthy` olur ve duman testini geçer | Konteyner logları yazdırılır, imaj `latest` etiketini almaz |
+| Deploy (yalnızca `main`) | Önceki işlerin hepsi yeşil; GHCR'a yüklenen imaj indirilip başlatılır, `healthy` olur ve duman testini geçer | Konteyner logları yazdırılır, imaj `latest` etiketini almaz. `main`'de daha yeni bir commit varsa eski imaj da `latest` olmaz |
 | AI Review | Bilgilendirme amaçlı yorum | PR'ı engellemez |
 
 Her işin özeti (kapsam tablosu, mutasyon tablosu, imaj boyutu) GitHub Actions iş özetine yazılır. Ayrıca AGENTS.md'ye göre `./mvnw test` yeşil olmadan hiçbir değişiklik tamamlanmış sayılmaz; testi atlamak (`@Disabled`, `-DskipTests`) veya zayıflatmak yasaktır.
