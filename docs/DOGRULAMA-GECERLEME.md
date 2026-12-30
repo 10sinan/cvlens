@@ -14,7 +14,7 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 | Ölçüt | Sonuç | CI kapısı |
 |---|---|---|
 | Otomatik test sayısı | **920** (877 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
-| Satır kapsamı (JaCoCo) | **%97,5** (557/571 satır) | %80 altı → kırmızı |
+| Satır kapsamı (JaCoCo) | **%97,5** (556/570 satır) | %80 altı → kırmızı |
 | Dal kapsamı (JaCoCo) | **%97,3** (292/300 dal) | Raporlanır |
 | Mutasyon puanı (PIT, `service` paketi) | **%98,6** (276 mutantın 272'si) | %95 altı → kırmızı |
 | Docker imajı duman testi | `/health`, ana sayfa ve örnek analiz (%50) | Başarısızsa kırmızı |
@@ -141,7 +141,7 @@ Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen 
 
 | Paket | Satır | Dal |
 |---|---|---|
-| `service` | 480/490 | 278/286 |
+| `service` | 479/489 | 278/286 |
 | `controller` | 50/52 | 8/8 |
 | `model` | 27/29 | 6/6 |
 | **Toplam** | **%97,5** | **%97,3** |

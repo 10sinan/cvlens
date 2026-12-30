@@ -7,8 +7,9 @@ WORKDIR /workspace
 # Önce sadece wrapper ve pom.xml kopyalanır: kaynak kod değişince bağımlılık katmanı yeniden indirilmez.
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
+COPY scripts/fetch-maven.sh scripts/
 RUN --mount=type=cache,target=/root/.m2 \
-    ./mvnw -B -q dependency:go-offline
+    scripts/fetch-maven.sh && ./mvnw -B -q dependency:go-offline
 
 COPY src/ src/
 # Testler imaj içinde çalıştırılmaz: CI'da imajdan önce Unit, Integration ve Selenium E2E işlerinde
