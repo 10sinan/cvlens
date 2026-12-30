@@ -1,0 +1,11 @@
+{
+  "gaps": [],
+  "scenarios": [
+    {"title": "Kısmen uyan aday", "requirementId": "G1", "cvText": "Java ve Spring Boot ile çalıştım.", "jobText": "Java, Spring Boot, Docker ve Kubernetes bilen arkadaşlar arıyoruz.", "useAi": false, "expected": "RESULT"},
+    {"title": "Eş anlamlı yazımlar", "requirementId": "G2", "cvText": "Postgres, k8s, Java17", "jobText": "PostgreSQL, Kubernetes, Java, Redis", "useAi": false, "expected": "RESULT"},
+    {"title": "Sadece boşluktan oluşan CV", "requirementId": "G3", "cvText": "   ", "jobText": "Java, Spring, Docker", "useAi": false, "expected": "ERROR"},
+    {"title": "Yalnızca noktalama içeren ilan", "requirementId": "G3", "cvText": "Java", "jobText": "!!! ... ???", "useAi": false, "expected": "ERROR"},
+    {"title": "Bilişim dışı ilan ve geçmiş kaydı", "requirementId": "G4", "cvText": "Muhasebe, bordro", "jobText": "Muhasebe, bordro, vergi, denetim", "useAi": false, "expected": "GENERAL_NOTE"},
+    {"title": "Emoji ve HTML içeren metin, yapay zekâ istenmiş", "requirementId": "G10", "cvText": "🚀 <b>Java</b> & Docker", "jobText": "Java, Docker, <script>x</script> Python 🎉", "useAi": true, "expected": "RESULT"}
+  ]
+}

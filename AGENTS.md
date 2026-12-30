@@ -50,7 +50,8 @@ Kurallar:
 - Her yeni iş mantığı için Service katmanında birim testi yazılır.
 - Controller'lar MockMvc ile, veri katmanı `@DataJpaTest` ile test edilir.
 - Selenium E2E testleri Headless Chrome ile çalışır ve CI'da ayrı bir aşamadır.
-- Testler gerçek internete çıkmaz; dış siteler yerel sahte sunucu (`support/FakeJobSite`), Gemini ise `support/FakeGemini` ile taklit edilir.
+- Testler gerçek internete çıkmaz (tek istisna: `AI_AGENT=true` ile çalışan `agent/AiAgentTest`); dış siteler yerel sahte sunucu (`support/FakeJobSite`), Gemini ise `support/FakeGemini` ile taklit edilir.
+- Yapay zekâ test ajanında (`agent/`) CI'ı yalnızca `Invariants` kuralları durdurur; modelin görüşü tek başına testi kırmaz.
 - Test sınıfları, test ettikleri sınıfla aynı paket yapısında `src/test/java` altında yer alır.
 - Mutasyon testi (PIT) `service` paketini ölçer ve CI'da ayrı bir aşamadır; mutasyon puanı %95'in altına düşerse CI kırmızı olur. Hayatta kalan bir mutant için önce davranışı doğrulayan bir test yaz; eşdeğer (davranışı değiştirmeyen) mutantlar için kodu puana göre şekillendirme.
 

@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.util.List;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
@@ -98,6 +99,24 @@ public class HomePage {
         return analyze(cvText, jobText);
     }
 
+    /**
+     * Metinleri tuş vuruşu yerine doğrudan alana yazıp gönderir. ChromeDriver'ın {@code sendKeys} metodu emoji
+     * kabul etmez, sekme karakteri de alan değiştirir; içeriği önceden bilinmeyen metinler böyle girilir.
+     */
+    public HomePage analyzeRaw(String cvText, String jobText, boolean useAi) {
+        setValue(CV_TEXT, cvText);
+        setValue(JOB_TEXT, jobText);
+        if (useAi) {
+            driver.findElement(USE_AI).click();
+        }
+        return submit();
+    }
+
+    private void setValue(By locator, String value) {
+        ((JavascriptExecutor) driver).executeScript("arguments[0].value = arguments[1]",
+                driver.findElement(locator), value);
+    }
+
     public boolean isAiSelected() {
         return driver.findElement(USE_AI).isSelected();
     }
@@ -148,6 +167,15 @@ public class HomePage {
 
     public boolean hasResult() {
         return !driver.findElements(RESULT_CARD).isEmpty();
+    }
+
+    /** Hata kutusu var mı; {@link #errorMessage()} gibi beklemez. */
+    public boolean hasError() {
+        return !driver.findElements(ERROR_MESSAGE).isEmpty();
+    }
+
+    public boolean hasAiNotice() {
+        return !driver.findElements(AI_NOTICE).isEmpty();
     }
 
     /** Sonuç kartındaki uyum yüzdesi (ör. "50"). */

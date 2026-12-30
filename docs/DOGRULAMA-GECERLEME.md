@@ -5,7 +5,7 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 - **Doğrulama (verification): "Ürünü doğru mu yapıyoruz?"** Kodun tasarıma ve kurallara uyduğu otomatik testler, kapsam ve mutasyon ölçümleri, CI kapıları ve kod incelemesiyle kontrol edilir.
 - **Geçerleme (validation): "Doğru ürünü mü yapıyoruz?"** Uygulamanın kullanıcının asıl ihtiyacını (CV'nin bir ilana ne kadar uyduğunu görmek) karşıladığı, kullanıcı gözünden yazılmış E2E senaryoları, gerçek Docker imajı üzerinde duman testi ve örnek verilerle elle deneme ile kontrol edilir.
 
-> Sayılar 26 Aralık 2026, ekran görüntüleri 24 ve 26 Aralık 2026 tarihlidir. CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
+> Test sayıları 30 Aralık 2026, diğer ölçümler 26 Aralık 2026, ekran görüntüleri 24 ve 26 Aralık 2026 tarihlidir. CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
 
 ---
 
@@ -13,7 +13,7 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 
 | Ölçüt | Sonuç | CI kapısı |
 |---|---|---|
-| Otomatik test sayısı | **871** (829 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
+| Otomatik test sayısı | **916** (873 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
 | Satır kapsamı (JaCoCo) | **%97,5** (553/567 satır) | %80 altı → kırmızı |
 | Dal kapsamı (JaCoCo) | **%97,3** (290/298 dal) | Raporlanır |
 | Mutasyon puanı (PIT, `service` paketi) | **%98,5** (275 mutantın 271'i) | %95 altı → kırmızı |
@@ -50,7 +50,7 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e
 | **N3 Yanıt süresi** | İlan linki toplam 10 sn, Gemini toplam 30 sn ile sınırlıdır (ana model en fazla sürenin 2/3'ü). Yarım kalan yanıtlar da kesilir. |
 | **N4 Kaynak sınırları** | PDF en fazla 5MB, ilan sayfası en fazla 2MB, en fazla 3 yönlendirme. Sınırın tam üstü/altı doğru ele alınır. |
 | **N5 Çalıştırılabilirlik** | Uygulama Docker ile tek komutla ayağa kalkar ve `/health` ile sağlığını bildirir. |
-| **N6 Test yalıtımı** | Testler gerçek internete çıkmaz; dış siteler ve Gemini yerel sahte sunucularla taklit edilir. |
+| **N6 Test yalıtımı** | Testler gerçek internete çıkmaz; dış siteler ve Gemini yerel sahte sunucularla taklit edilir. Tek istisna, yalnızca `AI_AGENT=true` iken çalışan yapay zekâ test ajanıdır. |
 
 ---
 
@@ -60,10 +60,11 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'daki `-DexcludedGroups=e2e
 
 | Seviye | Araç | Ne doğrular | Sayı |
 |---|---|---|---|
-| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı, tek başına ve hızlı | 829 |
+| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı (829) ve test ajanının kendi mantığı (44), tek başına ve hızlı | 873 |
 | Veri katmanı | `@DataJpaTest` + H2 | Repository sorgusu, kayıt/geri okuma, sıralama | 3 |
 | Entegrasyon | `@SpringBootTest` + MockMvc + H2 | Controller → Service → Repository akışı, HTTP durum kodları, hata sayfaları, işlem (transaction) davranışı | 26 |
 | E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 13 |
+| AI Agent | Gemini + Selenium | Gemini'nin gereksinimlerden ürettiği senaryolarda uygulamanın kurallara uyduğu (bkz. 3.3) | 1 test, koşu başına 3-8 senaryo |
 | Duman testi | `scripts/docker-smoke-test.sh` | Üretim imajının çalıştığı ve temel akışın işlediği | CI'da her PR |
 | Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 275 mutant |
 
@@ -89,6 +90,21 @@ Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testle
 - **Page Object (E2E):** Sayfa ayrıntıları `e2e/pages/HomePage` içinde. Testler kullanıcı dilinde okunur, arayüz değişince tek yer güncellenir.
 - **Kapsam ve mutasyon analizi:** JaCoCo hangi satırların çalıştığını, PIT ise testlerin hatayı gerçekten fark edip etmediğini ölçer (bkz. bölüm 5).
 - **Statik inceleme:** Her PR'ı Gemini, AGENTS.md kurallarına göre inceleyip yorum bırakır.
+
+### 3.3 Yapay zekâ test ajanı
+
+`src/test/java/com/cvlens/agent` altındaki ajan CI'da E2E testlerinden sonra çalışır:
+
+1. **Planlar:** Bu belgedeki G1-G10 tablosunu ve var olan E2E testlerinin adlarını Gemini'ye verir. Gemini eksik gördüğü durumları ve denenecek senaryoları yazar.
+2. **Çalıştırır:** Senaryoları headless Chrome ile çalışan uygulamada dener. Model yalnızca CV metni, ilan metni ve yapay zekâ kutusunu seçebilir; adres veya komut veremez. Geçersiz senaryolar atlanır. PDF ve link senaryoları kapsam dışıdır, onları E2E testleri dener.
+3. **Yorumlar:** Görülenleri ve uygulamanın WARN/ERROR loglarını Gemini'ye verip olası nedenleri yazdırır.
+4. **Raporlar:** Türkçe rapor iş özetine ve `ai-agent-report` artifact'ına yazılır.
+
+**Karar modele bırakılmaz.** Model aynı girdiye farklı yanıt verebilir ve beklentisi yanlış olabilir. CI'ı yalnızca kodla denetlenen kurallar (`Invariants`) durdurur: sayfa çökmez; boş girdi hata verir; sonuç geçmişe tam bir kayıt, hata sıfır kayıt ekler; puan 0-100 arasındadır ve listelerle çelişmez; bir beceri iki listede birden olmaz; Gemini'ye ulaşılamadığı kullanıcıya söylenir. Modelin beklentisi tutmazsa senaryo "Şüpheli" olarak raporlanır, CI durmaz.
+
+**Gemini'ye ulaşılamazsa** (kota, zaman aşımı, bozuk plan) depodaki 6 yedek senaryo aynı kurallarla çalışır ve rapora "AI kullanılamadı" yazılır; kota bittiği için CI kırmızı olmaz. CI'da anahtar hiç tanımlı değilse iş kırılır.
+
+**Denendi:** Boş CV denetimi geçici olarak kaldırıldığında ajan "Boş girdiye hata yerine sonuç gösterildi (G3)" ihlaliyle testi kırdı.
 
 ---
 
@@ -211,6 +227,7 @@ flowchart LR
     A([Push / PR]) --> U[Unit + Integration<br/>JaCoCo ≥ %80]
     U --> M[Mutasyon testi<br/>PIT ≥ %95]
     U --> E[Selenium E2E<br/>Headless Chrome]
+    E --> G[AI Agent testi<br/>Gemini + Selenium]
     U --> D[Docker build<br/>+ duman testi]
     A --> R[Gemini PR incelemesi]
 ```
@@ -220,6 +237,7 @@ flowchart LR
 | Unit & Integration Tests | Tüm testler yeşil, satır kapsamı ≥ %80 | Diğer işler başlamaz |
 | Mutation Tests (PIT) | Mutasyon puanı ≥ %95 | PR kırmızı, rapor artifact olarak yüklenir |
 | Selenium E2E Tests | 13 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
+| AI Agent Tests | Hiçbir senaryo bir kuralı ihlal etmez | Rapor iş özetine yazılır ve artifact olarak yüklenir |
 | Docker Build & Smoke Test | İmaj derlenir, HEALTHCHECK `healthy`, duman testi geçer | Konteyner logları yazdırılır |
 | AI Review | Bilgilendirme amaçlı yorum | PR'ı engellemez |
 

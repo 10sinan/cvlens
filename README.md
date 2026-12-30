@@ -61,9 +61,7 @@ flowchart LR
     K --> M[🧬 Mutasyon testi<br/>PIT, puan ≥ %95]
     K --> D[🌐 E2E Tests<br/>Selenium Headless Chrome]
     K --> DK[🐳 Docker<br/>İmaj build + /health duman testi]
-    M --> E[🤖 AI Agent<br/>Kod inceleme / analiz]
-    D --> E
-    DK --> E
+    D --> E[🤖 AI Agent testi<br/>Gemini + Selenium]
     E --> F{main dalı mı?}
     F -- Evet --> G[🚢 Deploy]
     F -- Hayır --> H([PR durumu raporlanır])
@@ -74,6 +72,7 @@ flowchart LR
     M -. %95 altı .-> X
     D -. başarısız .-> X
     DK -. başarısız .-> X
+    E -. kural ihlali .-> X
 ```
 
 | Aşama              | Durum        | Açıklama                                              |
@@ -84,7 +83,8 @@ flowchart LR
 | Mutasyon Testi     | ✅ Aktif     | PIT, `service` paketindeki koda mutant ekler; mutasyon puanı %95'in altındaysa CI kırmızı. Rapor CI artifact'ı (`pit-mutation-report`) ve iş özeti olarak yayımlanır |
 | Selenium E2E       | ✅ Aktif     | Ayrı CI işi, unit/integration geçtikten sonra çalışır. Testler Page Object yapısıyla yazılır (`e2e/pages/HomePage`); başarısız testin ekran görüntüsü ve sayfa kaynağı CI artifact'ı (`e2e-screenshots`) olarak yüklenir |
 | Docker             | ✅ Aktif     | Ayrı CI işi (unit/integration'dan sonra, E2E ile paralel): imaj `docker compose` ile derlenip başlatılır, HEALTHCHECK beklenir, `scripts/docker-smoke-test.sh` `/health`, ana sayfa ve örnek bir analizi doğrular |
-| AI Agent           | ✅ Aktif     | Gemini, her PR'ı AGENTS.md'ye göre inceleyip yorum bırakır (`ai-review.yml`) |
+| AI Agent Testi     | ✅ Aktif     | Ayrı CI işi, E2E'den sonra çalışır: Gemini gereksinimlerden senaryo üretir, ajan bunları tarayıcıda dener, sonuçları ve logları yorumlatıp rapor yazar (iş özeti ve `ai-agent-report` artifact'ı) |
+| AI Kod İncelemesi  | ✅ Aktif     | Gemini, her PR'ı AGENTS.md'ye göre inceleyip yorum bırakır (`ai-review.yml`); PR'ı engellemez |
 | Deploy             | ⏳ Planlandı | Tüm aşamalar yeşilse `main` dalından otomatik dağıtım |
 
 ## 🛠️ Yerel Geliştirme
@@ -111,6 +111,8 @@ Test gruplarını ayrı çalıştırmak için:
 **Test kapsamı (JaCoCo):** `./mvnw test` sonunda HTML rapor `target/site/jacoco/index.html` altında oluşur. Satır kapsamı %80'in altına düşerse build `BUILD FAILURE` ile kırılır. Eşik `pom.xml` içindeki `jacoco.minimum.line` özelliğindedir.
 
 **Mutasyon testi (PIT):** `./mvnw test-compile pitest:mutationCoverage -Djacoco.skip=true` (yaklaşık 1 dk). Rapor `target/pit-reports/index.html` altında oluşur; eşik `pom.xml` içindeki `pit.mutationThreshold` özelliğindedir. Yavaş olduğu için `./mvnw test` içinde çalışmaz.
+
+**AI test ajanı:** `AI_AGENT=true GEMINI_API_KEY=... ./mvnw test -Dtest=AiAgentTest -Djacoco.skip=true`. Rapor `target/ai-agent/report.md`. Anahtar yoksa yerelde yedek senaryolar çalışır; `AI_AGENT` tanımlı değilse test atlanır. Nasıl karar verdiği: [belge, bölüm 3.3](docs/DOGRULAMA-GECERLEME.md).
 
 **AI inceleme kurulumu:** Repoya `GEMINI_API_KEY` adıyla bir Actions secret'ı ekleyin (ücretsiz anahtar: https://aistudio.google.com/apikey). Varsayılan model `gemini-flash-latest`; isterseniz `GEMINI_MODEL` repository variable'ı ile değiştirilebilir. Anahtar yoksa inceleme adımı atlanır, testler etkilenmez.
 
@@ -161,7 +163,7 @@ curl http://localhost:8080/health
 
 | Ölçüt | Sonuç |
 |---|---|
-| Otomatik test | **871** (829 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E) |
+| Otomatik test | **916** (873 birim, 3 veri katmanı, 26 entegrasyon, 13 Selenium E2E, 1 AI Agent) |
 | Satır / dal kapsamı (JaCoCo) | **%97,5** / **%97,3** (kapı: satır ≥ %80) |
 | Mutasyon puanı (PIT) | **%98,5** (275 mutantın 271'i; kapı: ≥ %95) |
 | Gereksinim izlenebilirliği | 10 fonksiyonel + 6 fonksiyonel olmayan gereksinimin her biri en az bir testle eşleşir |
@@ -175,7 +177,7 @@ Test seviyeleri, kullanılan teknikler (eşdeğerlik sınıfları, sınır değe
 ```
 cvlens/
 ├── .github/workflows/
-│   ├── ci.yml                    # Testler: unit+integration → E2E ve Docker duman testi
+│   ├── ci.yml                    # Testler: unit+integration → E2E → AI Agent; Docker duman testi
 │   └── ai-review.yml             # Gemini ile otomatik PR incelemesi
 ├── src/main/java/com/cvlens/
 │   ├── CvlensApplication.java    # Spring Boot giriş noktası
@@ -191,7 +193,8 @@ cvlens/
 │   ├── service/                  # Unit testler
 │   ├── repository/               # @DataJpaTest veri katmanı testleri
 │   ├── integration/              # MockMvc + H2 entegrasyon testleri
-│   └── e2e/                      # Selenium headless Chrome testleri
+│   ├── e2e/                      # Selenium headless Chrome testleri
+│   └── agent/                    # Yapay zekâ test ajanı ve testleri
 ├── docs/
 │   ├── DOGRULAMA-GECERLEME.md    # Test stratejisi, izlenebilirlik, kapsam ve mutasyon sonuçları
 │   └── images/                   # Ekran görüntüleri (uygulama, JaCoCo, PIT)
