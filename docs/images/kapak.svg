@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-label="CVLens: CV ile iş ilanını karşılaştırır" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="1280" height="400" rx="20" fill="#172554"/>
+  <text x="64" y="150" font-size="76" font-weight="700" fill="#fff">CVLens</text>
+  <text x="66" y="204" font-size="27" fill="#dbeafe">CV'n bu ilana ne kadar uyuyor?</text>
+  <text x="66" y="242" font-size="21" fill="#a5b4d4">Uyum yüzdesini ve eksik becerileri gösterir.</text>
+  <text x="66" y="334" font-size="18" fill="#a5b4d4">Java 21 · Spring Boot · Selenium · Gemini · GitHub Actions</text>
+  <g transform="translate(690 50)">
+    <rect width="526" height="300" rx="16" fill="#fff"/>
+    <text x="32" y="50" font-size="19" font-weight="600" fill="#1f2933">Anahtar kelime uyumu</text>
+    <text x="32" y="122" font-size="62" font-weight="700" fill="#1f2933">50%</text>
+    <rect x="32" y="146" width="462" height="12" rx="6" fill="#e5e7eb"/>
+    <rect x="32" y="146" width="231" height="12" rx="6" fill="#2563eb"/>
+    <g font-size="17" text-anchor="middle">
+      <g fill="#dcfce7"><rect x="32" y="184" width="66" height="34" rx="17"/><rect x="108" y="184" width="118" height="34" rx="17"/><rect x="236" y="184" width="112" height="34" rx="17"/><rect x="358" y="184" width="70" height="34" rx="17"/></g>
+      <g fill="#15803d"><text x="65" y="207">java</text><text x="167" y="207">spring boot</text><text x="292" y="207">postgresql</text><text x="393" y="207">junit</text></g>
+      <g fill="#fee2e2"><rect x="32" y="232" width="80" height="34" rx="17"/><rect x="122" y="232" width="114" height="34" rx="17"/><rect x="246" y="232" width="70" height="34" rx="17"/><rect x="326" y="232" width="134" height="34" rx="17"/></g>
+      <g fill="#b91c1c"><text x="72" y="255">docker</text><text x="179" y="255">kubernetes</text><text x="281" y="255">ci/cd</text><text x="393" y="255">microservices</text></g>
+    </g>
+  </g>
+</svg>
