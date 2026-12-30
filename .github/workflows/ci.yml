@@ -140,6 +140,50 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: ignore
 
+  # Yapay zeka test ajani: Gemini gereksinimlerden senaryo uretir, ajan bunlari tarayicida calistirir ve raporlar.
+  # Isi yalnizca kodla dogrulanan kural ihlalleri kirar. Gemini'ye ulasilamazsa depodaki yedek senaryolar calisir.
+  ai-agent:
+    name: AI Agent Tests
+    needs: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Run AI test agent
+        env:
+          AI_AGENT: 'true'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: ./mvnw -B test -Dtest=AiAgentTest -Djacoco.skip=true
+
+      # Atlanan test de yesil gorunur; rapor yoksa ajan calismamistir ve is kirilir.
+      - name: Publish report
+        if: always()
+        run: cat target/ai-agent/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-agent-report
+          path: |
+            target/ai-agent/
+            target/e2e-screenshots/
+          if-no-files-found: ignore
+
   docker:
     name: Docker Build & Smoke Test
     needs: unit-integration

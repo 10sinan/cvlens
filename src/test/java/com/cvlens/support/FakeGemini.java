@@ -7,7 +7,9 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,6 +40,7 @@ public class FakeGemini implements AutoCloseable {
     private final HttpServer server;
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final Map<String, Reply> replies = new ConcurrentHashMap<>();
+    private final Map<String, Queue<Reply>> queued = new ConcurrentHashMap<>();
     private final List<Request> requests = new CopyOnWriteArrayList<>();
 
     public FakeGemini() {
@@ -62,6 +65,11 @@ public class FakeGemini implements AutoCloseable {
 
     public void respond(String model, int status, String body) {
         replies.put(model, new Reply(status, body, 0));
+    }
+
+    /** Tek seferlik yanıt ekler; sıradakiler bitince {@link #respond} ile verilen yanıta dönülür. */
+    public void enqueue(String model, int status, String body) {
+        queued.computeIfAbsent(model, key -> new ConcurrentLinkedQueue<>()).add(new Reply(status, body, 0));
     }
 
     /** Başlıkları hemen gönderir ama gövdeyi verilen süre boyunca tamamlamaz. */
@@ -92,6 +100,7 @@ public class FakeGemini implements AutoCloseable {
 
     public void reset() {
         replies.clear();
+        queued.clear();
         requests.clear();
     }
 
@@ -109,7 +118,8 @@ public class FakeGemini implements AutoCloseable {
                     exchange.getRequestHeaders().getFirst("x-goog-api-key"),
                     new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
 
-            Reply reply = replies.getOrDefault(model, new Reply(404, "{}", 0));
+            Reply next = queued.getOrDefault(model, new ConcurrentLinkedQueue<>()).poll();
+            Reply reply = next != null ? next : replies.getOrDefault(model, new Reply(404, "{}", 0));
             byte[] body = reply.body().getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
             exchange.sendResponseHeaders(reply.status(), 0);
