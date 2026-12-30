@@ -65,14 +65,17 @@ Kurallar:
 
 ## Commit ve PR Kuralları
 
-| Ne | Dil | Biçim | Örnek |
-|---|---|---|---|
-| Dal adı | İngilizce | `tür/short-name` | `feat/pdf-cv-upload` |
-| Commit mesajı | İngilizce | `tür: özet` | `fix: reject out-of-range ports` |
-| PR başlığı ve açıklaması | Türkçe | Başlıkta önek yok; açıklama `## Ne değişti` ile başlar | `PDF CV yükleme (PDFBox)` |
+Dal adları, commit mesajları, PR başlıkları ve PR açıklamaları **İngilizce** yazılır.
+
+| Ne | Biçim | Örnek |
+|---|---|---|
+| Dal adı | `type/short-name` | `feat/pdf-cv-upload` |
+| Commit mesajı | `type: summary` | `fix: reject out-of-range ports` |
+| PR başlığı | `type: summary` | `feat: upload CV as PDF` |
+| PR açıklaması | `## What changed` ve `## Verification` bölümleri | |
 
 - Türler: `feat` (yeni özellik), `fix` (hata düzeltme), `test`, `docs`, `ci`.
-- Commit özeti küçük harfle ve emir kipinde başlar, sonunda nokta olmaz. Gerekirse gövdede değişikliğin nedeni yazılır.
+- Özet küçük harfle ve emir kipinde başlar, sonunda nokta olmaz. Gerekirse gövdede değişikliğin nedeni yazılır.
 - `main`'e doğrudan push yapılmaz; her değişiklik PR ile ve CI yeşilken birleşir.
 - Bu kurallar yeni commit ve PR'lar içindir; eski geçmiş yeniden yazılmaz.
 
