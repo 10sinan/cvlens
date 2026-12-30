@@ -25,6 +25,9 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Fetch Maven (with retries)
+        run: scripts/fetch-maven.sh
+
       # Kapsam kapisi burada degil, entegrasyon testlerinin kapsami da eklendikten sonra denetlenir.
       - name: Run unit tests
         run: ./mvnw -B test -DexcludedGroups=e2e,integration -Djacoco.haltOnFailure=false
@@ -58,6 +61,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+
+      - name: Fetch Maven (with retries)
+        run: scripts/fetch-maven.sh
 
       # JaCoCo bu dosyanin uzerine ekler; boylece kapsam unit + entegrasyon testlerinin toplamidir.
       - name: Download unit coverage data
@@ -114,6 +120,9 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Fetch Maven (with retries)
+        run: scripts/fetch-maven.sh
+
       # PIT service paketindeki koda mutant ekler; mutasyon puani %95'in altindaysa build'i kirar.
       # JaCoCo ajani PIT'in test JVM'lerine karismasin diye atlanir (kapsam integration isinde olculur).
       - name: Run mutation tests
@@ -155,6 +164,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+
+      - name: Fetch Maven (with retries)
+        run: scripts/fetch-maven.sh
 
       - name: Set up Chrome
         uses: browser-actions/setup-chrome@v1
@@ -199,6 +211,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+
+      - name: Fetch Maven (with retries)
+        run: scripts/fetch-maven.sh
 
       - name: Set up Chrome
         uses: browser-actions/setup-chrome@v1
