@@ -63,6 +63,19 @@ Kurallar:
 - Kırmızı test varken commit/PR açma; testi atlamak (`@Disabled`, `-DskipTests`) çözüm değildir.
 - Var olan bir testi geçirmek için silme veya zayıflatma.
 
+## Commit ve PR Kuralları
+
+| Ne | Dil | Biçim | Örnek |
+|---|---|---|---|
+| Dal adı | İngilizce | `tür/short-name` | `feat/pdf-cv-upload` |
+| Commit mesajı | İngilizce | `tür: özet` | `fix: reject out-of-range ports` |
+| PR başlığı ve açıklaması | Türkçe | Başlıkta önek yok; açıklama `## Ne değişti` ile başlar | `PDF CV yükleme (PDFBox)` |
+
+- Türler: `feat` (yeni özellik), `fix` (hata düzeltme), `test`, `docs`, `ci`.
+- Commit özeti küçük harfle ve emir kipinde başlar, sonunda nokta olmaz. Gerekirse gövdede değişikliğin nedeni yazılır.
+- `main`'e doğrudan push yapılmaz; her değişiklik PR ile ve CI yeşilken birleşir.
+- Bu kurallar yeni commit ve PR'lar içindir; eski geçmiş yeniden yazılmaz.
+
 ## Sık Kullanılan Komutlar
 
 ```bash
