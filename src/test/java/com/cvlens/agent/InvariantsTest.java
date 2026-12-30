@@ -42,10 +42,10 @@ class InvariantsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"'  ',Java", "Java,''"})
-    void resultForBlankInputIsViolation(String cv, String job) {
+    @CsvSource({"'  ',Java", "Java,''", "!!! ... ???,Java", "Java,!!!"})
+    void resultForMeaninglessInputIsViolation(String cv, String job) {
         assertThat(Invariants.violations(scenario(cv, job, false), result(0, List.of(), List.of("java"), 1)))
-                .singleElement().asString().contains("Boş");
+                .singleElement().asString().contains("anlamsız");
     }
 
     @Test

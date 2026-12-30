@@ -22,8 +22,8 @@ final class Invariants {
         if (hasResult == hasError) {
             violations.add("Sonuç ve hata mesajından tam olarak biri gösterilmeli (G3).");
         }
-        if (hasResult && (scenario.cvText().isBlank() || scenario.jobText().isBlank())) {
-            violations.add("Boş girdiye hata yerine sonuç gösterildi (G3).");
+        if (hasResult && (isMeaningless(scenario.cvText()) || isMeaningless(scenario.jobText()))) {
+            violations.add("Boş veya anlamsız girdiye hata yerine sonuç gösterildi (G3).");
         }
         int expectedRows = hasResult ? 1 : 0;
         if (seen.newRows() != expectedRows) {
@@ -34,6 +34,11 @@ final class Invariants {
             checkResult(scenario, seen, violations);
         }
         return violations;
+    }
+
+    /** Boş ya da yalnızca boşluk, noktalama ve simgeden oluşan metin. */
+    private static boolean isMeaningless(String text) {
+        return text.codePoints().noneMatch(Character::isLetterOrDigit);
     }
 
     private static void checkResult(Scenario scenario, Observation seen, List<String> violations) {

@@ -64,7 +64,7 @@ public class ScoringService {
     /**
      * Metinleri puanlar ve sonucu veritabanına kaydeder.
      *
-     * @throws IllegalArgumentException metinlerden biri null/boşsa veya ilanda anahtar kelime yoksa
+     * @throws IllegalArgumentException metinlerden biri null/boşsa veya anlamlı kelime içermiyorsa
      */
     @Transactional
     public AnalysisRecord analyzeAndSave(String cvText, String jobDescriptionText) {
@@ -91,11 +91,16 @@ public class ScoringService {
     /**
      * Veritabanına dokunmadan puan hesaplar.
      *
-     * @throws IllegalArgumentException metinlerden biri null/boşsa veya ilanda anahtar kelime yoksa
+     * @throws IllegalArgumentException metinlerden biri null/boşsa veya anlamlı kelime içermiyorsa
      */
     public ScoreResult score(String cvText, String jobDescriptionText) {
         requireText(cvText, "CV metni");
         requireText(jobDescriptionText, "İş ilanı metni");
+
+        Set<String> cvKeywords = extractKeywords(cvText);
+        if (cvKeywords.isEmpty()) {
+            throw new IllegalArgumentException("CV metninde anlamlı bir kelime bulunamadı.");
+        }
 
         PostingSections sections = PostingSections.of(jobDescriptionText);
         Set<String> requiredSkills = skillCatalog.requiredBy(sections.required());
@@ -108,7 +113,7 @@ public class ScoringService {
         if (jobKeywords.isEmpty()) {
             throw new IllegalArgumentException("İş ilanında anlamlı bir anahtar kelime bulunamadı.");
         }
-        return compare(jobKeywords, Set.of(), extractKeywords(cvText), true);
+        return compare(jobKeywords, Set.of(), cvKeywords, true);
     }
 
     /** {@code required} ve {@code preferred} ortak eleman içermez ve en az biri doludur. */

@@ -1,6 +1,7 @@
 package com.cvlens.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -97,6 +98,13 @@ class ScoringServiceTest {
     void jobDescriptionWithOnlyStopWordsThrows() {
         assertThrows(IllegalArgumentException.class,
                 () -> service.score("Java", "ve ile the and for bir"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"!!! ... ???", "ve ile the"})
+    void cvWithoutMeaningfulWordsThrows(String cvText) {
+        assertThatThrownBy(() -> service.score(cvText, "Java, Spring, Docker"))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("CV metninde");
     }
 
     @ParameterizedTest
