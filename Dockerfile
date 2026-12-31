@@ -35,6 +35,9 @@ COPY --from=build /workspace/extracted/application/ ./
 USER cvlens
 EXPOSE 8080
 
+# Geçmişteki analiz saatleri Türkiye saatiyle görünsün (varsayılan UTC). Değiştirmek için: docker run -e TZ=...
+ENV TZ=Europe/Istanbul
+
 # Konteynerin bellek sınırına göre heap ayarlanır.
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
 

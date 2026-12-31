@@ -17,7 +17,7 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 | Satır kapsamı (JaCoCo) | **%97,5** (556/570 satır) | %80 altı → kırmızı |
 | Dal kapsamı (JaCoCo) | **%97,3** (292/300 dal) | Raporlanır |
 | Mutasyon puanı (PIT, `service` paketi) | **%98,6** (276 mutantın 272'si) | %95 altı → kırmızı |
-| Docker imajı duman testi | `/health`, ana sayfa ve örnek analiz (%50) | Başarısızsa kırmızı |
+| Docker imajı duman testi | `/health`, ana sayfa, örnek analiz (%50) ve analiz saati (Türkiye) | Başarısızsa kırmızı |
 | AI kod incelemesi (Gemini) | Her PR'a yorum | Bilgilendirme amaçlı, PR'ı engellemez |
 
 Kapsam unit + entegrasyon testleriyle ölçülür (CI'da iki ayrı işin kapsamı birleştirilir; yerelde `./mvnw test -DexcludedGroups=e2e` aynı sonucu verir). Mutasyon puanı yalnızca iş mantığının bulunduğu `com.cvlens.service` paketinde ölçülür.
@@ -218,6 +218,7 @@ Kaynak: git geçmişindeki `fix:` commit'leri ve PR açıklamaları. Her düzelt
 | Gemini beklenirken veritabanı işlemi (ve bağlantısı) açık kalabilirdi | Puan kaydı Gemini çağrısından ayrıldı | `AnalysisServiceTransactionTest` |
 | 5MB'ı aşan PDF'de formdaki metinler siliniyordu (G6). Testler yalnızca hata mesajına baktığı için yeşildi; belge ile kod karşılaştırılırken bulundu | Boyut, form gönderilmeden tarayıcıda denetleniyor; sunucudaki sınır yedek olarak duruyor | `PdfUploadE2ETest.oversizedPdfShowsSizeErrorAndKeepsInputs`, `pdfAtSizeLimitIsSentToServer` |
 | Anlamlı kelime içermeyen CV ("!!! ... ???") hata yerine %0 puan alıp geçmişe kaydediliyordu (G3). **Yapay zekâ test ajanı buldu:** ilk CI koşusunda senaryoyu Gemini üretti, rapor "Şüpheli" olarak işaretledi | CV'de anlamlı kelime yoksa hata veriliyor; durum ajanın yedek senaryolarına da eklendi | `ScoringServiceTest.cvWithoutMeaningfulWordsThrows ×2` |
+| Docker'da geçmişteki analiz saatleri 3 saat geri görünüyordu: konteyner UTC kullanıyordu (17:45 yerine 14:45). Gerçek Gemini denemesinde bulundu (bkz. 7) | İmajın saat dilimi `Europe/Istanbul` yapıldı (`Dockerfile`), hazır GHCR imajı için de geçerli | `scripts/docker-smoke-test.sh` saat kontrolü (eski imajda kırmızı: `Beklenen saat 17:54, gelen 14:54`) |
 
 ---
 
@@ -266,6 +267,22 @@ Geçerleme "kullanıcının işini görüyor mu?" sorusuna cevap arar:
 |---|---|---|
 | ![Ana sayfa](images/01-ana-sayfa.png) | ![Analiz sonucu](images/02-analiz-sonucu.png) | ![Hata mesajı](images/03-hata-mesaji.png) |
 
+### Gerçek Gemini ile elle deneme (31.12.2026)
+
+Otomatik testler sahte Gemini kullandığı için, uygulama Docker imajında gerçek API anahtarıyla ve kurgusal CV'lerle denendi. İlan her denemede aynıydı: Java backend geliştirici.
+
+| Kurgusal CV | AI puanı | Kelime puanı | Yanıt süresi |
+|---|---|---|---|
+| Java geliştirici (PostgreSQL, Mockito ve Docker eksik), 1. deneme | %85 | %60 | 22 sn |
+| Aynı CV, 2. deneme (ekran görüntüsü) | %75 | %60 | 9 sn |
+| Pastane şefi (ilgisiz) | %0 | %0 | 22 sn |
+
+![Gerçek Gemini yanıtı: AI puanı, Türkçe öneriler ve kelime puanı](images/08-ai-sonucu.png)
+
+- **Sonuç:** Üç denemede de puan ve Türkçe öneriler geldi (G9); uygun aday ilgisiz adaydan açıkça yüksek puan aldı.
+- **Yedek model gerçek koşulda çalıştı (G10):** Ana model (`gemini-flash-latest`) iki istekte 20 sn içinde yanıt vermedi, birinde HTTP 503 döndü. Üç sonuç da yedek modelden (`gemini-flash-lite-latest`) geldi; ana modelin başarılı yanıtı uygulama içinde henüz görülmedi.
+- **AI puanı sabit değildir:** Aynı CV ve ilan %85 ve %75 aldı. Kelime puanı ise her seferinde aynıdır.
+
 ### Puanlamanın geçerlemesi
 
 Soru: *Puan, bir insanın yapacağı aday sıralamasını veriyor mu?* 3 kurgusal ilan (biri İngilizce) ve her birine 3 CV yazıldı: uygun, kısmen uygun ve ilanın sıradan ifadelerini ("takım çalışmasına yatkın", "dinamik ortam") bilerek tekrar eden ilgisiz aday. Metinler (`src/test/resources/validation`) beceri listesi görülmeden, yapay zekâ ile yazdırıldı ve puana göre değiştirilmedi.
@@ -292,7 +309,8 @@ Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk öl
 - **Giriş isteyen veya içeriği JavaScript ile yüklenen ilan siteleri** (ör. LinkedIn) okunamayabilir. Bu durumda kullanıcıya metni yapıştırması söylenir (G8).
 - **Büyük PDF'de metinlerin korunması** tarayıcıdaki JavaScript denetimine dayanır. JavaScript kapalıysa sunucu yine anlaşılır hata verir, ama form boş döner (G6).
 - **Taranmış (görüntü) PDF'ler** metin içermediği için okunamaz; OCR kapsam dışıdır (G6).
-- **Gemini'nin gerçek anahtarla başarılı yanıtı** otomatik testlerde denenmez (testler internete çıkmaz, N6). Bu yüzden elle denenmesi gerekir: `GEMINI_API_KEY=... ./mvnw spring-boot:run`.
+- **Gerçek Gemini yanıtı** otomatik testlerde denenmez (testler internete çıkmaz, N6); yalnızca elle denendi (bkz. "Gerçek Gemini ile elle deneme"). Tekrarlamak için: `GEMINI_API_KEY=... docker compose up --build`.
+- **AI önerileri adayda olmayan deneyimi varmış gibi yazabilir.** Elle denemede CV'de PostgreSQL yokken "PostgreSQL deneyiminizi ... CV'nize ekleyin" önerisi geldi. Öneriler, yalnızca gerçekten sahip olunan deneyim için uygulanmalıdır.
 - H2 bellek içidir; uygulama yeniden başlatılınca geçmiş silinir.
 
 ---
