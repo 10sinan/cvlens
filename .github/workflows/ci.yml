@@ -255,13 +255,13 @@ jobs:
       - name: Build image and start container
         run: docker compose up -d --build --wait --wait-timeout 120
 
-      - name: Smoke test (/health, ana sayfa, analiz)
+      - name: Smoke test (/health, ana sayfa, analiz, saat)
         run: scripts/docker-smoke-test.sh http://localhost:8080
 
       - name: Image summary
         run: |
           size=$(docker image inspect cvlens:local --format '{{.Size}}' | numfmt --to=iec)
-          printf '## Docker imajı\n\n| İmaj | Boyut |\n|---|---|\n| cvlens:local | %s |\n\nDuman testi geçti (/health, ana sayfa, analiz).\n' "$size" >> "$GITHUB_STEP_SUMMARY"
+          printf '## Docker imajı\n\n| İmaj | Boyut |\n|---|---|\n| cvlens:local | %s |\n\nDuman testi geçti (/health, ana sayfa, analiz, saat).\n' "$size" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Container logs
         if: failure()
