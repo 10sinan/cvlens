@@ -4,12 +4,16 @@
   <a href="https://github.com/10sinan/cvlens/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/10sinan/cvlens/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-orange">
   <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring%20Boot-4.2-brightgreen">
-  <img alt="920 test" src="https://img.shields.io/badge/test-920-2563eb">
-  <img alt="Satır kapsamı %97,5" src="https://img.shields.io/badge/kapsam-%2597%2C5-2563eb">
-  <img alt="Mutasyon puanı %98,6" src="https://img.shields.io/badge/mutasyon-%2598%2C6-2563eb">
+  <img alt="1016 test" src="https://img.shields.io/badge/test-1016-2563eb">
+  <img alt="Satır kapsamı %97,2" src="https://img.shields.io/badge/kapsam-%2597%2C2-2563eb">
+  <img alt="Mutasyon puanı %98,9" src="https://img.shields.io/badge/mutasyon-%2598%2C9-2563eb">
 </p>
 
 **CVLens**, bir CV'yi iş ilanıyla karşılaştırır; uyum yüzdesini ve eksik becerileri gösterir. Kod her değiştiğinde testler, yapay zekâ test ajanı ve dağıtım CI'da kendiliğinden çalışır.
+
+## 🗺️ Adım adım CVLens
+
+![Kullanıcı giriş yapar, CV ve ilanı verir, sonucu görür. Kod değişince Unit, Integration, E2E ve AI Agent testleri sırayla çalışır; biri kırılırsa Deploy olmaz](docs/images/nasil-calisir.svg)
 
 ## 📸 Uygulama
 
@@ -18,6 +22,10 @@
 | Boş form | Anlaşılır hata mesajı |
 |---|---|
 | ![Boş analiz formu](docs/images/01-ana-sayfa.png) | ![Hata mesajı gösterilen form](docs/images/03-hata-mesaji.png) |
+
+| Aday: başvurusunu izler | İK: başvuruyu değerlendirir |
+|---|---|
+| ![Başvurularım sayfası: %40 uyum, durum Yeni](docs/images/10-basvurularim.png) | ![İK sayfası: adayın puanı, durumu ve notlar](docs/images/11-ik-basvurular.png) |
 
 ## 🔐 Giriş ve roller
 
@@ -110,13 +118,13 @@ CI'ı modelin görüşü değil, kodla denetlenen kurallar durdurur. Gemini'ye u
 
 | 🧪 Birim | 🔗 Entegrasyon ve veri | 🌐 Selenium E2E | 🤖 AI Agent | Toplam |
 |:---:|:---:|:---:|:---:|:---:|
-| **877** | **29** | **13** | **1** | **920** |
+| **931** | **62** | **22** | **1** | **1016** |
 
-**Kapsam (JaCoCo): satır %97,5, dal %97,3**
+**Kapsam (JaCoCo): satır %97,2, dal %97,7**
 
 ![JaCoCo kapsam raporu](docs/images/04-jacoco-kapsam.png)
 
-**Mutasyon testi (PIT): 276 hatanın 272'si yakalandı (%98,6)**
+**Mutasyon testi (PIT): 354 hatanın 350'si yakalandı (%98,9)**
 
 ![PIT mutasyon raporu](docs/images/05-pit-mutasyon.png)
 
@@ -216,6 +224,7 @@ flowchart LR
 | Framework     | Spring Boot (Web MVC)                       |
 | Arayüz        | Thymeleaf                                   |
 | Veri          | Spring Data JPA + H2                        |
+| Giriş ve yetki | Spring Security                            |
 | PDF           | Apache PDFBox 3                             |
 | İlan linki    | Jsoup                                       |
 | Yapay zekâ    | Google Gemini API (JDK `HttpClient` ile)    |
@@ -237,14 +246,15 @@ cvlens/
 │   └── ai-review.yml             # Gemini ile otomatik PR incelemesi
 ├── src/main/java/com/cvlens/
 │   ├── CvlensApplication.java    # Spring Boot giriş noktası
-│   ├── controller/               # HTTP katmanı (Health, Analysis)
-│   ├── service/                  # İş mantığı (puanlama, PDF, ilan linki, Gemini)
+│   ├── controller/               # HTTP katmanı (analiz, hesap, aday, İK, yönetici)
+│   ├── config/                   # Giriş ve yetki kuralları, deneme hesapları
+│   ├── service/                  # İş mantığı (puanlama, PDF, ilan linki, Gemini, ilan ve başvuru)
 │   ├── repository/               # Spring Data JPA
-│   └── model/                    # AnalysisRecord entity
+│   └── model/                    # JPA entity'leri (16 tablo)
 ├── src/main/resources/
 │   ├── application.properties
 │   ├── skills.txt                # Puanlamada tanınan bilişim becerileri
-│   └── templates/index.html      # Thymeleaf arayüzü
+│   └── templates/                # Thymeleaf sayfaları
 ├── src/test/java/com/cvlens/
 │   ├── service/                  # Unit testler
 │   ├── repository/               # @DataJpaTest veri katmanı testleri
