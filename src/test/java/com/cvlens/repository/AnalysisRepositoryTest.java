@@ -20,6 +20,8 @@ class AnalysisRepositoryTest {
 
     private static final LocalDateTime NOON = LocalDateTime.of(2026, 12, 24, 12, 0);
 
+    private static final String OWNER = "aday@example.com";
+
     @Autowired
     private AnalysisRepository repository;
 
@@ -47,7 +49,7 @@ class AnalysisRepositoryTest {
         AnalysisRecord oldest = save(NOON.minusDays(1));
         AnalysisRecord newest = save(NOON.plusHours(1));
 
-        assertThat(repository.findAllByOrderByCreatedAtDescIdDesc())
+        assertThat(repository.findAllByCreatedByOrderByCreatedAtDescIdDesc(OWNER))
                 .extracting(AnalysisRecord::getId)
                 .containsExactly(newest.getId(), middle.getId(), oldest.getId());
     }
@@ -57,15 +59,23 @@ class AnalysisRepositoryTest {
         AnalysisRecord first = save(NOON);
         AnalysisRecord second = save(NOON);
 
-        assertThat(repository.findAllByOrderByCreatedAtDescIdDesc())
+        assertThat(repository.findAllByCreatedByOrderByCreatedAtDescIdDesc(OWNER))
                 .extracting(AnalysisRecord::getId)
                 .containsExactly(second.getId(), first.getId());
+    }
+
+    @Test
+    void historyOfOtherUsersIsNotReturned() {
+        save(NOON);
+
+        assertThat(repository.findAllByCreatedByOrderByCreatedAtDescIdDesc("baska@example.com")).isEmpty();
     }
 
     private AnalysisRecord save(LocalDateTime createdAt) {
         AnalysisRecord record = new AnalysisRecord("Java", "Java", 100, List.of("java"), List.of());
         // @PrePersist yalnızca boş zamanı doldurur; sıralamayı denetlemek için zaman elle verilir.
         ReflectionTestUtils.setField(record, "createdAt", createdAt);
+        ReflectionTestUtils.setField(record, "createdBy", OWNER);
         return repository.saveAndFlush(record);
     }
 }

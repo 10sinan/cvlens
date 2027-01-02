@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.cvlens.model.AnalysisRecord;
@@ -29,6 +30,7 @@ import com.cvlens.service.ScoringService;
 @Tag("integration")
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
 class AnalysisIntegrationTest {
 
     @Autowired
@@ -76,7 +78,7 @@ class AnalysisIntegrationTest {
         assertThat(reloaded.getMatchScore()).isEqualTo(50);
         assertThat(reloaded.getJobDescriptionText()).isEqualTo("Java Spring");
 
-        assertThat(scoringService.findHistory())
+        assertThat(scoringService.findHistory("user"))
                 .extracting(AnalysisRecord::getId)
                 .containsExactly(second.getId(), first.getId());
     }

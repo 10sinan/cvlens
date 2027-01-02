@@ -19,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.cvlens.model.AnalysisRecord;
@@ -31,6 +32,7 @@ import com.cvlens.support.FakeGemini;
 @Tag("integration")
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
 class GeminiIntegrationTest {
 
     private static final String CV = "Java ve Spring Boot geliştiricisiyim.";

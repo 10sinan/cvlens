@@ -19,6 +19,10 @@
 |---|---|
 | ![Boş analiz formu](docs/images/01-ana-sayfa.png) | ![Hata mesajı gösterilen form](docs/images/03-hata-mesaji.png) |
 
+## 🔐 Giriş ve roller
+
+Uygulama giriş ister; kayıt olan herkes **aday** olur ve yalnızca kendi geçmişini görür. **İK** ve **yönetici** rollerini yönetici, Kullanıcılar sayfasından atar. Her rol için bir deneme hesabı (`aday@`, `ik@`, `admin@cvlens.local`) açmak için uygulamayı en az 8 karakterlik `CVLENS_DEMO_PASSWORD` ile başlat.
+
 ## ✨ Nasıl çalışır?
 
 ```mermaid

@@ -1,0 +1,45 @@
+package com.cvlens.controller;
+
+import java.security.Principal;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.cvlens.model.RoleName;
+import com.cvlens.model.UserAccount;
+import com.cvlens.service.UserService;
+
+/** Yalnızca yöneticiler: kullanıcı listesi ve rol atama (yetki {@code SecurityConfig}'de). */
+@Controller
+public class UserAdminController {
+
+    private final UserService userService;
+
+    public UserAdminController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping("/admin/users")
+    public String users(Model model) {
+        model.addAttribute("users", userService.findAll());
+        model.addAttribute("roles", RoleName.values());
+        return "users";
+    }
+
+    @PostMapping("/admin/users/{id}/role")
+    public String changeRole(@PathVariable long id, @RequestParam RoleName role, Principal principal,
+                             RedirectAttributes redirect) {
+        try {
+            UserAccount user = userService.changeRole(id, role, principal.getName());
+            redirect.addFlashAttribute("message", user.getEmail() + " artık " + role.getLabel() + ".");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/users";
+    }
+}
