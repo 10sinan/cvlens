@@ -4,12 +4,12 @@
   <a href="https://github.com/10sinan/cvlens/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/10sinan/cvlens/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-orange">
   <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring%20Boot-4.2-brightgreen">
-  <img alt="1016 test" src="https://img.shields.io/badge/test-1016-2563eb">
-  <img alt="Satır kapsamı %97,2" src="https://img.shields.io/badge/kapsam-%2597%2C2-2563eb">
-  <img alt="Mutasyon puanı %98,9" src="https://img.shields.io/badge/mutasyon-%2598%2C9-2563eb">
+  <img alt="1035 test" src="https://img.shields.io/badge/test-1035-16211C">
+  <img alt="Satır kapsamı %97,3" src="https://img.shields.io/badge/kapsam-%2597%2C3-16211C">
+  <img alt="Mutasyon puanı %98,9" src="https://img.shields.io/badge/mutasyon-%2598%2C9-16211C">
 </p>
 
-**CVLens**, bir CV'yi iş ilanıyla karşılaştırır; uyum yüzdesini ve eksik becerileri gösterir. Kod her değiştiğinde testler, yapay zekâ test ajanı ve dağıtım CI'da kendiliğinden çalışır.
+**CVLens**, bir CV'yi iş ilanıyla karşılaştırır; uyum yüzdesini gösterir, eşleşen ve eksik becerileri metnin üzerinde işaretler. Kod her değiştiğinde testler, yapay zekâ test ajanı ve dağıtım CI'da kendiliğinden çalışır.
 
 ## 🗺️ Adım adım CVLens
 
@@ -17,7 +17,9 @@
 
 ## 📸 Uygulama
 
-![Analiz sonucu: %50 uyum, eşleşen ve eksik beceriler, geçmiş analizler](docs/images/02-analiz-sonucu.png)
+![Analiz sonucu: CV ve ilan yan yana, %69 uyum; eşleşen beceriler sarıyla çizili, eksikler kırmızıyla halkalı](docs/images/02-analiz-sonucu.png)
+
+Eşleşen beceriler iki metinde de sarıyla çizilir, eksikler ilanda kırmızıyla halkalanır. Ortadaki bir kelimenin üstüne gelince metinlerdeki yeri öne çıkar.
 
 | Boş form | Anlaşılır hata mesajı |
 |---|---|
@@ -25,7 +27,11 @@
 
 | Aday: başvurusunu izler | İK: başvuruyu değerlendirir |
 |---|---|
-| ![Başvurularım sayfası: %40 uyum, durum Yeni](docs/images/10-basvurularim.png) | ![İK sayfası: adayın puanı, durumu ve notlar](docs/images/11-ik-basvurular.png) |
+| ![Başvurularım sayfası: üç başvuru, uyum puanı, durum ve geçmiş](docs/images/10-basvurularim.png) | ![İK sayfası: adayların puanı, durumu ve notlar](docs/images/11-ik-basvurular.png) |
+
+| Giriş | Açık ilanlar |
+|---|---|
+| ![Giriş sayfası](docs/images/09-giris.png) | ![Açık ilanlar: zorunlu ve tercih edilen beceriler](docs/images/13-ilanlar.png) |
 
 ## 🔐 Giriş ve roller
 
@@ -35,11 +41,20 @@ Uygulama giriş ister; kayıt olan herkes **aday** olur ve yalnızca kendi geçm
 |---|---|
 | Aday | CV kaydeder, açık ilanlara başvurur, başvurusunun durumunu izler |
 | İK | Şirketini ekler, ilan yayımlar, başvuruları puana göre sıralı görür, durum ve not ekler |
-| Yönetici | Rolleri atar, işlem kayıtlarını görür |
+| Yönetici | Rolleri atar, işlem kayıtlarını görür, demo verileri ekler |
 
 Veritabanında 16 tablo vardır.
 
 Her rol için bir deneme hesabı (`aday@`, `ik@`, `admin@cvlens.local`) açmak için uygulamayı en az 8 karakterlik `CVLENS_DEMO_PASSWORD` ile başlat.
+
+### Gösterim için demo verileri
+
+Boş ekran göstermemek için yönetici hesabıyla gir, **Kullanıcılar** sayfasının altındaki **Demo verileri ekle** butonuna bas. İki şirket, dört ilan, CV'ler, farklı durumlarda başvurular ve geçmiş analizler eklenir; sonra `aday@` ve `ik@` hesaplarıyla dolu ekranları gezebilirsin.
+
+![Kullanıcılar sayfası: demo verileri eklendi](docs/images/12-demo-verileri.png)
+
+- Kişiler ve şirketler uydurmadır, puanlar gerçekten hesaplanır. Uydurma kişilerin hesaplarına girilemez.
+- Veriler bir kez eklenir ve var olan kayıtlara dokunmaz. H2 bellek içi olduğu için uygulama yeniden başlayınca silinir.
 
 ## ✨ Nasıl çalışır?
 
@@ -118,13 +133,13 @@ CI'ı modelin görüşü değil, kodla denetlenen kurallar durdurur. Gemini'ye u
 
 | 🧪 Birim | 🔗 Entegrasyon ve veri | 🌐 Selenium E2E | 🤖 AI Agent | Toplam |
 |:---:|:---:|:---:|:---:|:---:|
-| **931** | **62** | **22** | **1** | **1016** |
+| **939** | **72** | **23** | **1** | **1035** |
 
-**Kapsam (JaCoCo): satır %97,2, dal %97,7**
+**Kapsam (JaCoCo): satır %97,3, dal %97,7**
 
 ![JaCoCo kapsam raporu](docs/images/04-jacoco-kapsam.png)
 
-**Mutasyon testi (PIT): 354 hatanın 350'si yakalandı (%98,9)**
+**Mutasyon testi (PIT): 377 hatanın 373'ü yakalandı (%98,9)**
 
 ![PIT mutasyon raporu](docs/images/05-pit-mutasyon.png)
 
@@ -248,12 +263,13 @@ cvlens/
 │   ├── CvlensApplication.java    # Spring Boot giriş noktası
 │   ├── controller/               # HTTP katmanı (analiz, hesap, aday, İK, yönetici)
 │   ├── config/                   # Giriş ve yetki kuralları, deneme hesapları
-│   ├── service/                  # İş mantığı (puanlama, PDF, ilan linki, Gemini, ilan ve başvuru)
+│   ├── service/                  # İş mantığı (puanlama, PDF, ilan linki, Gemini, ilan, başvuru, demo verileri)
 │   ├── repository/               # Spring Data JPA
 │   └── model/                    # JPA entity'leri (16 tablo)
 ├── src/main/resources/
 │   ├── application.properties
 │   ├── skills.txt                # Puanlamada tanınan bilişim becerileri
+│   ├── static/css/               # Stil, font (Michroma, SIL OFL) ve betikler; giriş yapmadan açılan tek statik klasör
 │   └── templates/                # Thymeleaf sayfaları
 ├── src/test/java/com/cvlens/
 │   ├── service/                  # Unit testler

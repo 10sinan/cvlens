@@ -162,6 +162,8 @@ details .prewrap { max-height:320px; overflow:auto; margin:0; padding:var(--s4);
 /* ---------- Satır eylemleri ---------- */
 td form { display:flex; gap:var(--s2); margin:0; }
 td .title { font-size:var(--text-l); overflow-wrap:anywhere; }
+.demo { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 var(--s5); margin-top:var(--s6); }
+.demo p { margin:0; max-width:70ch; color:var(--ink-soft); }
 .danger { color:var(--correction) !important; }
 .danger::before { background:var(--correction); }
 .danger:hover { color:var(--paper) !important; }

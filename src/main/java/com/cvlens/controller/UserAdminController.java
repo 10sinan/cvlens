@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.cvlens.model.RoleName;
 import com.cvlens.model.UserAccount;
 import com.cvlens.service.AuditService;
+import com.cvlens.service.DemoDataService;
 import com.cvlens.service.UserService;
 
 /** Yalnızca yöneticiler: kullanıcı listesi, rol atama ve işlem kayıtları (yetki {@code SecurityConfig}'de). */
@@ -21,10 +22,13 @@ public class UserAdminController {
 
     private final UserService userService;
     private final AuditService auditService;
+    private final DemoDataService demoDataService;
 
-    public UserAdminController(UserService userService, AuditService auditService) {
+    public UserAdminController(UserService userService, AuditService auditService,
+                               DemoDataService demoDataService) {
         this.userService = userService;
         this.auditService = auditService;
+        this.demoDataService = demoDataService;
     }
 
     @GetMapping("/admin/users")
@@ -46,6 +50,17 @@ public class UserAdminController {
         try {
             UserAccount user = userService.changeRole(id, role, principal.getName());
             redirect.addFlashAttribute("message", user.getEmail() + " artık " + role.getLabel() + ".");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/users";
+    }
+
+    @PostMapping("/admin/demo-data")
+    public String loadDemoData(Principal principal, RedirectAttributes redirect) {
+        try {
+            demoDataService.load(principal.getName());
+            redirect.addFlashAttribute("message", "Demo verileri eklendi.");
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }
