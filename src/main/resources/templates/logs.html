@@ -5,26 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CVLens — İşlem Kayıtları</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/css/js/app.js}"></script>
 </head>
 <body>
-<main>
-    <nav th:replace="~{fragments :: nav}"></nav>
-    <p id="message" class="success" th:if="${message}" th:text="${message}">Kaydedildi.</p>
-    <p id="error-message" class="error" th:if="${error}" th:text="${error}">Hata</p>
-    <section class="card">
-        <h2>Son 200 İşlem</h2>
-        <p id="logs-empty" class="empty" th:if="${#lists.isEmpty(logs)}">Kayıt yok.</p>
-        <table id="logs-table" th:unless="${#lists.isEmpty(logs)}">
-            <thead><tr><th>Tarih</th><th>Kullanıcı</th><th>İşlem</th></tr></thead>
-            <tbody>
-            <tr th:each="l : ${logs}" class="log-row">
-                <td th:text="${#temporals.format(l.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2027 10:00</td>
-                <td th:text="${l.actor}">admin@example.com</td>
-                <td th:text="${l.action}">Rol değiştirdi</td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
+<main class="wide">
+    <nav th:replace="~{fragments :: nav(active='logs')}"></nav>
+    <p id="message" class="success" role="status" th:if="${message}" th:text="${message}">Kaydedildi.</p>
+    <p id="error-message" class="error" role="alert" th:if="${error}" th:text="${error}">Hata</p>
+    <header class="page-head">
+        <h1>İşlem kayıtları</h1>
+        <p>Son 200 işlem</p>
+    </header>
+    <p id="logs-empty" class="empty" th:if="${#lists.isEmpty(logs)}">Kayıt yok.</p>
+    <table id="logs-table" class="stack" th:unless="${#lists.isEmpty(logs)}">
+        <thead><tr><th>Tarih</th><th>Kullanıcı</th><th>İşlem</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${logs}" class="log-row">
+            <td th:text="${#temporals.format(l.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2027 10:00</td>
+            <td th:text="${l.actor}">admin@example.com</td>
+            <td th:text="${l.action}">Rol değiştirdi</td>
+        </tr>
+        </tbody>
+    </table>
 </main>
 </body>
 </html>

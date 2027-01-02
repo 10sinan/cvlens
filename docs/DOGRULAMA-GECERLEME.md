@@ -13,10 +13,10 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 
 | Ölçüt | Sonuç | CI kapısı |
 |---|---|---|
-| Otomatik test sayısı | **1016** (931 birim, 4 veri katmanı, 58 entegrasyon, 22 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
-| Satır kapsamı (JaCoCo) | **%97,2** (970/998 satır) | %80 altı → kırmızı |
-| Dal kapsamı (JaCoCo) | **%97,7** (336/344 dal) | Raporlanır |
-| Mutasyon puanı (PIT, `service` paketi) | **%98,9** (354 mutantın 350'si) | %95 altı → kırmızı |
+| Otomatik test sayısı | **1035** (939 birim, 4 veri katmanı, 68 entegrasyon, 23 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
+| Satır kapsamı (JaCoCo) | **%97,3** (1039/1068 satır) | %80 altı → kırmızı |
+| Dal kapsamı (JaCoCo) | **%97,7** (342/350 dal) | Raporlanır |
+| Mutasyon puanı (PIT, `service` paketi) | **%98,9** (377 mutantın 373'ü) | %95 altı → kırmızı |
 | Docker imajı duman testi | `/health`, ana sayfa, örnek analiz (%50) ve analiz saati (Türkiye) | Başarısızsa kırmızı |
 | AI kod incelemesi (Gemini) | Her PR'a yorum | Bilgilendirme amaçlı, PR'ı engellemez |
 
@@ -45,6 +45,7 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'da iki ayrı işin kapsam�
 | **G13** | **İK** bir şirket ekler, ilan yayımlar ve kapatır. İlanın zorunlu ve tercih edilen becerileri metinden çıkarılıp gösterilir. Kapalı ilan listelenmez. |
 | **G14** | **Aday** CV'lerini kaydeder, açık ilana bir kez başvurur; uyum puanı o anda hesaplanır. Başvurusunun durumunu ve geçmişini görür. Başvuruda kullanılan CV silinemez. |
 | **G15** | İK yalnızca **kendi ilanlarına** gelen başvuruları puana göre sıralı görür, durumunu değiştirir ve adayın görmediği notlar ekler. Yönetici önemli işlemlerin kaydını görür. |
+| **G16** | Yönetici tek butonla **demo verileri** ekler: uydurma şirket, ilan, CV, başvuru ve analizler. Puanlar gerçekten hesaplanır; veriler bir kez eklenir, var olan kayıtlar değişmez. |
 
 ### Fonksiyonel olmayan gereksinimler
 
@@ -100,7 +101,7 @@ Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testle
 
 `src/test/java/com/cvlens/agent` altındaki ajan CI'da E2E testlerinden sonra çalışır:
 
-1. **Planlar:** Bu belgedeki G1-G15 tablosunu ve var olan E2E testlerinin adlarını Gemini'ye verir. Gemini eksik gördüğü durumları ve denenecek senaryoları yazar.
+1. **Planlar:** Bu belgedeki G1-G16 tablosunu ve var olan E2E testlerinin adlarını Gemini'ye verir. Gemini eksik gördüğü durumları ve denenecek senaryoları yazar.
 2. **Çalıştırır:** Senaryoları headless Chrome ile çalışan uygulamada dener. Model yalnızca CV metni, ilan metni ve yapay zekâ kutusunu seçebilir; adres veya komut veremez. Geçersiz senaryolar atlanır. PDF ve link senaryoları kapsam dışıdır, onları E2E testleri dener.
 3. **Yorumlar:** Görülenleri ve uygulamanın WARN/ERROR loglarını Gemini'ye verip olası nedenleri yazdırır.
 4. **Raporlar:** Türkçe rapor iş özetine ve `ai-agent-report` artifact'ına yazılır.
@@ -134,6 +135,7 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 | **G13** İlanlar | `HiringServiceTest` | `RecruitmentIntegrationTest.hrCreatesCompanyAndPublishesPosting`, `invalidPostingKeepsInputs`, `closedPostingDisappears` | `RecruitmentE2ETest.hrPublishesAndClosesPosting` |
 | **G14** CV ve başvuru | `CandidateServiceTest` | `RecruitmentIntegrationTest.candidateManagesCvs`, `candidateAppliesOnceAndSeesStatusButNotNotes`, `onlyCandidatesApply` | `RecruitmentE2ETest.candidateAddsAndDeletesCv`, `candidateAppliesToPosting` |
 | **G15** Değerlendirme ve kayıt | `HiringServiceTest.statusChangeIsAddedToHistoryOnce`, `AuditServiceTest` | `RecruitmentIntegrationTest.hrCannotReachApplicationsOfAnotherCompany`, `rolesCannotOpenPagesOfOthers ×7`, `adminSeesAuditLog` | `RecruitmentE2ETest.hrChangesStatusAndAddsNote`, `adminReadsAuditLog` |
+| **G16** Demo verileri | `DemoDataServiceTest` (8 test) | `DemoDataIntegrationTest.demoDataFillsScreens ×7`, `secondClickAddsNothing`, `onlyAdminLoadsDemoData ×2` | `RecruitmentE2ETest.adminFillsScreensWithDemoData` |
 | **N1** SSRF | `JobPostingFetcherTest.alwaysRejectsInternalAddresses ×16`, `rejectsInternalAddressWrittenInLink ×3`, `rejectsLoopbackByDefaultWithoutSendingRequest`, `rejectsRedirectToInternalAddress`, `rejectsHostWhenAnyOfItsAddressesIsInternal`, `rejectsInvalidRedirectTarget ×3`, `allowsPublicAddresses ×4` | `JobLinkDefaultSecurityTest.localAddressIsRejectedWithoutSendingRequest` | – |
 | **N2** Gizlilik | `ContactInfoMaskerTest.contactInfoIsMasked ×30`, `experienceDetailsAreKept ×10`, `phoneDoesNotSwallowTheNextLine`, `GeminiReviewerTest.contactInfoIsNotSent`, `longTextIsTrimmedAfterMasking`, `malformedKeyIsNeitherThrownNorLeaked`, `AnalysisServiceTest.withoutConsentNothingIsSentToGemini`, `GeminiSettingsTest` (2) | `GeminiIntegrationTest.uncheckedBoxSendsNothingToGemini` | – |
 | **N3** Yanıt süresi | `JobPostingFetcherTest.givesUpWhenSiteDoesNotRespond`, `givesUpWhenBodyNeverCompletes`, `interruptedDownloadKeepsInterruptFlag`, `GeminiReviewerTest.stalledResponseIsCutAtTimeout`, `hangingModelLeavesTimeForSecondModel`, `timeoutIsSharedByBothModels`, `slowButTimelyPrimaryModelIsUsed`, `ContactInfoMaskerTest.hugeTextWithoutSeparatorsIsMaskedQuickly`, `addressWithThousandsOfLabelsDoesNotOverflowTheStack` | – | – |
@@ -141,7 +143,7 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 | **N5** Çalıştırılabilirlik | – | `HealthControllerTest.healthEndpointReturnsUp` | Docker duman testi (CI `docker` işi) |
 | **N6** Test yalıtımı | `FakeJobSite`, `FakeGemini`, sahte DNS çözümleyici; PIT çalışırken JVM yalnızca `localhost`'u çözer (`src/test/pit/hosts`) | `GeminiDisabledIntegrationTest.testsNeverPointToRealGemini` | – |
 
-Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen fonksiyonel gereksinimlerin (G1–G15) hepsinde ayrıca bir E2E senaryosu vardır.
+Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen fonksiyonel gereksinimlerin (G1–G16) hepsinde ayrıca bir E2E senaryosu vardır.
 
 ---
 
@@ -151,13 +153,13 @@ Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen 
 
 | Paket | Satır | Dal |
 |---|---|---|
-| `service` | 611/621 | 318/326 |
-| `controller` | 145/152 | 8/8 |
+| `service` | 674/684 | 324/332 |
+| `controller` | 151/159 | 8/8 |
 | `model` | 181/192 | 2/2 |
 | `config` | 33/33 | 8/8 |
-| **Toplam** | **%97,2** | **%97,7** |
+| **Toplam** | **%97,3** | **%97,7** |
 
-Kapsanmayan 28 satır üç gruptur: çağrılmayan getter'lar (`model`, 11 satır); savunma amaçlı kollar, ör. `JobPostingFetcher`'da pratikte oluşmayan istisna türleri ve okunamayan dosya; bir de bu ölçüme girmeyen E2E testlerinin denediği kullanıcı yönetimi sayfası ile İK sayfasının hata mesajı kolu. Rapor: `target/site/jacoco/index.html` (CI artifact'ı `jacoco-coverage-report`).
+Kapsanmayan 29 satır üç gruptur: çağrılmayan getter'lar (`model`, 11 satır); savunma amaçlı kollar, ör. `JobPostingFetcher`'da pratikte oluşmayan istisna türleri ve okunamayan dosya; bir de bu ölçüme girmeyen E2E testlerinin denediği kullanıcı yönetimi sayfası ile İK sayfasının hata mesajı kolu. Rapor: `target/site/jacoco/index.html` (CI artifact'ı `jacoco-coverage-report`).
 
 ![JaCoCo kapsam raporu](images/04-jacoco-kapsam.png)
 
@@ -204,7 +206,9 @@ O PR'ın son koşusunda 264 mutantın 260'ı (%98) yakalandı.
 
 **Anlamsız CV denetimi eklendikten sonra:** 276 mutantın **272'si (%98,6)** yakalandı.
 
-**Güncel ölçüm (giriş, roller, ilan ve başvurular eklendikten sonra):** 354 mutantın **350'si (%98,9)** yakalandı; kalan 4 mutant aynı eşdeğer mutantlardır.
+**Giriş, roller, ilan ve başvurular eklendikten sonra:** 354 mutantın **350'si (%98,9)** yakalandı; kalan 4 mutant aynı eşdeğer mutantlardır.
+
+**Güncel ölçüm (demo verileri eklendikten sonra):** İlk koşuda puan %95'e indi: demo servisinin 13 mutantı hayatta kaldı, çünkü testler hesapların açıldığını ve kayıtların birbirine bağlandığını denetlemiyordu. `accountsAreCreatedWithTheirRoles` ve `recordsAreLinkedToEachOther` eklendi; 377 mutantın **373'ü (%98,9)** yakalandı, kalan 4 mutant aynı eşdeğer mutantlardır.
 
 Rapor: `target/pit-reports/index.html` (CI artifact'ı `pit-mutation-report`).
 
@@ -258,7 +262,7 @@ flowchart LR
 | Unit Tests | Tüm birim testleri yeşil | Diğer işler başlamaz |
 | Integration Tests | Tüm entegrasyon testleri yeşil, iki işin toplam satır kapsamı ≥ %80 | E2E, AI Agent, Docker ve Deploy başlamaz |
 | Mutation Tests (PIT) | Mutasyon puanı ≥ %95 | PR kırmızı, rapor artifact olarak yüklenir |
-| Selenium E2E Tests | 22 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
+| Selenium E2E Tests | 23 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
 | AI Agent Tests | Hiçbir senaryo bir kuralı ihlal etmez | Rapor iş özetine yazılır ve artifact olarak yüklenir |
 | Docker Build & Smoke Test | İmaj derlenir, HEALTHCHECK `healthy`, duman testi geçer | Konteyner logları yazdırılır |
 | Deploy (yalnızca `main`) | Önceki işlerin hepsi yeşil; GHCR'a yüklenen imaj indirilip başlatılır, `healthy` olur ve duman testini geçer | Konteyner logları yazdırılır, imaj `latest` etiketini almaz. `main`'de daha yeni bir commit varsa eski imaj da `latest` olmaz |
@@ -272,9 +276,9 @@ Her işin özeti (kapsam tablosu, mutasyon tablosu, imaj boyutu) GitHub Actions 
 
 Geçerleme "kullanıcının işini görüyor mu?" sorusuna cevap arar:
 
-- **Kullanıcı senaryoları (E2E):** 22 Selenium testi uygulamayı gerçek tarayıcıda, kullanıcının yapacağı gibi kullanır: metin yapıştırma, PDF yükleme, link verme, hatalı girdi, bilişim dışı ilan, Gemini açık/kapalı, geçmişi görme, kayıt ve giriş, rol atama, ilan yayımlama, başvurma ve değerlendirme.
+- **Kullanıcı senaryoları (E2E):** 23 Selenium testi uygulamayı gerçek tarayıcıda, kullanıcının yapacağı gibi kullanır: metin yapıştırma, PDF yükleme, link verme, hatalı girdi, bilişim dışı ilan, Gemini açık/kapalı, geçmişi görme, kayıt ve giriş, rol atama, ilan yayımlama, başvurma, değerlendirme ve demo verileri ekleme.
 - **Üretim imajı:** Duman testi testlerin değil, kullanıcıya gidecek Docker imajının kendisini çalıştırır.
-- **Örnek verilerle elle deneme:** Aşağıdaki ekran görüntüleri gerçek bir CV/ilan örneğiyle alındı.
+- **Örnek verilerle elle deneme:** Aşağıdaki ekran görüntüleri demo verileriyle alındı.
 
 | Ana sayfa | Analiz sonucu | Hata mesajı |
 |---|---|---|
@@ -295,6 +299,8 @@ Otomatik testler sahte Gemini kullandığı için, uygulama Docker imajında ger
 | Pastane şefi (ilgisiz) | %0 | %0 | 22 sn |
 
 ![Gerçek Gemini yanıtı: AI puanı, Türkçe öneriler ve kelime puanı](images/08-ai-sonucu.png)
+
+Bu görüntü denemenin yapıldığı gündendir ve arayüzün önceki tasarımını gösterir.
 
 - **Sonuç:** Üç denemede de puan ve Türkçe öneriler geldi (G9); uygun aday ilgisiz adaydan açıkça yüksek puan aldı.
 - **Yedek model gerçek koşulda çalıştı (G10):** Ana model (`gemini-flash-latest`) iki istekte 20 sn içinde yanıt vermedi, birinde HTTP 503 döndü. Üç sonuç da yedek modelden (`gemini-flash-lite-latest`) geldi; ana modelin başarılı yanıtı uygulama içinde henüz görülmedi.
@@ -317,7 +323,7 @@ Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk öl
 ### Geçerleme bulguları ve bilinen sınırlamalar
 
 - **Beceri listesi elle tutulur** (`src/main/resources/skills.txt`). Listede olmayan bir teknoloji puana ve eksik listesine girmez; eklemek için dosyaya bir satır yazmak yeterlidir.
-- **"Bunu bilen şunu da bilir" ilişkileri varsayımdır ve elle seçilir** (45 satır). Yalnızca biri olmadan diğeri kullanılamayacak kadar yakın beceriler eklendi; tartışmalı olanlar (ör. Kubernetes → Docker, C# → .NET) eklenmedi. Yine de istisnalar olabilir: S3 kullanan herkes AWS'yi iyi bilmez. CV'de sıradan anlamıyla geçen bir kelime de zinciri başlatır: "Spring 2023 semester" Spring ve Java'yı, "express ideas clearly" Express, Node.js ve JavaScript'i var sayar. Ekranda bir becerinin CV'de yazdığı için mi yoksa böyle bir ilişkiyle mi eşleştiği gösterilmez.
+- **"Bunu bilen şunu da bilir" ilişkileri varsayımdır ve elle seçilir** (45 satır). Yalnızca biri olmadan diğeri kullanılamayacak kadar yakın beceriler eklendi; tartışmalı olanlar (ör. Kubernetes → Docker, C# → .NET) eklenmedi. Yine de istisnalar olabilir: S3 kullanan herkes AWS'yi iyi bilmez. CV'de sıradan anlamıyla geçen bir kelime de zinciri başlatır: "Spring 2023 semester" Spring ve Java'yı, "express ideas clearly" Express, Node.js ve JavaScript'i var sayar. Ekranda, metinlerden birinde bu adla geçmeyen eşleşmeler noktalı çizgiyle gösterilir; nedeninin başka bir yazım mı yoksa böyle bir ilişki mi olduğu belirtilmez.
 - **Puan yalnızca bilişim ilanları içindir.** Diğer mesleklerin ilanlarında genel kelimeler karşılaştırılır ve bu, ekranda belirtilir.
 - **Rol değişikliği hemen geçerli olmaz**, kullanıcının bir sonraki girişini bekler. Kayıtta e-postanın sahibi doğrulanmaz ve giriş denemesi sayısı sınırlı değildir; uygulama herkese açık yayımlanmadan önce çözülmelidir.
 - **Olumsuz ifadeler anlaşılmaz.** "Kubernetes bilmiyorum" veya "no experience with AWS" yazan CV'de bu beceriler var sayılır; ilandaki "Java gerekmez" de Java'yı istenen beceri yapar.

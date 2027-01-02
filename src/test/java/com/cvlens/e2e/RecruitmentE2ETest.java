@@ -122,6 +122,19 @@ class RecruitmentE2ETest extends AbstractE2ETest {
         assertThat(text("logs-table")).contains(HR, "İlan yayımladı: Java Geliştirici");
     }
 
+    @Test
+    void adminFillsScreensWithDemoData() {
+        users.register("Yönetici", "admin@example.com", PASSWORD, RoleName.ADMIN);
+        logInAs("admin@example.com");
+        click("nav-users");
+
+        click("demo-button");
+
+        assertThat(text("user-message")).contains("Demo");
+        click("nav-postings");
+        assertThat(text("postings-table")).contains("Java Backend Geliştirici", "Kuzey Yazılım", "Pusula Teknoloji");
+    }
+
     private long publishPosting() {
         hiring.createCompany("Örnek A.Ş.", HR);
         return hiring.publish("Java Geliştirici", "Java Spring Docker Kubernetes", HR).getId();

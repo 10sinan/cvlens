@@ -5,102 +5,117 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CVLens — CV & İş İlanı Uyum Analizi</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/desk.css}">
+    <script defer th:src="@{/css/js/app.js}"></script>
+    <script defer th:src="@{/css/js/desk.js}"></script>
 </head>
 <body>
-<main>
-    <nav th:replace="~{fragments :: nav}"></nav>
-    <header>
-        <h1>🔍 CVLens</h1>
-        <p>CV'nizi iş ilanıyla karşılaştırın: uyum yüzdesini, eksik anahtar kelimeleri ve iyileştirme önerilerini görün.</p>
+<main class="wide">
+    <nav th:replace="~{fragments :: nav(active='home')}"></nav>
+    <header class="page-head">
+        <h1>CV'nizi ilanla karşılaştırın</h1>
+        <p>Uyum yüzdesini ve ilanda istenip CV'nizde geçmeyen becerileri metnin üzerinde görün.</p>
     </header>
 
-    <form id="analyze-form" class="card" method="post" enctype="multipart/form-data" th:action="@{/analyze}">
-        <div class="inputs">
-            <div>
-                <label for="cv-text">CV Metni</label>
-                <textarea id="cv-text" name="cvText" placeholder="Özgeçmişinizi buraya yapıştırın..."
+    <div id="error-message" class="error" role="alert" th:if="${error}" th:text="${error}">Hata</div>
+    <p id="ai-notice" class="notice" th:if="${result != null and aiNotice != null}">
+        Yapay zekâ değerlendirmesi alınamadı: <span th:text="${aiNotice}">neden</span>
+        Anahtar kelime puanı gösteriliyor.
+    </p>
+
+    <form id="analyze-form" method="post" enctype="multipart/form-data" th:action="@{/analyze}"
+          th:classappend="${result != null} ? 'has-result'">
+        <div class="sheets">
+            <div id="sheet-tabs" class="sheet-tabs" role="group" aria-label="Gösterilen sayfa" hidden>
+                <button type="button" data-show="cv">CV</button>
+                <button type="button" data-show="job">İlan</button>
+            </div>
+            <section id="cv-sheet" class="sheet" aria-label="CV">
+                <div class="sheet-head"><label for="cv-text">CV metni</label></div>
+                <textarea id="cv-text" name="cvText" placeholder="Özgeçmişinizi buraya yapıştırın"
                           th:text="${cvText}"></textarea>
-                <div class="file-row">
-                    <label for="cv-file" class="file-label">veya PDF olarak yükleyin</label>
+                <div class="sheet-source">
+                    <label for="cv-file">veya PDF olarak yükleyin</label>
                     <input id="cv-file" type="file" name="cvFile" accept=".pdf,application/pdf"
                            th:data-max-bytes="${maxUploadBytes}" th:data-too-large="${uploadTooLargeMessage}">
                     <p class="hint">PDF seçerseniz metin alanı yerine PDF kullanılır (en fazla 5MB).</p>
                     <p id="cv-file-info" class="hint" th:if="${cvFileName}">
-                        📄 <strong th:text="${cvFileName}">cv.pdf</strong> dosyasından okunan metin yukarıda.
+                        <strong th:text="${cvFileName}">cv.pdf</strong> dosyasından okunan metin yukarıda.
                     </p>
                 </div>
-            </div>
-            <div>
-                <label for="job-text">İş İlanı Metni</label>
-                <textarea id="job-text" name="jobDescriptionText" placeholder="İş ilanını buraya yapıştırın..."
+                <div class="drop-note" aria-hidden="true">PDF'i buraya bırakın</div>
+            </section>
+
+            <section id="result-card" class="margin-notes" th:if="${result}" aria-labelledby="result-title">
+                <h2 id="result-title">Anahtar kelime uyumu</h2>
+                <p class="score"><span id="match-score" th:text="${result.matchScore}">0</span>%</p>
+                <div class="ruler" aria-hidden="true"><span th:style="'--score:' + ${result.matchScore}"></span></div>
+                <p id="general-match-note" class="notice" th:if="${generalWords}">
+                    Bu puan genel kelime eşleşmesidir: ilanda yeterince tanınan bilişim becerisi bulunamadı, bu yüzden sıradan
+                    kelimeler de sayıldı.
+                </p>
+                <h3>CV'nizde eksik</h3>
+                <ul id="missing-keywords" class="words" th:unless="${#lists.isEmpty(result.missingKeywordList)}">
+                    <li th:each="kw : ${result.missingKeywordList}" th:text="${kw}">docker</li>
+                </ul>
+                <p id="missing-keywords-empty" class="empty" th:if="${#lists.isEmpty(result.missingKeywordList)}">Eksik kelime yok.</p>
+                <h3>İkisinde de var</h3>
+                <ul id="matched-keywords" class="words" th:unless="${#lists.isEmpty(result.matchedKeywordList)}">
+                    <li th:each="kw : ${result.matchedKeywordList}" th:text="${kw}">java</li>
+                </ul>
+                <p id="matched-keywords-empty" class="empty" th:if="${#lists.isEmpty(result.matchedKeywordList)}">Eşleşen kelime yok.</p>
+                <p id="not-literal-note" class="hint" hidden>Noktalı çizgili olanlar metinlerden birinde bu adla geçmiyor;
+                    başka bir yazımdan veya ilgili bir beceriden sayıldı.</p>
+            </section>
+
+            <section id="job-sheet" class="sheet" aria-label="İş ilanı">
+                <div class="sheet-head"><label for="job-text">İş ilanı metni</label></div>
+                <textarea id="job-text" name="jobDescriptionText" placeholder="İş ilanını buraya yapıştırın"
                           th:text="${jobDescriptionText}"></textarea>
-                <div class="file-row">
-                    <label for="job-url" class="file-label">veya ilan linkini girin</label>
+                <div class="sheet-source">
+                    <label for="job-url">veya ilan linkini girin</label>
                     <input id="job-url" type="url" name="jobUrl" placeholder="https://..." th:value="${jobUrl}">
                     <p class="hint">Link girerseniz metin alanı yerine linkteki ilan kullanılır.</p>
                     <p id="job-url-info" class="hint" th:if="${jobSourceUrl}">
-                        🔗 <strong th:text="${jobSourceUrl}">https://ornek.com/ilan</strong> adresinden okunan metin yukarıda.
+                        <strong th:text="${jobSourceUrl}">https://ornek.com/ilan</strong> adresinden okunan metin yukarıda.
                     </p>
                 </div>
+            </section>
+        </div>
+        <div class="action-bar">
+            <div class="ai-row">
+                <input id="use-ai" type="checkbox" name="useAi" value="true" th:checked="${useAi}">
+                <label for="use-ai">Yapay zekâ ile değerlendir (Gemini)</label>
+                <p class="hint">
+                    İşaretlerseniz CV ve ilan metni Google Gemini'ye gönderilir; Google ücretsiz katmanda bu metinleri
+                    inceleyebilir ve ürünlerini geliştirmek için kullanabilir. E-posta, telefon, LinkedIn/GitHub
+                    ve http/www linkleri otomatik gizlenir; adınız, adresiniz ve diğer site adresleriniz gibi kişisel bilgileri
+                    göndermeden önce silin. Yanıt 30 saniye sürebilir.
+                </p>
+            </div>
+            <div class="submit">
+                <button id="analyze-button" type="submit">Analiz Et</button>
+                <p id="progress" class="hint" role="status"></p>
             </div>
         </div>
-        <div class="ai-row">
-            <input id="use-ai" type="checkbox" name="useAi" value="true" th:checked="${useAi}">
-            <label for="use-ai">🤖 Yapay zekâ ile değerlendir (Gemini)</label>
-            <p class="hint">
-                İşaretlerseniz CV ve ilan metni Google Gemini'ye gönderilir; Google ücretsiz katmanda bu metinleri
-                inceleyebilir ve ürünlerini geliştirmek için kullanabilir. E-posta, telefon, LinkedIn/GitHub
-                ve http/www linkleri otomatik gizlenir; adınız, adresiniz ve diğer site adresleriniz gibi kişisel bilgileri
-                göndermeden önce silin. Yanıt 30 saniye sürebilir.
-            </p>
-        </div>
-        <button id="analyze-button" type="submit">Analiz Et</button>
     </form>
 
-    <div id="error-message" class="error" th:if="${error}" th:text="${error}">Hata</div>
-
-    <section id="result-card" class="card" th:if="${result}">
-        <h2>Analiz Sonucu</h2>
-        <p id="ai-notice" class="notice" th:if="${aiNotice}">
-            🤖 Yapay zekâ değerlendirmesi alınamadı: <span th:text="${aiNotice}">neden</span>
-            Anahtar kelime puanı gösteriliyor.
-        </p>
-        <div id="ai-review" th:if="${result.aiScore != null}">
-            <h3>🤖 Yapay Zekâ Uygunluk Puanı</h3>
+    <section id="ai-review" class="card" th:if="${result != null and result.aiScore != null}">
+        <div>
+            <h2>Yapay zekâ puanı</h2>
             <p class="score"><span id="ai-score" th:text="${result.aiScore}">0</span>%</p>
-            <div class="bar"><span th:style="'width:' + ${result.aiScore} + '%'"></span></div>
-            <h3>💡 CV İyileştirme Önerileri</h3>
+            <div class="ruler" aria-hidden="true"><span th:style="'--score:' + ${result.aiScore}"></span></div>
+        </div>
+        <div>
+            <h2>CV için öneriler</h2>
             <ol id="ai-suggestions">
                 <li th:each="s : ${result.aiSuggestionList}" th:text="${s}">Docker deneyiminizi ekleyin.</li>
             </ol>
         </div>
-        <h3>🔑 Anahtar Kelime Uyumu</h3>
-        <p class="score" th:classappend="${result.aiScore != null} ? 'secondary'"><span id="match-score" th:text="${result.matchScore}">0</span>%</p>
-        <div class="bar"><span th:style="'width:' + ${result.matchScore} + '%'"></span></div>
-        <p id="general-match-note" class="notice" th:if="${generalWords}">
-            Bu puan genel kelime eşleşmesidir: ilanda yeterince tanınan bilişim becerisi bulunamadı, bu yüzden sıradan
-            kelimeler de sayıldı.
-        </p>
-        <div class="kw-grid">
-            <div>
-                <h3>✅ Eşleşen Anahtar Kelimeler</h3>
-                <ul id="matched-keywords" class="tags" th:unless="${#lists.isEmpty(result.matchedKeywordList)}">
-                    <li th:each="kw : ${result.matchedKeywordList}" th:text="${kw}">java</li>
-                </ul>
-                <p id="matched-keywords-empty" class="empty" th:if="${#lists.isEmpty(result.matchedKeywordList)}">Eşleşen kelime yok.</p>
-            </div>
-            <div>
-                <h3>❌ Eksik Anahtar Kelimeler</h3>
-                <ul id="missing-keywords" class="tags" th:unless="${#lists.isEmpty(result.missingKeywordList)}">
-                    <li th:each="kw : ${result.missingKeywordList}" th:text="${kw}">docker</li>
-                </ul>
-                <p id="missing-keywords-empty" class="empty" th:if="${#lists.isEmpty(result.missingKeywordList)}">Eksik kelime yok. 🎉</p>
-            </div>
-        </div>
     </section>
 
     <section id="history-section" class="card">
-        <h2>Geçmiş Analizler</h2>
+        <h2>Geçmiş analizler</h2>
         <p id="history-empty" class="empty" th:if="${#lists.isEmpty(history)}">Henüz analiz yapılmadı.</p>
         <table id="history-table" th:unless="${#lists.isEmpty(history)}">
             <thead>
@@ -111,34 +126,13 @@
                 <td th:text="${h.id}">1</td>
                 <td th:text="${#temporals.format(h.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 10:00</td>
                 <td class="num history-score" th:text="${h.matchScore} + '%'">50%</td>
-                <td class="num history-ai-score" th:text="${h.aiScore != null} ? ${h.aiScore} + '%' : '—'">72%</td>
-                <td th:text="${#strings.listJoin(h.matchedKeywordList, ', ')}">java</td>
-                <td th:text="${#strings.listJoin(h.missingKeywordList, ', ')}">docker</td>
+                <td data-label="AI" class="num history-ai-score" th:text="${h.aiScore != null} ? ${h.aiScore} + '%' : '—'">72%</td>
+                <td data-label="Eşleşen:" th:text="${#strings.listJoin(h.matchedKeywordList, ', ')}">java</td>
+                <td data-label="Eksik:" th:text="${#strings.listJoin(h.missingKeywordList, ', ')}">docker</td>
             </tr>
             </tbody>
         </table>
     </section>
 </main>
-<script>
-    // Sınırı aşan dosya sunucuya gönderilirse istek tümüyle reddedilir ve formdaki metinler kaybolur.
-    // Bu yüzden boyut göndermeden önce burada denetlenir; sunucudaki sınır yine geçerlidir.
-    document.getElementById('analyze-form').addEventListener('submit', function (event) {
-        const input = document.getElementById('cv-file');
-        const file = input.files[0];
-        if (!file || file.size <= Number(input.dataset.maxBytes)) {
-            return;
-        }
-        event.preventDefault();
-        let error = document.getElementById('error-message');
-        if (!error) {
-            error = document.createElement('div');
-            error.id = 'error-message';
-            error.className = 'error';
-            this.after(error);
-        }
-        error.textContent = input.dataset.tooLarge;
-        error.scrollIntoView({ block: 'nearest' });
-    });
-</script>
 </body>
 </html>

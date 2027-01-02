@@ -5,29 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CVLens — Kayıt</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/css/js/app.js}"></script>
 </head>
 <body>
-<main>
-    <div class="card narrow">
-        <h1>Kayıt Ol</h1>
-        <p id="register-error" class="error" th:if="${error}" th:text="${error}">Hata</p>
-        <form id="register-form" method="post" th:action="@{/register}">
-            <div class="field">
-                <label for="full-name">Ad Soyad</label>
-                <input id="full-name" type="text" name="fullName" maxlength="100" autocomplete="name" required th:value="${fullName}">
-            </div>
-            <div class="field">
-                <label for="email">E-posta</label>
-                <input id="email" type="email" name="email" maxlength="254" autocomplete="username" required th:value="${email}">
-            </div>
-            <div class="field">
-                <label for="password">Şifre</label>
-                <input id="password" type="password" name="password" autocomplete="new-password" required>
-                <p class="hint">En az 8 karakter.</p>
-            </div>
-            <button id="register-button" type="submit">Kayıt Ol</button>
-        </form>
-        <p>Hesabınız var mı? <a th:href="@{/login}">Giriş yapın</a></p>
+<main class="wide">
+    <div class="entry">
+        <div>
+            <p class="wordmark">CVLens</p>
+            <p class="pitch">CV'nizde <span class="has">ne var</span>, ilanda istenen <span>ne eksik<svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 12 C90 -5 199 -2 198 30 C198 62 20 66 2 34 C-2 10 60 2 126 6"/></svg></span>, metnin üzerinde görün.</p>
+        </div>
+        <div class="sheet padded">
+            <h1>Kayıt ol</h1>
+            <p id="register-error" class="error" role="alert" th:if="${error}" th:text="${error}">Hata</p>
+            <form id="register-form" method="post" th:action="@{/register}">
+                <div class="field">
+                    <label for="full-name">Ad Soyad</label>
+                    <input id="full-name" type="text" name="fullName" maxlength="100" autocomplete="name" required th:value="${fullName}">
+                </div>
+                <div class="field">
+                    <label for="email">E-posta</label>
+                    <input id="email" type="email" name="email" maxlength="254" autocomplete="username" required th:value="${email}">
+                </div>
+                <div class="field">
+                    <label for="password">Şifre</label>
+                    <input id="password" type="password" name="password" autocomplete="new-password" required aria-describedby="password-hint">
+                    <p id="password-hint" class="hint">En az 8 karakter.</p>
+                </div>
+                <button id="register-button" type="submit">Kayıt Ol</button>
+            </form>
+            <p>Hesabınız var mı? <a th:href="@{/login}">Giriş yapın</a></p>
+        </div>
     </div>
 </main>
 </body>

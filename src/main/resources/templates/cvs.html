@@ -5,34 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CVLens — CV'lerim</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/css/js/app.js}"></script>
 </head>
 <body>
-<main>
-    <nav th:replace="~{fragments :: nav}"></nav>
-    <p id="message" class="success" th:if="${message}" th:text="${message}">Kaydedildi.</p>
-    <p id="error-message" class="error" th:if="${error}" th:text="${error}">Hata</p>
-    <form id="cv-form" class="card" method="post" th:action="@{/cvs}">
-        <h2>CV Ekle</h2>
-        <div class="field"><label for="title">CV adı</label>
-            <input id="title" type="text" name="title" maxlength="150" required th:value="${title}"></div>
-        <label for="text">CV metni</label>
-        <textarea id="text" name="text" required th:text="${text}"></textarea>
-        <button id="save-cv" type="submit">Kaydet</button>
-    </form>
-    <section class="card">
-        <h2>Kayıtlı CV'lerim</h2>
-        <p id="cvs-empty" class="empty" th:if="${#lists.isEmpty(cvs)}">Henüz CV eklemediniz.</p>
-        <table id="cvs-table" th:unless="${#lists.isEmpty(cvs)}">
-            <thead><tr><th>CV</th><th>Tarih</th><th></th></tr></thead>
-            <tbody>
-            <tr th:each="c : ${cvs}" class="cv-row">
-                <td th:text="${c.title}">Java CV</td>
-                <td th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2027 10:00</td>
-                <td><form method="post" th:action="@{/cvs/{id}/delete(id=${c.id})}"><button type="submit">Sil</button></form></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
+<main class="wide">
+    <nav th:replace="~{fragments :: nav(active='cvs')}"></nav>
+    <p id="message" class="success" role="status" th:if="${message}" th:text="${message}">Kaydedildi.</p>
+    <p id="error-message" class="error" role="alert" th:if="${error}" th:text="${error}">Hata</p>
+    <header class="page-head">
+        <h1>CV'lerim</h1>
+    </header>
+    <div class="split">
+        <form id="cv-form" class="sheet padded" method="post" th:action="@{/cvs}">
+            <h2>CV ekle</h2>
+            <div class="field"><label for="title">CV adı</label>
+                <input id="title" type="text" name="title" maxlength="150" required th:value="${title}"></div>
+            <label for="text">CV metni</label>
+            <textarea id="text" name="text" required th:text="${text}"></textarea>
+            <div><button id="save-cv" type="submit">Kaydet</button></div>
+        </form>
+        <section class="card">
+            <h2>Kayıtlı CV'ler</h2>
+            <p id="cvs-empty" class="empty" th:if="${#lists.isEmpty(cvs)}">Henüz CV eklemediniz.</p>
+            <table id="cvs-table" class="stack" th:unless="${#lists.isEmpty(cvs)}">
+                <thead><tr><th>CV</th><th>Tarih</th><th aria-label="İşlem"></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${cvs}" class="cv-row" th:style="'view-transition-name:cv-' + ${c.id}">
+                    <td class="title" th:text="${c.title}">Java CV</td>
+                    <td th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2027 10:00</td>
+                    <td><form method="post" th:action="@{/cvs/{id}/delete(id=${c.id})}"><button class="danger" type="submit" th:aria-label="${c.title} + ' adlı CV: Sil'">Sil</button></form></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
 </main>
 </body>
 </html>

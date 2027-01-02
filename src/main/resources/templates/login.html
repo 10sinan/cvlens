@@ -5,26 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CVLens — Giriş</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/css/js/app.js}"></script>
 </head>
 <body>
-<main>
-    <div class="card narrow">
-        <h1>🔍 CVLens</h1>
-        <p id="registered-message" class="success" th:if="${param.registered}">Hesabınız oluşturuldu. Giriş yapabilirsiniz.</p>
-        <p id="logout-message" class="success" th:if="${param.logout}">Çıkış yapıldı.</p>
-        <p id="login-error" class="error" th:if="${param.error}">E-posta veya şifre hatalı.</p>
-        <form id="login-form" method="post" th:action="@{/login}">
-            <div class="field">
-                <label for="username">E-posta</label>
-                <input id="username" type="email" name="username" autocomplete="username" required autofocus>
-            </div>
-            <div class="field">
-                <label for="password">Şifre</label>
-                <input id="password" type="password" name="password" autocomplete="current-password" required>
-            </div>
-            <button id="login-button" type="submit">Giriş Yap</button>
-        </form>
-        <p>Hesabınız yok mu? <a id="register-link" th:href="@{/register}">Kayıt olun</a></p>
+<main class="wide">
+    <div class="entry">
+        <div>
+            <p class="wordmark">CVLens</p>
+            <p class="pitch">CV'nizde <span class="has">ne var</span>, ilanda istenen <span>ne eksik<svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M34 12 C90 -5 199 -2 198 30 C198 62 20 66 2 34 C-2 10 60 2 126 6"/></svg></span>, metnin üzerinde görün.</p>
+        </div>
+        <div class="sheet padded">
+            <h1>Giriş</h1>
+            <p id="registered-message" class="success" role="status" th:if="${param.registered}">Hesabınız oluşturuldu. Giriş yapabilirsiniz.</p>
+            <p id="logout-message" class="success" role="status" th:if="${param.logout}">Çıkış yapıldı.</p>
+            <p id="login-error" class="error" role="alert" th:if="${param.error}">E-posta veya şifre hatalı.</p>
+            <form id="login-form" method="post" th:action="@{/login}">
+                <div class="field">
+                    <label for="username">E-posta</label>
+                    <input id="username" type="email" name="username" autocomplete="username" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">Şifre</label>
+                    <input id="password" type="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button id="login-button" type="submit">Giriş Yap</button>
+            </form>
+            <p>Hesabınız yok mu? <a id="register-link" th:href="@{/register}">Kayıt olun</a></p>
+        </div>
     </div>
 </main>
 </body>

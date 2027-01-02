@@ -5,29 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CVLens — Başvurular</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/css/js/app.js}"></script>
 </head>
 <body>
-<main>
-    <nav th:replace="~{fragments :: nav}"></nav>
-    <p id="message" class="success" th:if="${message}" th:text="${message}">Kaydedildi.</p>
-    <p id="error-message" class="error" th:if="${error}" th:text="${error}">Hata</p>
-    <h1 id="posting-title" th:text="${posting.title}">Java Geliştirici</h1>
-    <p id="applicants-empty" class="card empty" th:if="${#lists.isEmpty(applications)}">Henüz başvuru yok.</p>
-    <section th:each="a : ${applications}" class="card applicant">
-        <h2><span class="candidate" th:text="${a.candidate.fullName}">Ayşe</span> — <span class="match" th:text="${a.matchScore} + '%'">50%</span></h2>
-        <p class="hint" th:text="${a.candidate.email}">ayse@example.com</p>
-        <p>Durum: <strong class="status" th:text="${a.status.label}">Yeni</strong></p>
-        <details><summary>CV metni</summary><p class="prewrap" th:text="${a.cv.text}">CV</p></details>
-        <form class="status-form" method="post" th:action="@{/hr/postings/{id}/applications/{a}/status(id=${posting.id},a=${a.id})}">
-            <select name="status" aria-label="Durum"><option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == a.status}">Yeni</option></select>
-            <button type="submit">Durumu değiştir</button>
-        </form>
-        <h3>Notlar (aday görmez)</h3>
-        <ul><li th:each="n : ${a.notes}" class="note" th:text="${n.text}">Not</li></ul>
-        <form class="note-form" method="post" th:action="@{/hr/postings/{id}/applications/{a}/notes(id=${posting.id},a=${a.id})}">
-            <input type="text" name="text" maxlength="1000" required aria-label="Not">
-            <button type="submit">Not ekle</button>
-        </form>
+<main class="wide">
+    <nav th:replace="~{fragments :: nav(active='hr')}"></nav>
+    <p id="message" class="success" role="status" th:if="${message}" th:text="${message}">Kaydedildi.</p>
+    <p id="error-message" class="error" role="alert" th:if="${error}" th:text="${error}">Hata</p>
+    <header class="page-head">
+        <h1 id="posting-title" th:text="${posting.title}">Java Geliştirici</h1>
+        <p>Başvurular uyum puanına göre sıralanır.</p>
+    </header>
+    <p id="applicants-empty" class="empty" th:if="${#lists.isEmpty(applications)}">Henüz başvuru yok.</p>
+    <section th:each="a : ${applications}" class="applicant" th:style="'view-transition-name:application-' + ${a.id}">
+        <div>
+            <p class="score match" th:text="${a.matchScore} + '%'">50%</p>
+            <div class="ruler" aria-hidden="true"><span th:style="'--score:' + ${a.matchScore}"></span></div>
+        </div>
+        <div>
+            <h2 class="candidate" th:text="${a.candidate.fullName}">Ayşe</h2>
+            <p class="hint" th:text="${a.candidate.email}">ayse@example.com</p>
+            <details><summary>CV metni</summary><p class="prewrap" th:text="${a.cv.text}">CV</p></details>
+        </div>
+        <div>
+            <p>Durum: <span class="status" th:attr="data-status=${a.status.name()}" th:text="${a.status.label}">Yeni</span></p>
+            <form class="status-form inline-form" method="post" th:action="@{/hr/postings/{id}/applications/{a}/status(id=${posting.id},a=${a.id})}">
+                <select name="status" aria-label="Durum"><option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == a.status}">Yeni</option></select>
+                <button type="submit">Değiştir</button>
+            </form>
+            <h3>Notlar (aday görmez)</h3>
+            <ul th:unless="${#lists.isEmpty(a.notes)}"><li th:each="n : ${a.notes}" class="note" th:text="${n.text}">Not</li></ul>
+            <form class="note-form inline-form" method="post" th:action="@{/hr/postings/{id}/applications/{a}/notes(id=${posting.id},a=${a.id})}">
+                <input type="text" name="text" maxlength="1000" required aria-label="Not">
+                <button type="submit">Not ekle</button>
+            </form>
+        </div>
     </section>
 </main>
 </body>

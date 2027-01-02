@@ -5,28 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CVLens — Başvurularım</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/css/js/app.js}"></script>
 </head>
 <body>
-<main>
-    <nav th:replace="~{fragments :: nav}"></nav>
-    <p id="message" class="success" th:if="${message}" th:text="${message}">Kaydedildi.</p>
-    <p id="error-message" class="error" th:if="${error}" th:text="${error}">Hata</p>
-    <section class="card">
-        <h2>Başvurularım</h2>
-        <p id="applications-empty" class="empty" th:if="${#lists.isEmpty(applications)}">Henüz başvurunuz yok.</p>
-        <table id="applications-table" th:unless="${#lists.isEmpty(applications)}">
-            <thead><tr><th>İlan</th><th>Şirket</th><th>Uyum</th><th>Durum</th><th>Geçmiş</th></tr></thead>
-            <tbody>
-            <tr th:each="a : ${applications}" class="application-row">
-                <td th:text="${a.posting.title}">Java Geliştirici</td>
-                <td th:text="${a.posting.company.name}">Örnek A.Ş.</td>
-                <td class="num" th:text="${a.matchScore} + '%'">50%</td>
-                <td class="status" th:text="${a.status.label}">Yeni</td>
-                <td><div th:each="e : ${a.events}" th:text="${#temporals.format(e.createdAt, 'dd.MM.yyyy HH:mm')} + ' — ' + ${e.status.label}">01.01.2027 10:00 — Yeni</div></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
+<main class="wide">
+    <nav th:replace="~{fragments :: nav(active='applications')}"></nav>
+    <p id="message" class="success" role="status" th:if="${message}" th:text="${message}">Kaydedildi.</p>
+    <p id="error-message" class="error" role="alert" th:if="${error}" th:text="${error}">Hata</p>
+    <header class="page-head">
+        <h1>Başvurularım</h1>
+    </header>
+    <p id="applications-empty" class="empty" th:if="${#lists.isEmpty(applications)}">Henüz başvurunuz yok. <a th:href="@{/postings}">Açık ilanlara bakın</a>.</p>
+    <table id="applications-table" class="stack" th:unless="${#lists.isEmpty(applications)}">
+        <thead><tr><th>İlan</th><th>Şirket</th><th>Uyum</th><th>Durum</th><th>Geçmiş</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${applications}" class="application-row" th:style="'view-transition-name:application-' + ${a.id}">
+            <td class="title" th:text="${a.posting.title}">Java Geliştirici</td>
+            <td th:text="${a.posting.company.name}">Örnek A.Ş.</td>
+            <td class="num" data-label="Uyum" th:text="${a.matchScore} + '%'">50%</td>
+            <td class="status" th:attr="data-status=${a.status.name()}" th:text="${a.status.label}">Yeni</td>
+            <td><ol class="events"><li th:each="e : ${a.events}" th:text="${#temporals.format(e.createdAt, 'dd.MM.yyyy HH:mm')} + ' — ' + ${e.status.label}">01.01.2027 10:00 — Yeni</li></ol></td>
+        </tr>
+        </tbody>
+    </table>
 </main>
 </body>
 </html>

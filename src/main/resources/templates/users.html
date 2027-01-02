@@ -5,33 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CVLens — Kullanıcılar</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/css/js/app.js}"></script>
 </head>
 <body>
-<main>
-    <nav th:replace="~{fragments :: nav}"></nav>
-    <section class="card">
-        <h2>Kullanıcılar</h2>
-        <p id="user-message" class="success" th:if="${message}" th:text="${message}">Rol değiştirildi.</p>
-        <p id="user-error" class="error" th:if="${error}" th:text="${error}">Hata</p>
-        <p class="hint">Rol değişikliği, kullanıcının bir sonraki girişinde geçerli olur.</p>
-        <table id="users-table">
-            <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th></tr></thead>
-            <tbody>
-            <tr th:each="u : ${users}" class="user-row" th:attr="data-email=${u.email}">
-                <td th:text="${u.fullName}">Deneme Aday</td>
-                <td th:text="${u.email}">aday@example.com</td>
-                <td>
-                    <form method="post" th:action="@{/admin/users/{id}/role(id=${u.id})}">
-                        <select name="role" aria-label="Rol">
-                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${u.role == r}">Aday</option>
-                        </select>
-                        <button type="submit">Kaydet</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
+<main class="wide">
+    <nav th:replace="~{fragments :: nav(active='users')}"></nav>
+    <p id="user-message" class="success" role="status" th:if="${message}" th:text="${message}">Rol değiştirildi.</p>
+    <p id="user-error" class="error" role="alert" th:if="${error}" th:text="${error}">Hata</p>
+    <header class="page-head">
+        <h1>Kullanıcılar</h1>
+        <p>Rol değişikliği, kullanıcının bir sonraki girişinde geçerli olur.</p>
+    </header>
+    <table id="users-table" class="stack">
+        <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}" class="user-row" th:attr="data-email=${u.email}">
+            <td th:text="${u.fullName}">Deneme Aday</td>
+            <td th:text="${u.email}">aday@example.com</td>
+            <td>
+                <form method="post" th:action="@{/admin/users/{id}/role(id=${u.id})}">
+                    <select name="role" th:aria-label="${u.fullName} + ': Rol'">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${u.role == r}">Aday</option>
+                    </select>
+                    <button type="submit">Kaydet</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <form id="demo-form" class="card demo" method="post" th:action="@{/admin/demo-data}">
+        <div>
+            <h2>Demo verileri</h2>
+            <p>Uydurma şirket, ilan, CV, başvuru ve analizler ekler. Gerçek kayıtlara dokunmaz; bir kez eklenir.</p>
+        </div>
+        <button id="demo-button" type="submit">Demo verileri ekle</button>
+    </form>
 </main>
 </body>
 </html>
