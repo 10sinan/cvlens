@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Çalışan CVLens konteynerine duman testi (smoke test).
-# Kullanım: scripts/docker-smoke-test.sh [temel-adres]   (varsayılan http://localhost:8080)
+# Kullanım: scripts/docker-smoke-test.sh [temel-adres]   (varsayılan http://localhost:8090)
 set -euo pipefail
 
-BASE_URL="${1:-http://localhost:8080}"
+BASE_URL="${1:-http://localhost:8090}"
 JAR=$(mktemp)
 trap 'rm -f "$JAR"' EXIT
 fail() { echo "❌ $*" >&2; exit 1; }
