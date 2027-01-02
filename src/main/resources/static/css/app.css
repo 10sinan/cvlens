@@ -59,3 +59,6 @@ input[type=text], input[type=email], input[type=password], select { width:100%; 
     border:1px solid var(--border); border-radius:8px; }
 td select { width:auto; padding:5px 8px; }
 .success { padding:12px 16px; border-radius:8px; background:var(--ok-bg); color:var(--ok); margin-bottom:24px; }
+.prewrap { white-space:pre-wrap; overflow-wrap:anywhere; }
+.skills li { background:var(--bg); color:var(--muted); }
+.skills li.required { background:var(--ok-bg); color:var(--ok); }

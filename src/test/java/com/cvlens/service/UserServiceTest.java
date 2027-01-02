@@ -35,7 +35,8 @@ class UserServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final RoleRepository roles = mock(RoleRepository.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
-    private final UserService service = new UserService(users, roles, encoder);
+    private final AuditService audit = mock(AuditService.class);
+    private final UserService service = new UserService(users, roles, encoder, audit);
 
     @BeforeEach
     void setUp() {
@@ -116,6 +117,7 @@ class UserServiceTest {
         when(users.findById(7L)).thenReturn(Optional.of(user(RoleName.ADAY)));
 
         assertThat(service.changeRole(7, RoleName.IK, "admin@example.com").getRole()).isEqualTo(RoleName.IK);
+        verify(audit).log("admin@example.com", "Rol değiştirdi: ayse@example.com → İK");
     }
 
     @Test

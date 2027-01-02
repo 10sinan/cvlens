@@ -31,6 +31,7 @@ import com.cvlens.model.UserAccount;
 import com.cvlens.repository.AnalysisRepository;
 import com.cvlens.repository.UserRepository;
 import com.cvlens.service.UserService;
+import com.cvlens.support.DatabaseCleaner;
 
 /** Giriş, kayıt ve rol yetkileri (G11, G12) gerçek güvenlik zinciriyle. */
 @Tag("integration")
@@ -39,6 +40,9 @@ import com.cvlens.service.UserService;
 class AccessControlIntegrationTest {
 
     private static final String PASSWORD = "gizli-sifre-1";
+
+    @Autowired
+    private DatabaseCleaner database;
 
     @Autowired
     private MockMvc mockMvc;
@@ -54,12 +58,11 @@ class AccessControlIntegrationTest {
 
     @BeforeEach
     void cleanDatabase() {
-        users.deleteAll();
-        analyses.deleteAll();
+        database.clean();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/admin/users", "/h2-console/"})
+    @ValueSource(strings = {"/", "/admin/users", "/admin/logs", "/h2-console/", "/postings", "/cvs", "/applications", "/hr"})
     void anonymousVisitorIsSentToLogin(String path) throws Exception {
         mockMvc.perform(get(path)).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
     }

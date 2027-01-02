@@ -25,6 +25,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/health", "/login", "/register", "/css/**", "/error").permitAll()
                         .requestMatchers("/admin/**", "/h2-console/**").hasRole("ADMIN")
+                        .requestMatchers("/hr/**").hasRole("IK")
+                        .requestMatchers("/cvs/**", "/applications/**", "/postings/*/apply").hasRole("ADAY")
                         .anyRequest().authenticated())
                 .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/", true))
                 .logout(Customizer.withDefaults())

@@ -1,34 +1,35 @@
 package com.cvlens.model;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 /**
  * Bir CV / iş ilanı karşılaştırmasının kalıcı kaydı.
- * Anahtar kelimeler virgülle, yapay zekâ önerileri satır sonuyla ayrılmış metin olarak saklanır.
+ * Anahtar kelimeler ve yapay zekâ önerileri, sırası korunarak kendi tablolarında saklanır.
  */
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "analysis_record")
 public class AnalysisRecord {
-
-    private static final String KEYWORD_SEPARATOR = ",";
-    /** Öneriler cümledir ve virgül içerebilir. */
-    private static final String SUGGESTION_SEPARATOR = "\n";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,17 +46,29 @@ public class AnalysisRecord {
     @Column(nullable = false)
     private int matchScore;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "analysis_missing_keywords", joinColumns = @JoinColumn(name = "analysis_id"))
+    @OrderColumn(name = "position")
     @Lob
-    private String missingKeywords;
+    @Column(name = "text", nullable = false)
+    private List<String> missingKeywords = new ArrayList<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "analysis_matched_keywords", joinColumns = @JoinColumn(name = "analysis_id"))
+    @OrderColumn(name = "position")
     @Lob
-    private String matchedKeywords;
+    @Column(name = "text", nullable = false)
+    private List<String> matchedKeywords = new ArrayList<>();
 
     /** Gemini uygunluk puanı; değerlendirme istenmediyse veya alınamadıysa null. */
     private Integer aiScore;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "analysis_suggestions", joinColumns = @JoinColumn(name = "analysis_id"))
+    @OrderColumn(name = "position")
     @Lob
-    private String aiSuggestions;
+    @Column(name = "text", nullable = false)
+    private List<String> aiSuggestions = new ArrayList<>();
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -74,14 +87,13 @@ public class AnalysisRecord {
         this.cvText = cvText;
         this.jobDescriptionText = jobDescriptionText;
         this.matchScore = matchScore;
-        this.matchedKeywords = String.join(KEYWORD_SEPARATOR, matchedKeywords);
-        this.missingKeywords = String.join(KEYWORD_SEPARATOR, missingKeywords);
+        this.matchedKeywords = new ArrayList<>(matchedKeywords);
+        this.missingKeywords = new ArrayList<>(missingKeywords);
     }
 
-    /** @param suggestions her biri tek satırlık öneriler */
     public void addAiReview(int score, List<String> suggestions) {
         this.aiScore = score;
-        this.aiSuggestions = String.join(SUGGESTION_SEPARATOR, suggestions);
+        this.aiSuggestions = new ArrayList<>(suggestions);
     }
 
     @PrePersist
@@ -107,14 +119,6 @@ public class AnalysisRecord {
         return matchScore;
     }
 
-    public String getMissingKeywords() {
-        return missingKeywords;
-    }
-
-    public String getMatchedKeywords() {
-        return matchedKeywords;
-    }
-
     public Integer getAiScore() {
         return aiScore;
     }
@@ -128,21 +132,14 @@ public class AnalysisRecord {
     }
 
     public List<String> getMatchedKeywordList() {
-        return split(matchedKeywords, KEYWORD_SEPARATOR);
+        return List.copyOf(matchedKeywords);
     }
 
     public List<String> getMissingKeywordList() {
-        return split(missingKeywords, KEYWORD_SEPARATOR);
+        return List.copyOf(missingKeywords);
     }
 
     public List<String> getAiSuggestionList() {
-        return split(aiSuggestions, SUGGESTION_SEPARATOR);
-    }
-
-    private static List<String> split(String joined, String separator) {
-        if (joined == null || joined.isBlank()) {
-            return List.of();
-        }
-        return Arrays.asList(joined.split(separator));
+        return List.copyOf(aiSuggestions);
     }
 }

@@ -21,7 +21,17 @@
 
 ## 🔐 Giriş ve roller
 
-Uygulama giriş ister; kayıt olan herkes **aday** olur ve yalnızca kendi geçmişini görür. **İK** ve **yönetici** rollerini yönetici, Kullanıcılar sayfasından atar. Her rol için bir deneme hesabı (`aday@`, `ik@`, `admin@cvlens.local`) açmak için uygulamayı en az 8 karakterlik `CVLENS_DEMO_PASSWORD` ile başlat.
+Uygulama giriş ister; kayıt olan herkes **aday** olur ve yalnızca kendi geçmişini görür. **İK** ve **yönetici** rollerini yönetici, Kullanıcılar sayfasından atar.
+
+| Rol | Yapabildikleri |
+|---|---|
+| Aday | CV kaydeder, açık ilanlara başvurur, başvurusunun durumunu izler |
+| İK | Şirketini ekler, ilan yayımlar, başvuruları puana göre sıralı görür, durum ve not ekler |
+| Yönetici | Rolleri atar, işlem kayıtlarını görür |
+
+Veritabanında 16 tablo vardır.
+
+Her rol için bir deneme hesabı (`aday@`, `ik@`, `admin@cvlens.local`) açmak için uygulamayı en az 8 karakterlik `CVLENS_DEMO_PASSWORD` ile başlat.
 
 ## ✨ Nasıl çalışır?
 

@@ -3,6 +3,11 @@
 <body>
 <nav th:fragment="nav">
     <a id="nav-home" th:href="@{/}">🔍 Analiz</a>
+    <a id="nav-postings" th:href="@{/postings}">📋 İlanlar</a>
+    <a id="nav-cvs" th:if="${isCandidate}" th:href="@{/cvs}">📄 CV'lerim</a>
+    <a id="nav-applications" th:if="${isCandidate}" th:href="@{/applications}">📨 Başvurularım</a>
+    <a id="nav-hr" th:if="${isHr}" th:href="@{/hr}">🏢 İlan Yönetimi</a>
+    <a id="nav-logs" th:if="${isAdmin}" th:href="@{/admin/logs}">🧾 İşlem Kayıtları</a>
     <a id="nav-users" th:if="${isAdmin}" th:href="@{/admin/users}">👥 Kullanıcılar</a>
     <span id="current-user" class="user" th:text="${currentUser}">aday@example.com</span>
     <form method="post" th:action="@{/logout}">

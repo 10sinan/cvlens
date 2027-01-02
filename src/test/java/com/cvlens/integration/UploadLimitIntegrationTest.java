@@ -26,9 +26,9 @@ import org.springframework.web.client.RestClient;
 
 import com.cvlens.model.RoleName;
 import com.cvlens.repository.AnalysisRepository;
-import com.cvlens.repository.UserRepository;
 import com.cvlens.service.ScoringService;
 import com.cvlens.service.UserService;
+import com.cvlens.support.DatabaseCleaner;
 
 /**
  * Dosya boyutu sınırını gerçek bir Tomcat üzerinde doğrular (MockMvc multipart sınırlarını uygulamaz).
@@ -53,15 +53,14 @@ class UploadLimitIntegrationTest {
     private AnalysisRepository repository;
 
     @Autowired
-    private UserRepository userRepository;
+    private DatabaseCleaner database;
 
     @Autowired
     private UserService userService;
 
     @Test
     void oversizedUploadShowsFriendlyErrorWithHistory() {
-        repository.deleteAll();
-        userRepository.deleteAll();
+        database.clean();
         userService.register("Ayşe", EMAIL, PASSWORD, RoleName.ADAY);
         RestClient client = loggedInClient();
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(EMAIL, null));

@@ -12,16 +12,19 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cvlens.model.RoleName;
 import com.cvlens.model.UserAccount;
+import com.cvlens.service.AuditService;
 import com.cvlens.service.UserService;
 
-/** Yalnızca yöneticiler: kullanıcı listesi ve rol atama (yetki {@code SecurityConfig}'de). */
+/** Yalnızca yöneticiler: kullanıcı listesi, rol atama ve işlem kayıtları (yetki {@code SecurityConfig}'de). */
 @Controller
 public class UserAdminController {
 
     private final UserService userService;
+    private final AuditService auditService;
 
-    public UserAdminController(UserService userService) {
+    public UserAdminController(UserService userService, AuditService auditService) {
         this.userService = userService;
+        this.auditService = auditService;
     }
 
     @GetMapping("/admin/users")
@@ -29,6 +32,12 @@ public class UserAdminController {
         model.addAttribute("users", userService.findAll());
         model.addAttribute("roles", RoleName.values());
         return "users";
+    }
+
+    @GetMapping("/admin/logs")
+    public String logs(Model model) {
+        model.addAttribute("logs", auditService.latest());
+        return "logs";
     }
 
     @PostMapping("/admin/users/{id}/role")

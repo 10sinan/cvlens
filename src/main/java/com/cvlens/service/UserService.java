@@ -33,11 +33,14 @@ public class UserService implements UserDetailsService {
     private final UserRepository users;
     private final RoleRepository roles;
     private final PasswordEncoder passwordEncoder;
+    private final AuditService audit;
 
-    public UserService(UserRepository users, RoleRepository roles, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository users, RoleRepository roles, PasswordEncoder passwordEncoder,
+                       AuditService audit) {
         this.users = users;
         this.roles = roles;
         this.passwordEncoder = passwordEncoder;
+        this.audit = audit;
     }
 
     /**
@@ -84,6 +87,7 @@ public class UserService implements UserDetailsService {
             throw new IllegalArgumentException("Kendi rolünüzü değiştiremezsiniz.");
         }
         user.changeRole(role(role));
+        audit.log(actingEmail, "Rol değiştirdi: " + user.getEmail() + " → " + role.getLabel());
         return user;
     }
 
