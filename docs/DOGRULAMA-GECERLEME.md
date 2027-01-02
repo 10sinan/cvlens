@@ -42,6 +42,9 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'da iki ayrı işin kapsam�
 | **G10** | Gemini anahtarı yoksa, kota dolduysa, model yanıt vermezse veya yanıt bozuksa analiz yine tamamlanır: **kelime puanına düşülür** ve neden gösterilir. Ana model başarısız olursa yedek model denenir. |
 | **G11** | Uygulama **giriş ister**; ziyaretçi e-posta ve şifreyle kayıt olabilir. Her kullanıcı yalnızca **kendi geçmişini** görür. |
 | **G12** | Üç rol vardır: aday, İK, yönetici. Kayıt olan herkes adaydır; rolleri yalnızca **yönetici** değiştirir. Yetkisiz istek reddedilir (403). |
+| **G13** | **İK** bir şirket ekler, ilan yayımlar ve kapatır. İlanın zorunlu ve tercih edilen becerileri metinden çıkarılıp gösterilir. Kapalı ilan listelenmez. |
+| **G14** | **Aday** CV'lerini kaydeder, açık ilana bir kez başvurur; uyum puanı o anda hesaplanır. Başvurusunun durumunu ve geçmişini görür. Başvuruda kullanılan CV silinemez. |
+| **G15** | İK yalnızca **kendi ilanlarına** gelen başvuruları puana göre sıralı görür, durumunu değiştirir ve adayın görmediği notlar ekler. Yönetici önemli işlemlerin kaydını görür. |
 
 ### Fonksiyonel olmayan gereksinimler
 
@@ -97,7 +100,7 @@ Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testle
 
 `src/test/java/com/cvlens/agent` altındaki ajan CI'da E2E testlerinden sonra çalışır:
 
-1. **Planlar:** Bu belgedeki G1-G12 tablosunu ve var olan E2E testlerinin adlarını Gemini'ye verir. Gemini eksik gördüğü durumları ve denenecek senaryoları yazar.
+1. **Planlar:** Bu belgedeki G1-G15 tablosunu ve var olan E2E testlerinin adlarını Gemini'ye verir. Gemini eksik gördüğü durumları ve denenecek senaryoları yazar.
 2. **Çalıştırır:** Senaryoları headless Chrome ile çalışan uygulamada dener. Model yalnızca CV metni, ilan metni ve yapay zekâ kutusunu seçebilir; adres veya komut veremez. Geçersiz senaryolar atlanır. PDF ve link senaryoları kapsam dışıdır, onları E2E testleri dener.
 3. **Yorumlar:** Görülenleri ve uygulamanın WARN/ERROR loglarını Gemini'ye verip olası nedenleri yazdırır.
 4. **Raporlar:** Türkçe rapor iş özetine ve `ai-agent-report` artifact'ına yazılır.
@@ -128,6 +131,9 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 | **G10** Gemini'siz devam | `GeminiReviewerTest.missingKeyDisablesReviewWithoutRequest ×2`, `busyOrMissingModelFallsBackToSecondModel ×4`, `bothModelsFailing ×3`, `rejectedKeyIsNotRetried ×3`, `unusableResponseIsReported ×19`, `unreachableServerIsReported`, `interruptedRequestKeepsInterruptFlag`, `AnalysisServiceTest.unavailableAiFallsBackToKeywordScore`, `invalidInputDoesNotSpendQuota` | `GeminiIntegrationTest.exhaustedQuotaFallsBackToKeywordScore`, `choiceIsKeptAfterValidationErrorWithoutCallingGemini`, `GeminiDisabledIntegrationTest.missingKeyStillGivesKeywordScore`, `AnalysisServiceTransactionTest.noTransactionIsOpenWhileWaitingForGemini` | `GeminiE2ETest.keywordScoreIsShownWhenQuotaIsExhausted` |
 | **G11** Giriş ve kişisel geçmiş | `UserServiceTest` (kayıt kuralları, sınır değerler), `AnalysisRepositoryTest.historyOfOtherUsersIsNotReturned` | `AccessControlIntegrationTest.anonymousVisitorIsSentToLogin ×3`, `registeredUserLogsInAsCandidate`, `historyIsVisibleOnlyToItsOwner`, `requestWithInvalidCsrfTokenIsRejected` | `AccountE2ETest.visitorRegistersLogsInAndLogsOut`, `wrongPasswordShowsError`, `userDoesNotSeeHistoryOfAnother` |
 | **G12** Roller | `UserServiceTest.roleOfAnotherUserIsChanged`, `ownRoleCannotBeChanged` | `AccessControlIntegrationTest.onlyAdminOpensUserManagement ×2`, `adminChangesRoleOfOthersButNotOwn` | `AccountE2ETest.adminGivesHrRole` |
+| **G13** İlanlar | `HiringServiceTest` | `RecruitmentIntegrationTest.hrCreatesCompanyAndPublishesPosting`, `invalidPostingKeepsInputs`, `closedPostingDisappears` | `RecruitmentE2ETest.hrPublishesAndClosesPosting` |
+| **G14** CV ve başvuru | `CandidateServiceTest` | `RecruitmentIntegrationTest.candidateManagesCvs`, `candidateAppliesOnceAndSeesStatusButNotNotes`, `onlyCandidatesApply` | `RecruitmentE2ETest.candidateAddsAndDeletesCv`, `candidateAppliesToPosting` |
+| **G15** Değerlendirme ve kayıt | `HiringServiceTest.statusChangeIsAddedToHistoryOnce`, `AuditServiceTest` | `RecruitmentIntegrationTest.hrCannotReachApplicationsOfAnotherCompany`, `rolesCannotOpenPagesOfOthers ×7`, `adminSeesAuditLog` | `RecruitmentE2ETest.hrChangesStatusAndAddsNote`, `adminReadsAuditLog` |
 | **N1** SSRF | `JobPostingFetcherTest.alwaysRejectsInternalAddresses ×16`, `rejectsInternalAddressWrittenInLink ×3`, `rejectsLoopbackByDefaultWithoutSendingRequest`, `rejectsRedirectToInternalAddress`, `rejectsHostWhenAnyOfItsAddressesIsInternal`, `rejectsInvalidRedirectTarget ×3`, `allowsPublicAddresses ×4` | `JobLinkDefaultSecurityTest.localAddressIsRejectedWithoutSendingRequest` | – |
 | **N2** Gizlilik | `ContactInfoMaskerTest.contactInfoIsMasked ×30`, `experienceDetailsAreKept ×10`, `phoneDoesNotSwallowTheNextLine`, `GeminiReviewerTest.contactInfoIsNotSent`, `longTextIsTrimmedAfterMasking`, `malformedKeyIsNeitherThrownNorLeaked`, `AnalysisServiceTest.withoutConsentNothingIsSentToGemini`, `GeminiSettingsTest` (2) | `GeminiIntegrationTest.uncheckedBoxSendsNothingToGemini` | – |
 | **N3** Yanıt süresi | `JobPostingFetcherTest.givesUpWhenSiteDoesNotRespond`, `givesUpWhenBodyNeverCompletes`, `interruptedDownloadKeepsInterruptFlag`, `GeminiReviewerTest.stalledResponseIsCutAtTimeout`, `hangingModelLeavesTimeForSecondModel`, `timeoutIsSharedByBothModels`, `slowButTimelyPrimaryModelIsUsed`, `ContactInfoMaskerTest.hugeTextWithoutSeparatorsIsMaskedQuickly`, `addressWithThousandsOfLabelsDoesNotOverflowTheStack` | – | – |
@@ -135,7 +141,7 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 | **N5** Çalıştırılabilirlik | – | `HealthControllerTest.healthEndpointReturnsUp` | Docker duman testi (CI `docker` işi) |
 | **N6** Test yalıtımı | `FakeJobSite`, `FakeGemini`, sahte DNS çözümleyici; PIT çalışırken JVM yalnızca `localhost`'u çözer (`src/test/pit/hosts`) | `GeminiDisabledIntegrationTest.testsNeverPointToRealGemini` | – |
 
-Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen fonksiyonel gereksinimlerin (G1–G12) hepsinde ayrıca bir E2E senaryosu vardır.
+Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen fonksiyonel gereksinimlerin (G1–G15) hepsinde ayrıca bir E2E senaryosu vardır.
 
 ---
 

@@ -17,11 +17,15 @@ import com.cvlens.e2e.support.AbstractE2ETest;
 import com.cvlens.model.RoleName;
 import com.cvlens.repository.UserRepository;
 import com.cvlens.service.UserService;
+import com.cvlens.support.DatabaseCleaner;
 
 /** Kayıt, giriş, çıkış ve yönetici sayfası gerçek tarayıcıda. */
 class AccountE2ETest extends AbstractE2ETest {
 
     private static final String PASSWORD = "gizli-sifre-1";
+
+    @Autowired
+    private DatabaseCleaner database;
 
     @Autowired
     private UserService userService;
@@ -33,7 +37,7 @@ class AccountE2ETest extends AbstractE2ETest {
 
     @BeforeEach
     void startLoggedOut() {
-        users.deleteAll();
+        database.clean();
         driver.manage().deleteAllCookies();
         login = LoginPage.open(driver, baseUrl());
     }

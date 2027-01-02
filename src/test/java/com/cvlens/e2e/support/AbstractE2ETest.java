@@ -15,9 +15,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import com.cvlens.e2e.pages.LoginPage;
 import com.cvlens.model.RoleName;
-import com.cvlens.repository.AnalysisRepository;
-import com.cvlens.repository.UserRepository;
 import com.cvlens.service.UserService;
+import com.cvlens.support.DatabaseCleaner;
 
 /**
  * Tüm Selenium E2E testlerinin ortak tabanı: uygulamayı gerçek bir portta başlatır, headless Chrome'u
@@ -37,10 +36,7 @@ public abstract class AbstractE2ETest {
     private int port;
 
     @Autowired
-    private AnalysisRepository repository;
-
-    @Autowired
-    private UserRepository userRepository;
+    private DatabaseCleaner database;
 
     @Autowired
     private UserService accounts;
@@ -69,8 +65,7 @@ public abstract class AbstractE2ETest {
 
     @BeforeEach
     void cleanDatabaseAndLogIn() {
-        repository.deleteAll();
-        userRepository.deleteAll();
+        database.clean();
         accounts.register("Test Adayı", "aday@example.com", "test-sifresi", RoleName.ADAY);
         driver.manage().deleteAllCookies();
         LoginPage.open(driver, baseUrl()).logIn("aday@example.com", "test-sifresi");

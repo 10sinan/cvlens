@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CVLens — Başvurularım</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <nav th:replace="~{fragments :: nav}"></nav>
+    <p id="message" class="success" th:if="${message}" th:text="${message}">Kaydedildi.</p>
+    <p id="error-message" class="error" th:if="${error}" th:text="${error}">Hata</p>
+    <section class="card">
+        <h2>Başvurularım</h2>
+        <p id="applications-empty" class="empty" th:if="${#lists.isEmpty(applications)}">Henüz başvurunuz yok.</p>
+        <table id="applications-table" th:unless="${#lists.isEmpty(applications)}">
+            <thead><tr><th>İlan</th><th>Şirket</th><th>Uyum</th><th>Durum</th><th>Geçmiş</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${applications}" class="application-row">
+                <td th:text="${a.posting.title}">Java Geliştirici</td>
+                <td th:text="${a.posting.company.name}">Örnek A.Ş.</td>
+                <td class="num" th:text="${a.matchScore} + '%'">50%</td>
+                <td class="status" th:text="${a.status.label}">Yeni</td>
+                <td><div th:each="e : ${a.events}" th:text="${#temporals.format(e.createdAt, 'dd.MM.yyyy HH:mm')} + ' — ' + ${e.status.label}">01.01.2027 10:00 — Yeni</div></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
