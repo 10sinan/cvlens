@@ -16,7 +16,12 @@ grep -q '"status":"UP"' <<<"$health" || fail "/health UP dönmedi"
 echo "2) Kayıt, giriş ve ana sayfa (Thymeleaf + Spring Security)"
 fetch() { curl -fsS --max-time 30 -b "$JAR" -c "$JAR" "$@"; }
 # Sayfadaki formun CSRF belirteci; onsuz POST istekleri reddedilir.
-csrf() { fetch "$BASE_URL$1" | grep -m1 -oE 'name="_csrf" value="[^"]+"' | sed -E 's/.*value="([^"]+)"/\1/'; }
+# Sayfa önce tümüyle indirilir: doğrudan "curl | grep -m1" yazılırsa grep erken kapanınca curl ara sıra hata verir.
+csrf() {
+  local page
+  page=$(fetch "$BASE_URL$1") || return 1
+  grep -m1 -oE 'name="_csrf" value="[^"]+"' <<<"$page" | sed -E 's/.*value="([^"]+)"/\1/'
+}
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$BASE_URL/")
 [ "$code" = 302 ] || fail "Girişsiz ana sayfa 302 yerine $code döndü"
 email="duman-$(date +%s)-$RANDOM@example.com"
