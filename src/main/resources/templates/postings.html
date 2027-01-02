@@ -5,28 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CVLens — İlanlar</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/css/js/app.js}"></script>
 </head>
 <body>
-<main>
+<main class="wide">
     <nav th:replace="~{fragments :: nav(active='postings')}"></nav>
-    <p id="message" class="success" th:if="${message}" th:text="${message}">Kaydedildi.</p>
-    <p id="error-message" class="error" th:if="${error}" th:text="${error}">Hata</p>
-    <section class="card">
-        <h2>Açık İlanlar</h2>
-        <p id="postings-empty" class="empty" th:if="${#lists.isEmpty(postings)}">Şu an açık ilan yok.</p>
-        <table id="postings-table" th:unless="${#lists.isEmpty(postings)}">
-            <thead><tr><th>İlan</th><th>Şirket</th><th>Beceriler</th></tr></thead>
-            <tbody>
-            <tr th:each="p : ${postings}" class="posting-row">
-                <td><a th:href="@{/postings/{id}(id=${p.id})}" th:text="${p.title}">Java Geliştirici</a></td>
-                <td th:text="${p.company.name}">Örnek A.Ş.</td>
-                <td><ul class="tags skills">
+    <p id="message" class="success" role="status" th:if="${message}" th:text="${message}">Kaydedildi.</p>
+    <p id="error-message" class="error" role="alert" th:if="${error}" th:text="${error}">Hata</p>
+    <header class="page-head">
+        <h1>Açık ilanlar</h1>
+    </header>
+    <p id="postings-empty" class="empty" th:if="${#lists.isEmpty(postings)}">Şu an açık ilan yok.</p>
+    <table id="postings-table" class="stack" th:unless="${#lists.isEmpty(postings)}">
+        <thead><tr><th>İlan</th><th>Şirket</th><th>Beceriler</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${postings}" class="posting-row" th:style="'view-transition-name:posting-' + ${p.id}">
+            <td><a class="title" th:href="@{/postings/{id}(id=${p.id})}" th:text="${p.title}">Java Geliştirici</a></td>
+            <td th:text="${p.company.name}">Örnek A.Ş.</td>
+            <td><ul class="tags skills">
                     <li th:each="s : ${p.skills}" th:classappend="${s.required} ? 'required'" th:text="${s.skill.name} + (${s.required} ? '' : ' (tercih)')">java</li>
                 </ul></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
+        </tr>
+        </tbody>
+    </table>
 </main>
 </body>
 </html>
