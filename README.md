@@ -133,19 +133,19 @@ Test stratejisi, gereksinim → test eşlemesi, bulunan hatalar ve sınırlamala
 ## ▶️ Çalıştır
 
 ```bash
-docker run --rm -p 8080:8080 ghcr.io/10sinan/cvlens:latest   # hazır imajla (yalnızca Docker gerekir)
+docker run --rm -p 8090:8080 ghcr.io/10sinan/cvlens:latest   # hazır imajla (yalnızca Docker gerekir)
 docker compose up --build -d                                 # kaynaktan derleyerek
 ./mvnw spring-boot:run                                       # JDK 21 ile
 ```
 
-Sonra http://localhost:8080 adresini aç. Gemini değerlendirmesi için `docker compose` veya `./mvnw` komutunun başına `GEMINI_API_KEY=anahtarın`, `docker run` komutuna `-e GEMINI_API_KEY=anahtarın` ekle ([ücretsiz anahtar](https://aistudio.google.com/apikey)).
+Sonra http://localhost:8090 adresini aç. Gemini değerlendirmesi için `docker compose` veya `./mvnw` komutunun başına `GEMINI_API_KEY=anahtarın`, `docker run` komutuna `-e GEMINI_API_KEY=anahtarın` ekle ([ücretsiz anahtar](https://aistudio.google.com/apikey)).
 
 <details>
 <summary><b>Docker ayrıntıları</b></summary>
 
 ```bash
-CVLENS_PORT=18080 docker compose up --build -d        # 8080 doluysa başka port
-scripts/docker-smoke-test.sh http://localhost:8080    # duman testi
+CVLENS_PORT=18080 docker compose up --build -d        # 8090 doluysa başka port
+scripts/docker-smoke-test.sh http://localhost:8090    # duman testi
 docker compose down                                   # durdur
 ```
 
@@ -157,9 +157,9 @@ docker compose down                                   # durdur
 
 | Adres | Açıklama |
 |---|---|
-| http://localhost:8080/ | Analiz formu ve geçmiş |
-| http://localhost:8080/health | Sağlık kontrolü (JSON) |
-| http://localhost:8080/h2-console | H2 konsolu (yalnızca Docker'sız çalışırken) |
+| http://localhost:8090/ | Analiz formu ve geçmiş |
+| http://localhost:8090/health | Sağlık kontrolü (JSON) |
+| http://localhost:8090/h2-console | H2 konsolu (yalnızca Docker'sız çalışırken) |
 
 </details>
 

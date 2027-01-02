@@ -339,7 +339,7 @@ Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk öl
 ./mvnw test -DexcludedGroups=e2e              # sadece unit + entegrasyon (CI'daki iki işin toplam kapsamı)
 ./mvnw test -Dgroups=e2e -Djacoco.skip=true   # sadece Selenium E2E
 ./mvnw test-compile pitest:mutationCoverage -Djacoco.skip=true   # mutasyon testi (~1 dk)
-docker compose up --build -d && scripts/docker-smoke-test.sh http://localhost:8080   # duman testi
+docker compose up --build -d && scripts/docker-smoke-test.sh http://localhost:8090   # duman testi
 ```
 
 Raporlar: `target/site/jacoco/index.html` (kapsam), `target/pit-reports/index.html` (mutasyon), `target/surefire-reports/` (test sonuçları), `target/e2e-screenshots/` (başarısız E2E).

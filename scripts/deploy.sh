@@ -5,7 +5,7 @@
 set -euo pipefail
 
 IMAGE="${1:?Kullanım: scripts/deploy.sh <imaj> [port]}"
-PORT="${2:-8080}"
+PORT="${2:-8090}"
 NAME=cvlens-app
 
 docker pull "$IMAGE"

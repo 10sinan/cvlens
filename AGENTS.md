@@ -84,11 +84,11 @@ Dal adları, commit mesajları, PR başlıkları ve PR açıklamaları **İngili
 
 ```bash
 ./mvnw test              # tüm testler
-./mvnw spring-boot:run   # uygulamayı http://localhost:8080 adresinde başlat
+./mvnw spring-boot:run   # uygulamayı http://localhost:8090 adresinde başlat
 ./mvnw package           # çalıştırılabilir jar üret (target/)
 ./mvnw test-compile pitest:mutationCoverage -Djacoco.skip=true   # mutasyon testi, rapor: target/pit-reports/index.html
 docker compose up --build -d                 # Docker ile başlat (GEMINI_API_KEY isteğe bağlı)
-scripts/docker-smoke-test.sh http://localhost:8080   # konteynere duman testi
+scripts/docker-smoke-test.sh http://localhost:8090   # konteynere duman testi
 ```
 
 Not: Derleme için **JDK 21** gerekir. Sistemde sadece JRE varsa `JAVA_HOME` bir JDK 21'i göstermelidir.

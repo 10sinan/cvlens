@@ -33,6 +33,8 @@ COPY --from=build /workspace/extracted/snapshot-dependencies/ ./
 COPY --from=build /workspace/extracted/application/ ./
 
 USER cvlens
+# Konteynerin içinde 8080; application.properties'teki yerel port (8090) burada geçerli değildir.
+ENV SERVER_PORT=8080
 EXPOSE 8080
 
 # Geçmişteki analiz saatleri Türkiye saatiyle görünsün (varsayılan UTC). Değiştirmek için: docker run -e TZ=...

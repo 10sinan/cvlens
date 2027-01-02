@@ -1,5 +1,5 @@
 # Kullanım:  GEMINI_API_KEY=anahtariniz docker compose up --build
-# Anahtar verilmezse uygulama anahtar kelime puanıyla çalışır. Port: CVLENS_PORT (varsayılan 8080).
+# Anahtar verilmezse uygulama anahtar kelime puanıyla çalışır. Port: CVLENS_PORT (varsayılan 8090).
 # Not: H2 bellek içi çalışır; konteyner yeniden oluşturulunca analiz geçmişi silinir.
 name: cvlens
 
@@ -8,7 +8,7 @@ services:
     build: .
     image: cvlens:local
     ports:
-      - "${CVLENS_PORT:-8080}:8080"
+      - "${CVLENS_PORT:-8090}:8080"
     environment:
       # Sadece çalışma anında verilir, imaja yazılmaz.
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
