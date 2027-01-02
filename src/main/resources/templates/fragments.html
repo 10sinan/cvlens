@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <body>
-<nav th:fragment="nav">
-    <a id="nav-home" th:href="@{/}">🔍 Analiz</a>
-    <a id="nav-postings" th:href="@{/postings}">📋 İlanlar</a>
-    <a id="nav-cvs" th:if="${isCandidate}" th:href="@{/cvs}">📄 CV'lerim</a>
-    <a id="nav-applications" th:if="${isCandidate}" th:href="@{/applications}">📨 Başvurularım</a>
-    <a id="nav-hr" th:if="${isHr}" th:href="@{/hr}">🏢 İlan Yönetimi</a>
-    <a id="nav-logs" th:if="${isAdmin}" th:href="@{/admin/logs}">🧾 İşlem Kayıtları</a>
-    <a id="nav-users" th:if="${isAdmin}" th:href="@{/admin/users}">👥 Kullanıcılar</a>
+<!--/* Açık sayfa nav(active='...') ile verilir ve menüde işaretlenir. */-->
+<nav th:fragment="nav" class="topbar" aria-label="Ana menü">
+    <span class="wordmark">CVLens</span>
+    <div class="nav-links">
+        <a id="nav-home" th:href="@{/}" th:attr="aria-current=${active == 'home'} ? 'page'">Analiz</a>
+        <a id="nav-postings" th:href="@{/postings}" th:attr="aria-current=${active == 'postings'} ? 'page'">İlanlar</a>
+        <a id="nav-cvs" th:if="${isCandidate}" th:href="@{/cvs}" th:attr="aria-current=${active == 'cvs'} ? 'page'">CV'lerim</a>
+        <a id="nav-applications" th:if="${isCandidate}" th:href="@{/applications}" th:attr="aria-current=${active == 'applications'} ? 'page'">Başvurularım</a>
+        <a id="nav-hr" th:if="${isHr}" th:href="@{/hr}" th:attr="aria-current=${active == 'hr'} ? 'page'">İlan Yönetimi</a>
+        <a id="nav-logs" th:if="${isAdmin}" th:href="@{/admin/logs}" th:attr="aria-current=${active == 'logs'} ? 'page'">İşlem Kayıtları</a>
+        <a id="nav-users" th:if="${isAdmin}" th:href="@{/admin/users}" th:attr="aria-current=${active == 'users'} ? 'page'">Kullanıcılar</a>
+    </div>
     <span id="current-user" class="user" th:text="${currentUser}">aday@example.com</span>
     <form method="post" th:action="@{/logout}">
         <button id="logout-button" type="submit">Çıkış</button>

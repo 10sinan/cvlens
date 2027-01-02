@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-    <nav th:replace="~{fragments :: nav}"></nav>
+    <nav th:replace="~{fragments :: nav(active='users')}"></nav>
     <section class="card">
         <h2>Kullanıcılar</h2>
         <p id="user-message" class="success" th:if="${message}" th:text="${message}">Rol değiştirildi.</p>
