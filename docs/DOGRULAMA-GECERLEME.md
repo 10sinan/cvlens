@@ -5,7 +5,7 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 - **Doğrulama (verification): "Ürünü doğru mu yapıyoruz?"** Kodun tasarıma ve kurallara uyduğu otomatik testler, kapsam ve mutasyon ölçümleri, CI kapıları ve kod incelemesiyle kontrol edilir.
 - **Geçerleme (validation): "Doğru ürünü mü yapıyoruz?"** Uygulamanın kullanıcının asıl ihtiyacını (CV'nin bir ilana ne kadar uyduğunu görmek) karşıladığı, kullanıcı gözünden yazılmış E2E senaryoları, gerçek Docker imajı üzerinde duman testi ve örnek verilerle elle deneme ile kontrol edilir.
 
-> Sayılar 30 Aralık 2026, ekran görüntüleri 24 ve 26 Aralık 2026 tarihlidir. CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
+> Sayılar ve ekran görüntüleri 2 Ocak 2027 tarihlidir (gerçek Gemini denemesi 31 Aralık 2026). CI her PR'da ve `main`'e her birleştirmede aynı ölçümleri yeniden üretir.
 
 ---
 
@@ -13,10 +13,10 @@ Bu belge CVLens'in nasıl test edildiğini, hangi gereksinimin hangi testle güv
 
 | Ölçüt | Sonuç | CI kapısı |
 |---|---|---|
-| Otomatik test sayısı | **920** (877 birim, 3 veri katmanı, 26 entegrasyon, 13 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
-| Satır kapsamı (JaCoCo) | **%97,5** (556/570 satır) | %80 altı → kırmızı |
-| Dal kapsamı (JaCoCo) | **%97,3** (292/300 dal) | Raporlanır |
-| Mutasyon puanı (PIT, `service` paketi) | **%98,6** (276 mutantın 272'si) | %95 altı → kırmızı |
+| Otomatik test sayısı | **1016** (931 birim, 4 veri katmanı, 58 entegrasyon, 22 E2E, 1 AI Agent). 314 birim testi, listedeki her beceriyi tek tek dener | Tek bir test bile kırmızıysa CI durur |
+| Satır kapsamı (JaCoCo) | **%97,2** (970/998 satır) | %80 altı → kırmızı |
+| Dal kapsamı (JaCoCo) | **%97,7** (336/344 dal) | Raporlanır |
+| Mutasyon puanı (PIT, `service` paketi) | **%98,9** (354 mutantın 350'si) | %95 altı → kırmızı |
 | Docker imajı duman testi | `/health`, ana sayfa, örnek analiz (%50) ve analiz saati (Türkiye) | Başarısızsa kırmızı |
 | AI kod incelemesi (Gemini) | Her PR'a yorum | Bilgilendirme amaçlı, PR'ı engellemez |
 
@@ -65,13 +65,13 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'da iki ayrı işin kapsam�
 
 | Seviye | Araç | Ne doğrular | Sayı |
 |---|---|---|---|
-| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı (831) ve test ajanının kendi mantığı (46), tek başına ve hızlı | 877 |
-| Veri katmanı | `@DataJpaTest` + H2 | Repository sorgusu, kayıt/geri okuma, sıralama | 3 |
-| Entegrasyon | `@SpringBootTest` + MockMvc + H2 | Controller → Service → Repository akışı, HTTP durum kodları, hata sayfaları, işlem (transaction) davranışı | 26 |
-| E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 13 |
+| Birim | JUnit 5, AssertJ, Mockito | `service` paketindeki iş mantığı (885) ve test ajanının kendi mantığı (46), tek başına ve hızlı | 931 |
+| Veri katmanı | `@DataJpaTest` + H2 | Repository sorgusu, kayıt/geri okuma, sıralama, kullanıcıya göre ayrım | 4 |
+| Entegrasyon | `@SpringBootTest` + MockMvc + H2 | Controller → Service → Repository akışı, HTTP durum kodları, hata sayfaları, işlem (transaction) davranışı, roller ve yetkiler | 58 |
+| E2E (uçtan uca) | Selenium WebDriver + Headless Chrome, Page Object | Gerçek tarayıcıda kullanıcı senaryoları | 22 |
 | AI Agent | Gemini + Selenium | Gemini'nin gereksinimlerden ürettiği senaryolarda uygulamanın kurallara uyduğu (bkz. 3.3) | 1 test, koşu başına 3-8 senaryo |
 | Duman testi | `scripts/docker-smoke-test.sh` | Üretim imajının çalıştığı ve temel akışın işlediği | CI'da her PR |
-| Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 276 mutant |
+| Mutasyon | PIT | Testlerin hataları gerçekten yakalayıp yakalamadığı | 354 mutant |
 
 Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testleri yalnızca ana kullanıcı senaryolarında.
 
@@ -151,12 +151,13 @@ Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen 
 
 | Paket | Satır | Dal |
 |---|---|---|
-| `service` | 479/489 | 278/286 |
-| `controller` | 50/52 | 8/8 |
-| `model` | 27/29 | 6/6 |
-| **Toplam** | **%97,5** | **%97,3** |
+| `service` | 611/621 | 318/326 |
+| `controller` | 145/152 | 8/8 |
+| `model` | 181/192 | 2/2 |
+| `config` | 33/33 | 8/8 |
+| **Toplam** | **%97,2** | **%97,7** |
 
-Kapsanmayan 14 satırın çoğu savunma amaçlı kollar: `JobPostingFetcher`'da pratikte oluşmayan istisna türlerini yakalayan dallar, yüklenen dosyanın veya beceri listesinin okunamadığı durum ve şablonda kullanılmayan iki getter. Rapor: `target/site/jacoco/index.html` (CI artifact'ı `jacoco-coverage-report`).
+Kapsanmayan 28 satır üç gruptur: çağrılmayan getter'lar (`model`, 11 satır); savunma amaçlı kollar, ör. `JobPostingFetcher`'da pratikte oluşmayan istisna türleri ve okunamayan dosya; bir de bu ölçüme girmeyen E2E testlerinin denediği kullanıcı yönetimi sayfası ile İK sayfasının hata mesajı kolu. Rapor: `target/site/jacoco/index.html` (CI artifact'ı `jacoco-coverage-report`).
 
 ![JaCoCo kapsam raporu](images/04-jacoco-kapsam.png)
 
@@ -201,7 +202,9 @@ O PR'ın son koşusunda 264 mutantın 260'ı (%98) yakalandı.
 
 **Bilinen sayılan beceriler (`=>`) eklendikten sonra:** 275 mutantın **271'i (%98,5)** yakalandı. Yeni kodun mutantlarından hayatta kalan olmadı; kalan 4 mutant yukarıdaki dört eşdeğer mutanttır. Kod, mutasyon puanını yükseltmek için değiştirilmedi.
 
-**Güncel ölçüm (anlamsız CV denetimi eklendikten sonra):** 276 mutantın **272'si (%98,6)** yakalandı; kalan 4 mutant aynı eşdeğer mutantlardır.
+**Anlamsız CV denetimi eklendikten sonra:** 276 mutantın **272'si (%98,6)** yakalandı.
+
+**Güncel ölçüm (giriş, roller, ilan ve başvurular eklendikten sonra):** 354 mutantın **350'si (%98,9)** yakalandı; kalan 4 mutant aynı eşdeğer mutantlardır.
 
 Rapor: `target/pit-reports/index.html` (CI artifact'ı `pit-mutation-report`).
 
@@ -255,7 +258,7 @@ flowchart LR
 | Unit Tests | Tüm birim testleri yeşil | Diğer işler başlamaz |
 | Integration Tests | Tüm entegrasyon testleri yeşil, iki işin toplam satır kapsamı ≥ %80 | E2E, AI Agent, Docker ve Deploy başlamaz |
 | Mutation Tests (PIT) | Mutasyon puanı ≥ %95 | PR kırmızı, rapor artifact olarak yüklenir |
-| Selenium E2E Tests | 13 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
+| Selenium E2E Tests | 22 senaryo yeşil | Ekran görüntüsü ve sayfa kaynağı artifact olarak yüklenir |
 | AI Agent Tests | Hiçbir senaryo bir kuralı ihlal etmez | Rapor iş özetine yazılır ve artifact olarak yüklenir |
 | Docker Build & Smoke Test | İmaj derlenir, HEALTHCHECK `healthy`, duman testi geçer | Konteyner logları yazdırılır |
 | Deploy (yalnızca `main`) | Önceki işlerin hepsi yeşil; GHCR'a yüklenen imaj indirilip başlatılır, `healthy` olur ve duman testini geçer | Konteyner logları yazdırılır, imaj `latest` etiketini almaz. `main`'de daha yeni bir commit varsa eski imaj da `latest` olmaz |
@@ -269,13 +272,17 @@ Her işin özeti (kapsam tablosu, mutasyon tablosu, imaj boyutu) GitHub Actions 
 
 Geçerleme "kullanıcının işini görüyor mu?" sorusuna cevap arar:
 
-- **Kullanıcı senaryoları (E2E):** 13 Selenium testi uygulamayı gerçek tarayıcıda, kullanıcının yapacağı gibi kullanır: metin yapıştırma, PDF yükleme, link verme, hatalı girdi, bilişim dışı ilan, Gemini açık/kapalı, geçmişi görme.
+- **Kullanıcı senaryoları (E2E):** 22 Selenium testi uygulamayı gerçek tarayıcıda, kullanıcının yapacağı gibi kullanır: metin yapıştırma, PDF yükleme, link verme, hatalı girdi, bilişim dışı ilan, Gemini açık/kapalı, geçmişi görme, kayıt ve giriş, rol atama, ilan yayımlama, başvurma ve değerlendirme.
 - **Üretim imajı:** Duman testi testlerin değil, kullanıcıya gidecek Docker imajının kendisini çalıştırır.
 - **Örnek verilerle elle deneme:** Aşağıdaki ekran görüntüleri gerçek bir CV/ilan örneğiyle alındı.
 
 | Ana sayfa | Analiz sonucu | Hata mesajı |
 |---|---|---|
 | ![Ana sayfa](images/01-ana-sayfa.png) | ![Analiz sonucu](images/02-analiz-sonucu.png) | ![Hata mesajı](images/03-hata-mesaji.png) |
+
+| Giriş | Adayın başvuruları | İK değerlendirmesi |
+|---|---|---|
+| ![Giriş sayfası](images/09-giris.png) | ![Başvurularım](images/10-basvurularim.png) | ![İK başvuru sayfası](images/11-ik-basvurular.png) |
 
 ### Gerçek Gemini ile elle deneme (31.12.2026)
 
