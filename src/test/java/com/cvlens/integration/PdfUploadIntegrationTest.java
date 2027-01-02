@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.cvlens.model.AnalysisRecord;
@@ -29,6 +30,7 @@ import com.cvlens.support.TestPdfs;
 @Tag("integration")
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
 class PdfUploadIntegrationTest {
 
     private static final String JOB = "Java, Spring, Docker, Kubernetes";

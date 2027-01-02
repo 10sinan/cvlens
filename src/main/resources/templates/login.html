@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CVLens — Giriş</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <div class="card narrow">
+        <h1>🔍 CVLens</h1>
+        <p id="registered-message" class="success" th:if="${param.registered}">Hesabınız oluşturuldu. Giriş yapabilirsiniz.</p>
+        <p id="logout-message" class="success" th:if="${param.logout}">Çıkış yapıldı.</p>
+        <p id="login-error" class="error" th:if="${param.error}">E-posta veya şifre hatalı.</p>
+        <form id="login-form" method="post" th:action="@{/login}">
+            <div class="field">
+                <label for="username">E-posta</label>
+                <input id="username" type="email" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Şifre</label>
+                <input id="password" type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button id="login-button" type="submit">Giriş Yap</button>
+        </form>
+        <p>Hesabınız yok mu? <a id="register-link" th:href="@{/register}">Kayıt olun</a></p>
+    </div>
+</main>
+</body>
+</html>

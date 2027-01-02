@@ -8,6 +8,6 @@ import com.cvlens.model.AnalysisRecord;
 
 public interface AnalysisRepository extends JpaRepository<AnalysisRecord, Long> {
 
-    /** En yeni analiz en üstte olacak şekilde tüm geçmiş. */
-    List<AnalysisRecord> findAllByOrderByCreatedAtDescIdDesc();
+    /** En yeni analiz en üstte olacak şekilde bir kullanıcının geçmişi. */
+    List<AnalysisRecord> findAllByCreatedByOrderByCreatedAtDescIdDesc(String createdBy);
 }

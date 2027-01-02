@@ -279,9 +279,9 @@ class ScoringServiceTest {
     void historyComesFromRepositoryNewestFirst() {
         AnalysisRecord newest = mock(AnalysisRecord.class);
         AnalysisRecord oldest = mock(AnalysisRecord.class);
-        when(repository.findAllByOrderByCreatedAtDescIdDesc()).thenReturn(List.of(newest, oldest));
+        when(repository.findAllByCreatedByOrderByCreatedAtDescIdDesc("aday@example.com")).thenReturn(List.of(newest, oldest));
 
-        assertThat(service.findHistory()).containsExactly(newest, oldest);
+        assertThat(service.findHistory("aday@example.com")).containsExactly(newest, oldest);
     }
 
     @Test

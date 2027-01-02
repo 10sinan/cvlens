@@ -40,6 +40,8 @@ Kapsam unit + entegrasyon testleriyle ölçülür (CI'da iki ayrı işin kapsam�
 | **G8** | Link çekilemezse (HTTP hatası, zaman aşımı, HTML olmayan içerik, geçersiz link) nedenini açıklayan bir hata gösterilir ve kullanıcı metni yapıştırarak devam edebilir. |
 | **G9** | Kullanıcı onay kutusunu işaretlerse **Gemini** uygunluk puanı ve CV iyileştirme önerileri üretilir, kelime puanının yanında gösterilir ve kaydedilir. |
 | **G10** | Gemini anahtarı yoksa, kota dolduysa, model yanıt vermezse veya yanıt bozuksa analiz yine tamamlanır: **kelime puanına düşülür** ve neden gösterilir. Ana model başarısız olursa yedek model denenir. |
+| **G11** | Uygulama **giriş ister**; ziyaretçi e-posta ve şifreyle kayıt olabilir. Her kullanıcı yalnızca **kendi geçmişini** görür. |
+| **G12** | Üç rol vardır: aday, İK, yönetici. Kayıt olan herkes adaydır; rolleri yalnızca **yönetici** değiştirir. Yetkisiz istek reddedilir (403). |
 
 ### Fonksiyonel olmayan gereksinimler
 
@@ -95,7 +97,7 @@ Test piramidi gözetildi: hızlı birim testleri çoğunlukta, yavaş E2E testle
 
 `src/test/java/com/cvlens/agent` altındaki ajan CI'da E2E testlerinden sonra çalışır:
 
-1. **Planlar:** Bu belgedeki G1-G10 tablosunu ve var olan E2E testlerinin adlarını Gemini'ye verir. Gemini eksik gördüğü durumları ve denenecek senaryoları yazar.
+1. **Planlar:** Bu belgedeki G1-G12 tablosunu ve var olan E2E testlerinin adlarını Gemini'ye verir. Gemini eksik gördüğü durumları ve denenecek senaryoları yazar.
 2. **Çalıştırır:** Senaryoları headless Chrome ile çalışan uygulamada dener. Model yalnızca CV metni, ilan metni ve yapay zekâ kutusunu seçebilir; adres veya komut veremez. Geçersiz senaryolar atlanır. PDF ve link senaryoları kapsam dışıdır, onları E2E testleri dener.
 3. **Yorumlar:** Görülenleri ve uygulamanın WARN/ERROR loglarını Gemini'ye verip olası nedenleri yazdırır.
 4. **Raporlar:** Türkçe rapor iş özetine ve `ai-agent-report` artifact'ına yazılır.
@@ -124,6 +126,8 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 | **G8** Link hataları | `JobPostingFetcherTest.explainsHttpErrors ×9`, `rejectsNonHtmlContent ×4`, `rejectsPageWithoutText`, `explainsConnectionFailure`, `explainsUnknownHost`, `rejectsInvalidLink ×8`, `rejectsBlankLink ×3`, `acceptsHighestValidPort` | `JobLinkIntegrationTest.failedLinkKeepsTextsClearsLinkAndSavesNothing`, `malformedLinkReturnsBadRequest`, `invalidPdfKeepsUntriedLink` | `JobLinkE2ETest.userCanPasteTextAfterLinkFails` |
 | **G9** Gemini puanı ve öneriler | `GeminiReviewerTest.returnsScoreAndSuggestions`, `requestCarriesKeyInstructionsAndSchema`, `splitAnswerIsJoinedAndThoughtsAreSkipped`, `suggestionsAreSingleLineAndLimited`, `boundaryScoresAreAccepted ×2`, `AnalysisServiceTest.aiReviewIsSavedNextToKeywordScore` | `GeminiIntegrationTest.reviewIsPersistedAndShownWithKeywordScore` | `GeminiE2ETest.aiScoreAndSuggestionsAreShownWhenRequested` |
 | **G10** Gemini'siz devam | `GeminiReviewerTest.missingKeyDisablesReviewWithoutRequest ×2`, `busyOrMissingModelFallsBackToSecondModel ×4`, `bothModelsFailing ×3`, `rejectedKeyIsNotRetried ×3`, `unusableResponseIsReported ×19`, `unreachableServerIsReported`, `interruptedRequestKeepsInterruptFlag`, `AnalysisServiceTest.unavailableAiFallsBackToKeywordScore`, `invalidInputDoesNotSpendQuota` | `GeminiIntegrationTest.exhaustedQuotaFallsBackToKeywordScore`, `choiceIsKeptAfterValidationErrorWithoutCallingGemini`, `GeminiDisabledIntegrationTest.missingKeyStillGivesKeywordScore`, `AnalysisServiceTransactionTest.noTransactionIsOpenWhileWaitingForGemini` | `GeminiE2ETest.keywordScoreIsShownWhenQuotaIsExhausted` |
+| **G11** Giriş ve kişisel geçmiş | `UserServiceTest` (kayıt kuralları, sınır değerler), `AnalysisRepositoryTest.historyOfOtherUsersIsNotReturned` | `AccessControlIntegrationTest.anonymousVisitorIsSentToLogin ×3`, `registeredUserLogsInAsCandidate`, `historyIsVisibleOnlyToItsOwner`, `requestWithInvalidCsrfTokenIsRejected` | `AccountE2ETest.visitorRegistersLogsInAndLogsOut`, `wrongPasswordShowsError`, `userDoesNotSeeHistoryOfAnother` |
+| **G12** Roller | `UserServiceTest.roleOfAnotherUserIsChanged`, `ownRoleCannotBeChanged` | `AccessControlIntegrationTest.onlyAdminOpensUserManagement ×2`, `adminChangesRoleOfOthersButNotOwn` | `AccountE2ETest.adminGivesHrRole` |
 | **N1** SSRF | `JobPostingFetcherTest.alwaysRejectsInternalAddresses ×16`, `rejectsInternalAddressWrittenInLink ×3`, `rejectsLoopbackByDefaultWithoutSendingRequest`, `rejectsRedirectToInternalAddress`, `rejectsHostWhenAnyOfItsAddressesIsInternal`, `rejectsInvalidRedirectTarget ×3`, `allowsPublicAddresses ×4` | `JobLinkDefaultSecurityTest.localAddressIsRejectedWithoutSendingRequest` | – |
 | **N2** Gizlilik | `ContactInfoMaskerTest.contactInfoIsMasked ×30`, `experienceDetailsAreKept ×10`, `phoneDoesNotSwallowTheNextLine`, `GeminiReviewerTest.contactInfoIsNotSent`, `longTextIsTrimmedAfterMasking`, `malformedKeyIsNeitherThrownNorLeaked`, `AnalysisServiceTest.withoutConsentNothingIsSentToGemini`, `GeminiSettingsTest` (2) | `GeminiIntegrationTest.uncheckedBoxSendsNothingToGemini` | – |
 | **N3** Yanıt süresi | `JobPostingFetcherTest.givesUpWhenSiteDoesNotRespond`, `givesUpWhenBodyNeverCompletes`, `interruptedDownloadKeepsInterruptFlag`, `GeminiReviewerTest.stalledResponseIsCutAtTimeout`, `hangingModelLeavesTimeForSecondModel`, `timeoutIsSharedByBothModels`, `slowButTimelyPrimaryModelIsUsed`, `ContactInfoMaskerTest.hugeTextWithoutSeparatorsIsMaskedQuickly`, `addressWithThousandsOfLabelsDoesNotOverflowTheStack` | – | – |
@@ -131,7 +135,7 @@ Test adları `Sınıf.metot` biçimindedir; `×n`, parametrik testin kaç girdiy
 | **N5** Çalıştırılabilirlik | – | `HealthControllerTest.healthEndpointReturnsUp` | Docker duman testi (CI `docker` işi) |
 | **N6** Test yalıtımı | `FakeJobSite`, `FakeGemini`, sahte DNS çözümleyici; PIT çalışırken JVM yalnızca `localhost`'u çözer (`src/test/pit/hosts`) | `GeminiDisabledIntegrationTest.testsNeverPointToRealGemini` | – |
 
-Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen fonksiyonel gereksinimlerin (G1–G10) hepsinde ayrıca bir E2E senaryosu vardır.
+Her gereksinim en az bir otomatik testle karşılanır. Kullanıcıya görünen fonksiyonel gereksinimlerin (G1–G12) hepsinde ayrıca bir E2E senaryosu vardır.
 
 ---
 
@@ -302,12 +306,12 @@ Eski yöntemde üç ilanda da en yüksek puanı ilgisiz aday alıyordu. İlk öl
 - **Beceri listesi elle tutulur** (`src/main/resources/skills.txt`). Listede olmayan bir teknoloji puana ve eksik listesine girmez; eklemek için dosyaya bir satır yazmak yeterlidir.
 - **"Bunu bilen şunu da bilir" ilişkileri varsayımdır ve elle seçilir** (45 satır). Yalnızca biri olmadan diğeri kullanılamayacak kadar yakın beceriler eklendi; tartışmalı olanlar (ör. Kubernetes → Docker, C# → .NET) eklenmedi. Yine de istisnalar olabilir: S3 kullanan herkes AWS'yi iyi bilmez. CV'de sıradan anlamıyla geçen bir kelime de zinciri başlatır: "Spring 2023 semester" Spring ve Java'yı, "express ideas clearly" Express, Node.js ve JavaScript'i var sayar. Ekranda bir becerinin CV'de yazdığı için mi yoksa böyle bir ilişkiyle mi eşleştiği gösterilmez.
 - **Puan yalnızca bilişim ilanları içindir.** Diğer mesleklerin ilanlarında genel kelimeler karşılaştırılır ve bu, ekranda belirtilir.
-- **Geçmiş tüm kullanıcılara açıktır.** Kullanıcı hesabı yoktur; "Geçmiş Analizler" tablosu siteyi açan herkese bütün analizlerin puanını ve beceri listelerini gösterir (CV metni sayfada gösterilmez ama veritabanında saklanır). Uygulama herkese açık yayımlanmadan önce çözülmelidir.
+- **Rol değişikliği hemen geçerli olmaz**, kullanıcının bir sonraki girişini bekler. Kayıtta e-postanın sahibi doğrulanmaz ve giriş denemesi sayısı sınırlı değildir; uygulama herkese açık yayımlanmadan önce çözülmelidir.
 - **Olumsuz ifadeler anlaşılmaz.** "Kubernetes bilmiyorum" veya "no experience with AWS" yazan CV'de bu beceriler var sayılır; ilandaki "Java gerekmez" de Java'yı istenen beceri yapar.
 - **Zorunlu/tercih ayrımı yalnızca başlıklara bakar.** "Tercih Sebebi", "Nice to have" gibi başlıklar ve "Tercihen: ..." etiketi tanınır; "Kubernetes deneyimi tercih sebebidir" gibi cümle içi tercihler zorunlu sayılır. Tanınmayan bir başlık bölümü değiştirmez. Ekranda hangi becerinin zorunlu olduğu ayrıca gösterilmez.
 - **Puan anlam bilmez:** "Kafka veya RabbitMQ" seçeneğinde ikisini de ister, becerinin ne kadar iyi bilindiğini ölçmez. Bu yüzden uygun adaylar da %100 almaz. Daha isabetli değerlendirme için isteğe bağlı Gemini puanı vardır (G9).
 - **Giriş isteyen veya içeriği JavaScript ile yüklenen ilan siteleri** (ör. LinkedIn) okunamayabilir. Bu durumda kullanıcıya metni yapıştırması söylenir (G8).
-- **Büyük PDF'de metinlerin korunması** tarayıcıdaki JavaScript denetimine dayanır. JavaScript kapalıysa sunucu yine anlaşılır hata verir, ama form boş döner (G6).
+- **Büyük PDF'de metinlerin korunması** tarayıcıdaki JavaScript denetimine dayanır. JavaScript kapalıysa 6MB üstü istekte anlaşılır hata sayfası döner ama form boşalır; 5-6MB arasında yalnızca genel 413 hatası görünür (G6).
 - **Taranmış (görüntü) PDF'ler** metin içermediği için okunamaz; OCR kapsam dışıdır (G6).
 - **Gerçek Gemini yanıtı** otomatik testlerde denenmez (testler internete çıkmaz, N6); yalnızca elle denendi (bkz. "Gerçek Gemini ile elle deneme"). Tekrarlamak için: `GEMINI_API_KEY=... docker compose up --build`.
 - **AI önerileri adayda olmayan deneyimi varmış gibi yazabilir.** Elle denemede CV'de PostgreSQL yokken "PostgreSQL deneyiminizi ... CV'nize ekleyin" önerisi geldi. Öneriler, yalnızca gerçekten sahip olunan deneyim için uygulanmalıdır.

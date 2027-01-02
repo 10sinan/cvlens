@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.cvlens.model.AnalysisRecord;
@@ -30,6 +31,7 @@ import com.cvlens.support.FakeJobSite;
 @Tag("integration")
 @SpringBootTest(properties = "cvlens.job-fetch.allow-loopback=true")
 @AutoConfigureMockMvc
+@WithMockUser
 class JobLinkIntegrationTest {
 
     private static final String CV = "Java ve Spring Boot geliştiricisiyim.";

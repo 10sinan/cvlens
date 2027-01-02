@@ -13,11 +13,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
+import com.cvlens.e2e.pages.LoginPage;
+import com.cvlens.model.RoleName;
 import com.cvlens.repository.AnalysisRepository;
+import com.cvlens.repository.UserRepository;
+import com.cvlens.service.UserService;
 
 /**
  * Tüm Selenium E2E testlerinin ortak tabanı: uygulamayı gerçek bir portta başlatır, headless Chrome'u
- * açıp kapatır, her testten önce veritabanını temizler ve başarısız testlerde ekran görüntüsü alır.
+ * açıp kapatır, her testten önce veritabanını temizler, aday olarak giriş yapar ve başarısız testlerde ekran görüntüsü alır.
  * Chrome bulunamazsa yerelde testler atlanır; CI ortamında (CI ortam değişkeni varsa) ise hata verir.
  */
 @Tag("e2e")
@@ -34,6 +38,12 @@ public abstract class AbstractE2ETest {
 
     @Autowired
     private AnalysisRepository repository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private UserService accounts;
 
     @BeforeAll
     static void startBrowser() {
@@ -58,8 +68,12 @@ public abstract class AbstractE2ETest {
     }
 
     @BeforeEach
-    void cleanDatabase() {
+    void cleanDatabaseAndLogIn() {
         repository.deleteAll();
+        userRepository.deleteAll();
+        accounts.register("Test Adayı", "aday@example.com", "test-sifresi", RoleName.ADAY);
+        driver.manage().deleteAllCookies();
+        LoginPage.open(driver, baseUrl()).logIn("aday@example.com", "test-sifresi");
     }
 
     protected String baseUrl() {

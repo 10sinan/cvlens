@@ -16,6 +16,7 @@ CVLens; bir özgeçmiş (CV) metnini bir iş ilanı metniyle karşılaştırıp 
 | Arayüz          | Thymeleaf                                  |
 | Veri erişimi    | Spring Data JPA                            |
 | Veritabanı      | H2 (in-memory)                             |
+| Giriş ve yetki  | Spring Security (`config/SecurityConfig`)  |
 | PDF okuma       | Apache PDFBox 3 (`PdfTextExtractor`)       |
 | İlan linki okuma | Jsoup (`JobPostingFetcher`)               |
 | Yapay zekâ      | Gemini API, JDK `HttpClient` (`GeminiReviewer`) |

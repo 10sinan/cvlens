@@ -82,10 +82,10 @@ public class ScoringService {
         return analysisRepository.save(record);
     }
 
-    /** Geçmiş analizler, en yenisi önce. */
+    /** Kullanıcının kendi analizleri, en yenisi önce. */
     @Transactional(readOnly = true)
-    public List<AnalysisRecord> findHistory() {
-        return analysisRepository.findAllByOrderByCreatedAtDescIdDesc();
+    public List<AnalysisRecord> findHistory(String username) {
+        return analysisRepository.findAllByCreatedByOrderByCreatedAtDescIdDesc(username);
     }
 
     /**

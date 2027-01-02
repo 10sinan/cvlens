@@ -4,8 +4,12 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -18,6 +22,7 @@ import jakarta.persistence.Table;
  * Anahtar kelimeler virgülle, yapay zekâ önerileri satır sonuyla ayrılmış metin olarak saklanır.
  */
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "analysis_record")
 public class AnalysisRecord {
 
@@ -54,6 +59,11 @@ public class AnalysisRecord {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    /** Analizi yapan kullanıcının e-postası; geçmişi yalnızca o görür. */
+    @CreatedBy
+    @Column(updatable = false, length = 254)
+    private String createdBy;
 
     protected AnalysisRecord() {
         // JPA için
@@ -107,6 +117,10 @@ public class AnalysisRecord {
 
     public Integer getAiScore() {
         return aiScore;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
     }
 
     public LocalDateTime getCreatedAt() {

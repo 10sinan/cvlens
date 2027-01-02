@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.cvlens.model.RoleName;
 import com.cvlens.service.ScoringService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Boyut sınırını aşan yüklemelerde ana sayfayı anlaşılır bir hatayla gösterir.
@@ -41,13 +44,15 @@ public class UploadLimitAdvice {
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ModelAndView handleMaxUploadSize(MaxUploadSizeExceededException e) {
+    public ModelAndView handleMaxUploadSize(MaxUploadSizeExceededException e, HttpServletRequest request) {
         ModelAndView mav = new ModelAndView(AnalysisController.VIEW, HttpStatus.CONTENT_TOO_LARGE);
         mav.addObject("error", tooLargeMessage());
         // Hata sayfası @ModelAttribute metotlarından geçmez.
         mav.addObject("maxUploadBytes", maxFileSize.toBytes());
         mav.addObject("uploadTooLargeMessage", tooLargeMessage());
-        mav.addObject("history", scoringService.findHistory());
+        mav.addObject("history", scoringService.findHistory(request.getRemoteUser()));
+        mav.addObject("currentUser", request.getRemoteUser());
+        mav.addObject("isAdmin", request.isUserInRole(RoleName.ADMIN.name()));
         return mav;
     }
 

@@ -1,6 +1,7 @@
 package com.cvlens.controller;
 
 import java.io.IOException;
+import java.security.Principal;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -37,8 +38,8 @@ public class AnalysisController {
     }
 
     @GetMapping("/")
-    public String home(Model model) {
-        model.addAttribute("history", scoringService.findHistory());
+    public String home(Model model, Principal principal) {
+        model.addAttribute("history", scoringService.findHistory(principal.getName()));
         return VIEW;
     }
 
@@ -59,6 +60,7 @@ public class AnalysisController {
                           @RequestParam(required = false) String jobUrl,
                           @RequestParam(defaultValue = "false") boolean useAi,
                           Model model,
+                          Principal principal,
                           HttpServletResponse response) {
         model.addAttribute("cvText", cvText);
         model.addAttribute("jobDescriptionText", jobDescriptionText);
@@ -86,7 +88,7 @@ public class AnalysisController {
             response.setStatus(HttpStatus.BAD_REQUEST.value());
             model.addAttribute("error", e.getMessage());
         }
-        model.addAttribute("history", scoringService.findHistory());
+        model.addAttribute("history", scoringService.findHistory(principal.getName()));
         return VIEW;
     }
 

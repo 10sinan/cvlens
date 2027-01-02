@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CVLens — Kullanıcılar</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <nav th:replace="~{fragments :: nav}"></nav>
+    <section class="card">
+        <h2>Kullanıcılar</h2>
+        <p id="user-message" class="success" th:if="${message}" th:text="${message}">Rol değiştirildi.</p>
+        <p id="user-error" class="error" th:if="${error}" th:text="${error}">Hata</p>
+        <p class="hint">Rol değişikliği, kullanıcının bir sonraki girişinde geçerli olur.</p>
+        <table id="users-table">
+            <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${users}" class="user-row" th:attr="data-email=${u.email}">
+                <td th:text="${u.fullName}">Deneme Aday</td>
+                <td th:text="${u.email}">aday@example.com</td>
+                <td>
+                    <form method="post" th:action="@{/admin/users/{id}/role(id=${u.id})}">
+                        <select name="role" aria-label="Rol">
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${u.role == r}">Aday</option>
+                        </select>
+                        <button type="submit">Kaydet</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

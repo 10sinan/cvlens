@@ -8,7 +8,7 @@ class ProjectContextTest {
 
     @Test
     void readsFunctionalRequirementsFromDocument() {
-        assertThat(ProjectContext.requirements().lines()).hasSize(10)
+        assertThat(ProjectContext.requirements().lines()).hasSize(12)
                 .first().asString().startsWith("G1: ").contains("uyum yüzdesi");
     }
 

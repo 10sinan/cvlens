@@ -12,6 +12,8 @@ services:
     environment:
       # Sadece çalışma anında verilir, imaja yazılmaz.
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Deneme hesaplarının (aday@, ik@, admin@cvlens.local) şifresi; en az 8 karakter. Boşsa hesap açılmaz.
+      CVLENS_DEMO_PASSWORD: ${CVLENS_DEMO_PASSWORD:-}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
       interval: 10s
